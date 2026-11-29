@@ -45,6 +45,8 @@
   .quests { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
   .quests div { background: #0004; border-radius: 10px; padding: 10px; font-size: .88rem; }
   .quests strong { display: block; color: var(--ink); }
+  .poster-frame { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .poster-frame iframe { width: min(400px, 100%); height: 640px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
   table { border-collapse: collapse; width: 100%; font-size: .9rem; margin-top: 10px; }
   td, th { text-align: left; border-bottom: 1px solid var(--line); padding: 6px 4px; vertical-align: top; }
   @media (max-width: 720px) {
@@ -76,6 +78,10 @@
           <div class="lane player"><b>PLAYER</b>Scans the poster QR and types a first name. <div class="route">/poster → /play</div></div>
           <div class="lane host"><b>HOST</b>Prints the poster and station signs before the night. <div class="route">/poster · /stations</div></div>
           <div class="lane screen"><b>SCREEN</b>Shows the same join QR and the player count. <div class="route">/screen</div></div>
+        </div>
+        <div class="poster-frame">
+          <iframe src="/poster" title="The Big Top poster" loading="lazy"></iframe>
+          <a class="route" href="/poster">Open the poster to print it</a>
         </div>
       </div>
     </section>

@@ -45,15 +45,20 @@ export type Game = {
 };
 
 const g = globalThis as unknown as { __circusGame?: Game };
-function fresh(): Game {
+export function freshGame(): Game {
   return { phase: "open", players: {}, teams: {}, photos: {}, feed: [], message: null, flagCount: 0, formingEndsAt: null };
 }
+// The engine works on one Game in memory. lib/store.ts loads it from the
+// database and hands it over with setGame() before each request.
 export function game(): Game {
-  if (!g.__circusGame) g.__circusGame = fresh();
+  if (!g.__circusGame) g.__circusGame = freshGame();
   return g.__circusGame;
 }
+export function setGame(state: Game) {
+  g.__circusGame = state;
+}
 export function resetGame() {
-  g.__circusGame = fresh();
+  g.__circusGame = freshGame();
 }
 
 export class GameError extends Error {}

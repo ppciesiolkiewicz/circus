@@ -28,6 +28,18 @@ Environment Variables**, then redeploy:
 Both are single self-contained HTML files. No build, no install — open one in a
 browser, or push to `main` and Vercel serves it.
 
+## The Big Top game
+
+The party game lives at `/play` (flow and host kit at `/dev/`). It keeps its state in MongoDB; without a database it falls back to server memory, which only works in `npm run dev`. Set these in Vercel under Project Settings -> Environment Variables (see `.env.example`):
+
+| Variable | What it is |
+| --- | --- |
+| `MONGODB_URI` | connection string, e.g. a free MongoDB Atlas M0 cluster |
+| `MONGODB_DB` | database name, default `circus` |
+| `PUBLIC_URL` | base URL the poster and station QR codes point at |
+
+On Atlas, allow access from anywhere (0.0.0.0/0) under Network Access, since Vercel has no fixed IPs.
+
 ## Using it on stage
 
 - Every act in the book has an **Open** button that gives it a full screen of
