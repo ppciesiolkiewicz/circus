@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hand Looper</title>
+<meta name="description" content="Play a drone and record loops with your hands: camera hand tracking, gestures, loops on the beat.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/ml5@1.3.1/dist/ml5.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <a class="back" href="/">&larr; Paradise Circus</a>
+      <h1>Hand Looper</h1>
+      <p class="sub">Drone and loops, played with your hands &middot; <span id="barsNow"></span></p>
+    </div>
+    <div class="hdr-right">
+      <p id="status" class="status" role="status">Loading the hand model…</p>
+    </div>
+  </header>
+
+  <div id="stagewrap" class="stagewrap">
+    <canvas id="stage" width="1280" height="720" aria-label="Camera view with tracked hands"></canvas>
+    <video id="video" playsinline muted hidden></video>
+    <div class="hud">
+      <span id="pos" class="pos"></span>
+      <span id="beats" class="beats"></span>
+    </div>
+    <div id="levels" class="levels" aria-label="Effect levels"></div>
+    <div id="big" class="big" aria-live="polite"></div>
+    <button id="start" class="primary startbig" type="button" disabled>Loading hand model…</button>
+  </div>
+
+  <section class="transport" aria-label="Looper">
+    <button id="rec" class="rec" type="button" title="Space"><span class="ico" aria-hidden="true">●</span>Record</button>
+    <button id="undo" type="button" title="Z">Undo</button>
+    <button id="clear" type="button">Clear all</button>
+    <button id="drone" type="button" title="D">Drone off</button>
+    <div class="field"><span>Loop</span><div id="bars" class="seg" role="group" aria-label="Loop length in bars"></div><span>bars</span></div>
+  </section>
+
+  <div class="cols">
+    <section class="panel">
+      <h2>Loops</h2>
+      <ul id="loops" class="loops"><li class="empty">Press Start first.</li></ul>
+      <p id="tempoLock" class="note" hidden>Tempo is locked while loops play. Clear them to change it.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Settings</h2>
+      <div class="grid">
+        <label class="tempo">Tempo (bpm)
+          <span class="row"><input id="bpmSlider" type="range" min="30" max="240" step="1" aria-label="Tempo slider"><input id="bpm" type="text" inputmode="numeric" autocomplete="off" aria-label="Tempo in bpm"></span></label>
+        <label>Beats per bar <input id="bpb" type="text" inputmode="numeric" autocomplete="off"></label>
+        <label class="wide">Input <select id="input" disabled><option value="">Press Start to pick</option></select></label>
+        <label>Channel
+          <select id="channel"><option value="both">Both</option><option value="1">Input 1</option><option value="2">Input 2</option></select></label>
+        <label class="wide">Input level
+          <span class="row"><input id="gain" type="range" min="0" max="4" step="0.05" aria-label="Input gain"><span id="meter" class="meter" aria-hidden="true"><span></span></span></span></label>
+        <p id="channelNote" class="note wide" hidden>This input has one channel, so both are recorded.</p>
+        <label class="chk"><input id="monitor" type="checkbox"> Hear the input (leave off if your interface monitors directly)</label>
+        <label>Drone note <select id="root"></select></label>
+        <label>Hand model
+          <select id="model"><option value="full">Full (steadier)</option><option value="lite">Lite (faster)</option></select></label>
+        <label>Latency (ms) <input id="latency" type="text" placeholder="auto" inputmode="numeric" autocomplete="off"></label>
+        <label class="chk"><input id="metro" type="checkbox"> Click</label>
+        <label class="chk"><input id="recdrone" type="checkbox"> Record the drone into loops</label>
+        <label class="chk"><input id="camera" type="checkbox"> Show camera</label>
+      </div>
+      <p class="note">If loops land late, raise the latency. If they land early, lower it.</p>
+    </section>
+
+  </div>
+
+    <section class="panel gest">
+      <h2>Gestures</h2>
+      <div class="gcols">
+      <div><p class="note">Hold for half a second. Both hands in view.</p>
+      <ul id="gestures" class="list"></ul></div>
+      <div><h3 class="first">One finger up: faders</h3>
+      <p class="note">Raise one finger so it's the highest point of your hand. Its height in the dashed box sets that control: top 100%, bottom 0%. Drop the shape or leave the box and the value stays. Not while the other hand is a fist (that's the bars gesture).</p>
+      <ul id="handmap" class="list fx"></ul>
+      <p class="note">Echo and Space go on everything: drone, loops and the input you hear. Turn them off for one loop with its FX button.</p>
+      <h3>Keys</h3>
+      <ul class="list"><li><b>Space</b> record</li><li><b>D</b> drone</li><li><b>Z</b> undo</li><li><b>M</b> click</li><li><b>1–8</b> bars</li></ul>
+      </div></div>
+    </section>
+
+  <section class="panel tips">
+    <h2>What works best</h2>
+    <div class="gcols">
+      <div>
+        <h3>Set up</h3>
+        <ul>
+          <li>Light your hands from the front: a lamp or a window behind the camera. A bright window behind you hides your fingers.</li>
+          <li>Stand back until you can reach above and below the dashed box with either hand. One to two metres from a laptop camera is about right.</li>
+          <li>Plain clothes and a plain wall behind you. Bare wrists track better than long sleeves.</li>
+          <li>Use the Full hand model on stage. Pick Lite only if the picture stutters.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Gestures</h3>
+        <ul>
+          <li>Palms to the camera, hands apart, at chest height. Shapes seen from the side are hard to read.</li>
+          <li>Fists: tight, thumb across the fingers.</li>
+          <li>Counting bars: one fist, the other hand shows the number with fingers spread wide. The thumb counts: an open hand is 5.</li>
+          <li>Peace and rock signs: fold the other fingers down firmly. Keep the thumb tucked in.</li>
+          <li>Hold the shape still until the circle fills, then drop it. To repeat a gesture, open your hands between holds.</li>
+          <li>Go straight from one shape to the next. Passing slowly through other shapes can fire them.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Faders</h3>
+        <ul>
+          <li>Point the finger straight up and keep the others folded. Thumb, index and middle are easy alone; ring and pinky are hard for most hands, so they hold the controls you set once.</li>
+          <li>To set a fader without passing through other values, raise the finger outside the box at the right height, then move in. Or set it and pull the hand sideways out of the box.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

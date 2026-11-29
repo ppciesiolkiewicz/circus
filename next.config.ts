@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 // The old static pages live in public/ unchanged. These rewrites keep their
 // old URLs working: a folder serves its index.html, as Vercel did before.
-const STATIC_FOLDERS = ["creature", "dev"];
+const STATIC_FOLDERS = ["creature", "dev", "looper", "fingerville"];
 
 const nextConfig: NextConfig = {
   // Phones on the same wifi reach the dev server by LAN IP.
