@@ -183,6 +183,13 @@ export function skipItem(playerId: string) {
 /** Done choosing: holds an item or went on without one. */
 const choseItem = (p: Player) => !!p.item || !!p.noItem;
 
+/** The player took their item (closed event: no code check at the pickup spot). */
+export function gotItem(playerId: string) {
+  const p = player(playerId);
+  if (!p.item) fail("Pick an item first.");
+  p.itemGiven = true;
+}
+
 /** Ringmaster: tick an item as handed over, or untick it. */
 export function toggleGiven(playerId: string) {
   const p = player(playerId);

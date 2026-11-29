@@ -152,7 +152,7 @@ function Forming({ v, done }: { v: View; done: () => void }) {
           <a.Err />
           <p className="dim" style={{ marginTop: 12, marginBottom: 4 }}>Your team so far</p>
           <div className="row">{members.map((m) => <Member key={m.id} m={m} />)}</div>
-          <MyItem v={v} />
+          <MyItem v={v} done={done} />
           {!me.itemGiven && <button className="btn small ghost" style={{ marginTop: 8 }} onClick={() => setChanging(true)}>{me.item ? "Change my item" : "Look for an item"}</button>}
         </div>
       </div>
@@ -166,15 +166,22 @@ function Member({ m }: { m: { name: string; cls: ClassId | null; itemEmoji?: str
 }
 
 /** Which item I picked and where to collect it. */
-function MyItem({ v }: { v: View }) {
+function MyItem({ v, done }: { v: View; done?: () => void }) {
+  const a = useAction();
   const it = v.items.find((i) => i.id === v.me?.item);
   if (!it) return v.me?.noItem ? <p style={{ marginTop: 12, marginBottom: 0 }}>No item for you this time.</p> : null;
   const at = PICKUPS[it.at];
+  // Closed event: no code check at the pickup spot. The player says they took it.
+  const got = () => a.run(async () => { await act({ action: "gotItem", playerId: v.me!.id }); done?.(); });
   return (
-    <p style={{ marginTop: 12, marginBottom: 0 }}>
-      Your item: <b>{it.emoji} {it.name}</b>.{" "}
-      {v.me!.itemGiven ? "You have it." : <>Collect it at <b>{at.name}</b>. {at.where} Show your code <span className="mono">{v.me!.code}</span>.</>}
-    </p>
+    <>
+      <p style={{ marginTop: 12, marginBottom: 0 }}>
+        Your item: <b>{it.emoji} {it.name}</b>.{" "}
+        {v.me!.itemGiven ? "You have it." : <>Pick it up at <b>{at.name}</b>. {at.where}</>}
+      </p>
+      {!v.me!.itemGiven && <button className="btn small" style={{ marginTop: 8 }} disabled={a.busy} onClick={got}>I&apos;ve got it</button>}
+      <a.Err />
+    </>
   );
 }
 

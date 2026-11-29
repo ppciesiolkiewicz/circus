@@ -51,6 +51,7 @@ function run(b: Body): object {
     case "link": G.link(id, s(b.code)); break;
     case "item": G.pickItem(id, s(b.item)); break;
     case "noItem": G.skipItem(id); break;
+    case "gotItem": G.gotItem(id); break;
     case "name": G.pickName(id, s(b.name)); break;
     case "flag": G.uploadFlag(id, s(b.dataUrl)); break;
     case "quest":

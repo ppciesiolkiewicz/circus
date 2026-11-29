@@ -50,7 +50,7 @@ export default function ItemsView() {
       {(err || error) && <div className="err">{err ?? error}</div>}
 
       <h2>To hand out</h2>
-      <p className="dim">Per pickup spot: who still waits for their item, and what is left. Tick an item as handed over on the Game tab.</p>
+      <p className="dim">Per pickup spot: who still waits for their item, and what is left. Players tick their own item when they pick it up.</p>
       <div className="grid">
         {PICKUP_IDS.map((pid) => {
           const waiting = v.roster.filter((p) => p.item && !p.itemGiven && v.items.find((i) => i.id === p.item)?.at === pid);

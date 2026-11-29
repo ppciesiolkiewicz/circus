@@ -49,7 +49,7 @@ export default function GameView() {
         <p className="dim" style={{ marginTop: 4, marginBottom: 0 }}>Play as several people in one browser, one tab each: {[1, 2, 3, 4].map((n) => <span key={n}><a href={`/the-big-top/play?p=${n}`} target="_blank" rel="noreferrer">player {n}</a>{n < 4 ? " · " : ""}</span>)}</p>
       </details>
       <h2>Players</h2>
-      <p className="dim">Tick an item when it is handed over. The Items tab lists what each pickup spot still has to hand out.</p>
+      <p className="dim">Players tap "I've got it" when they pick up their item, and the tick appears here. Untick it to let them change their item. The Items tab lists what each pickup spot still has to hand out.</p>
       <table>
         <thead><tr><th>Name</th><th>Code</th><th>Class</th><th>Item</th><th>Team</th><th /></tr></thead>
         <tbody>
