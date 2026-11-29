@@ -21,9 +21,8 @@ const GROUPS: { title: string; pages: Page[] }[] = [
     ],
   },
   {
-    title: "Ringmaster",
+    title: "More",
     pages: [
-      { href: "/book", name: "Ideas book", what: "The circus ideas book.", lock: true },
       { href: "/login", name: "Sign in", what: "For the pages marked ringmaster." },
       { href: "/", name: "All Paradise Circus pages", what: "The menu with the other games and pages." },
     ],
