@@ -1,10 +1,12 @@
-import { isDev, loginToken, normEmail, safeNext, sendLoginLink } from "@/lib/auth";
+import { cookies } from "next/headers";
+import { SESSION_COOKIE, SESSION_DAYS, checkPassword, isDev, normEmail, safeNext, sessionToken } from "@/lib/auth";
+import { touchUser } from "@/lib/users";
 
 export const dynamic = "force-dynamic";
 
-/** POST { email, next } → emails a sign-in link. */
+/** POST { email, password, next } → signs in, answers { ok, next }. */
 export async function POST(req: Request) {
-  let b: { email?: unknown; next?: unknown };
+  let b: { email?: unknown; password?: unknown; next?: unknown };
   try {
     b = await req.json();
   } catch {
@@ -12,24 +14,23 @@ export async function POST(req: Request) {
   }
   const email = normEmail(typeof b.email === "string" ? b.email : "");
   if (!email) return Response.json({ error: "That doesn't look like an email address. Check it and try again." }, { status: 400 });
-
-  // The link must open on the host the person typed (the cookie belongs to it).
-  // req.url can't be trusted for that: under `next dev -H 0.0.0.0` it says 0.0.0.0.
-  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
-  const proto = req.headers.get("x-forwarded-proto") ?? new URL(req.url).protocol.replace(":", "");
-  // In production never trust the header (a forged Host would send the token
-  // elsewhere): PUBLIC_URL, else Vercel's production domain.
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  const fromHeader = host ? `${proto}://${host}` : new URL(req.url).origin;
-  const origin = (process.env.PUBLIC_URL || (!isDev() && vercel ? `https://${vercel}` : fromHeader)).replace(/\/$/, "");
-  const next = safeNext(typeof b.next === "string" ? b.next : null);
-  const link = `${origin}/api/auth/verify?t=${encodeURIComponent(loginToken(email))}&next=${encodeURIComponent(next)}`;
+  const password = typeof b.password === "string" ? b.password : "";
+  if (!checkPassword(email, password)) {
+    return Response.json({ error: "Wrong password. Check it and try again." }, { status: 401 });
+  }
 
   try {
-    const { devLink } = await sendLoginLink(email, link);
-    return Response.json({ ok: true, devLink });
+    await touchUser(email);
+    (await cookies()).set(SESSION_COOKIE, sessionToken(email), {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: !isDev(),
+      path: "/",
+      maxAge: SESSION_DAYS * 86_400,
+    });
   } catch (e) {
     console.error(e);
-    return Response.json({ error: "We couldn't send the email. Try again in a minute." }, { status: 500 });
+    return Response.json({ error: "We couldn't sign you in. Try again in a minute." }, { status: 500 });
   }
+  return Response.json({ ok: true, next: safeNext(typeof b.next === "string" ? b.next : null) });
 }

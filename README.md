@@ -36,14 +36,14 @@ After the quiz each player picks one item (pen, guitar pick, water, chips, snack
 
 ### Sign-in and admin
 
-Anyone can sign in at `/login`: they get a link by email, no password. Only admins open `/admin`, `/the-big-top/host` and `/book`; by default that is one email, ppciesiolkiewicz@gmail.com, and `ADMIN_EMAILS` replaces the list. `/admin` lists everyone who has signed in, with Remove and Remove everyone (that signs them out). Players still join `/the-big-top/play` with just a name; signing in isn't needed to play yet.
+Anyone can sign in at `/login` with their email and the shared password (`SITE_PASSWORD`, default coconut). Admin emails sign in with `ADMIN_PASSWORD` instead, so the shared password isn't enough to become an admin. Only admins open `/admin`, `/the-big-top/host` and `/book`; by default that is one email, ppciesiolkiewicz@gmail.com, and `ADMIN_EMAILS` replaces the list. `/admin` lists everyone who has signed in, with Remove and Remove everyone (that signs them out). Players still join `/the-big-top/play` with just a name; signing in isn't needed to play yet.
 
 | Variable | What it is |
 | --- | --- |
-| `AUTH_SECRET` | random string that signs links and sessions (`openssl rand -base64 32`). Required in production. |
+| `AUTH_SECRET` | random string that signs sessions (`openssl rand -base64 32`). Required in production. |
+| `SITE_PASSWORD` | the password everyone signs in with. Unset: coconut. |
+| `ADMIN_PASSWORD` | the password admins sign in with. Required in production; unset in development: `SITE_PASSWORD`. |
 | `ADMIN_EMAILS` | comma-separated admin emails. Unset: ppciesiolkiewicz@gmail.com only. |
-| `RESEND_API_KEY` | [Resend](https://resend.com) key that sends the email. Unset in development: the login page shows the link instead. |
-| `EMAIL_FROM` | sender on a domain verified in Resend. Without one, Resend only delivers to your own Resend account email. |
 
 ### Testing several players locally
 

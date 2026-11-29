@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "./store";
 
 /*
- * People who have signed in by email. One document per email in the `users`
+ * People who have signed in. One document per email in the `users`
  * collection; without MONGODB_URI they live in server memory (dev only).
  */
 
