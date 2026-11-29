@@ -24,8 +24,18 @@ export async function GET(req: Request) {
     return Response.json(await read(() => G.playerView(id)));
   } catch (e) {
     console.error(e);
-    return Response.json({ error: "Can't reach the game. Try again." }, { status: 500 });
+    return Response.json({ error: "Can't reach the game. Try again.", cause: whyDown(e) }, { status: 500 });
   }
+}
+
+/** Why the database failed, without the URI or anything secret. Shows up in the 500's JSON. */
+function whyDown(e: unknown): string {
+  const err = e as { name?: string; code?: unknown; codeName?: string; message?: string };
+  const msg = err.message ?? "";
+  if (err.name === "MongoParseError" || /Invalid scheme|URI/i.test(msg)) return "MONGODB_URI looks wrong. Check it in Vercel's environment variables.";
+  if (/bad auth|Authentication failed/i.test(msg)) return "MongoDB refused the user name or password in MONGODB_URI.";
+  if (err.name === "MongoServerSelectionError") return "Can't connect to MongoDB. In Atlas, Network Access needs 0.0.0.0/0.";
+  return [err.name, err.codeName ?? err.code].filter(Boolean).join(" ") || "unknown";
 }
 
 type Body = { action: string; [k: string]: unknown };
