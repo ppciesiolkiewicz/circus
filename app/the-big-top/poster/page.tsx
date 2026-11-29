@@ -1,11 +1,11 @@
-import { baseUrl, qrSvg } from "@/lib/qr";
+import { playUrl, qrSvg } from "@/lib/qr";
 import { CLASSES, CLASS_IDS } from "@/lib/rules";
 
 export const dynamic = "force-dynamic";
 
 // Concept poster. Print it (A3 or A4, portrait). The QR opens /the-big-top/play.
 export default async function Poster() {
-  const url = `${await baseUrl()}/the-big-top/play`;
+  const url = await playUrl();
   const svg = await qrSvg(url);
   return (
     <main className="poster">

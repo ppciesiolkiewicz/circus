@@ -1,4 +1,4 @@
-import { baseUrl, qrSvg } from "@/lib/qr";
+import { playUrl, qrSvg } from "@/lib/qr";
 import { QUESTS, QUEST_IDS } from "@/lib/rules";
 
 export const dynamic = "force-dynamic";
@@ -6,9 +6,8 @@ export const dynamic = "force-dynamic";
 // One printable sign per station. Each QR opens /the-big-top/play?station=<id>.
 // Scanning only opens the task; the points need other people.
 export default async function Stations() {
-  const base = await baseUrl();
   const signs = await Promise.all(
-    QUEST_IDS.map(async (q) => ({ q, url: `${base}/the-big-top/play?station=${q}`, svg: await qrSvg(`${base}/the-big-top/play?station=${q}`) })),
+    QUEST_IDS.map(async (q) => ({ q, url: await playUrl(`?station=${q}`), svg: await qrSvg(await playUrl(`?station=${q}`)) })),
   );
   return (
     <main className="wrap" style={{ maxWidth: 900 }}>

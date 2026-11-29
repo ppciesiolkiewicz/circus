@@ -22,6 +22,15 @@ export async function baseUrl(): Promise<string> {
   return `${proto}://${host}`;
 }
 
+/**
+ * Where players open the game, with an optional "?station=…" query.
+ * PLAYER_URL (a domain that serves only the game, see proxy.js) wins.
+ */
+export async function playUrl(query = ""): Promise<string> {
+  const player = process.env.PLAYER_URL?.replace(/\/$/, "");
+  return player ? `${player}/${query}` : `${await baseUrl()}/the-big-top/play${query}`;
+}
+
 export function qrSvg(url: string, dark = "#14100c", light = "#ffffff") {
   return QRCode.toString(url, { type: "svg", margin: 1, color: { dark, light }, errorCorrectionLevel: "M" });
 }

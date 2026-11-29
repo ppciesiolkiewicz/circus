@@ -1,3 +1,4 @@
+import { NextResponse } from 'next/server';
 import { SESSION_COOKIE, sessionFromCookie } from './lib/auth';
 
 /**
@@ -13,8 +14,32 @@ import { SESSION_COOKIE, sessionFromCookie } from './lib/auth';
  */
 
 export const config = {
-  matcher: ['/book', '/book.html', '/creature', '/dev', '/looper', '/fingerville'],
+  // Everything but build files, so the player domain (below) can be fenced in.
+  matcher: ['/((?!_next/static|_next/image).*)'],
 };
+
+/*
+ * The player domain. Set PLAYER_URL (e.g. https://bigtop.example.com) to a
+ * second domain on this same Vercel project: there "/" is the game and
+ * nothing else on the site can be opened. The poster, screen and station QR
+ * codes point at it (lib/qr.ts playUrl).
+ */
+const PLAYER_PATHS = ['/the-big-top/play', '/api/game', '/favicon.ico'];
+
+function playerHost() {
+  try {
+    return process.env.PLAYER_URL ? new URL(process.env.PLAYER_URL).host : null;
+  } catch {
+    return null;
+  }
+}
+
+function playerDomain(request, pathname) {
+  const url = new URL(request.url);
+  if (pathname === '/') return NextResponse.rewrite(new URL('/the-big-top/play' + url.search, request.url));
+  if (PLAYER_PATHS.includes(pathname) || pathname.startsWith('/api/photo/') || pathname.startsWith('/_next/')) return NextResponse.next();
+  return NextResponse.redirect(new URL('/', request.url), 307);
+}
 
 // Folder pages (public/<folder>/index.html) load their CSS and JS by relative
 // path, so they need the trailing slash. next.config.ts rewrites /creature/.
@@ -30,6 +55,8 @@ function isDevelopment() {
 
 export default async function proxy(request) {
   const { pathname } = new URL(request.url);
+  const host = playerHost();
+  if (host && request.headers.get('host') === host) return playerDomain(request, pathname);
   if (FOLDERS.includes(pathname)) return Response.redirect(new URL(pathname + '/', request.url), 308);
   if (pathname !== '/book' && pathname !== '/book.html') return;
   if (isDevelopment()) return;
