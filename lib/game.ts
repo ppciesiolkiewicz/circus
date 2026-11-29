@@ -150,13 +150,13 @@ function taken(itemId: string): number {
   return Object.values(game().players).filter((p) => p.item === itemId).length;
 }
 
-/** Pick an item, or swap it for another while it hasn't been handed over. */
+/** Pick an item. Final: no swapping and no giving it back. */
 export function pickItem(playerId: string, itemId: string) {
   const p = player(playerId);
   if (!p.cls) fail("Finish the questions first.");
   const it = itemById(itemId) ?? fail("We don't have that item.");
   if (p.item === itemId) return p;
-  if (p.itemGiven) fail("You already have your item.");
+  if (p.item) fail("You already picked your item.");
   if (taken(itemId) >= it.stock) fail(`No ${it.name.toLowerCase()} left. Pick something else.`);
   p.item = itemId;
   p.noItem = false;
@@ -171,11 +171,11 @@ export function missingNeeds(memberIds: string[]) {
   return TEAM_NEEDS.filter((n) => !kinds.has(n.kind));
 }
 
-/** Go on without an item; gives back the one held, if it isn't handed over yet. */
+/** Go on without an item. They can still pick one later; a picked item can't be given back. */
 export function skipItem(playerId: string) {
   const p = player(playerId);
   if (!p.cls) fail("Finish the questions first.");
-  if (p.itemGiven) fail("You already have your item.");
+  if (p.item) fail("You already picked your item.");
   p.item = null;
   p.noItem = true;
 }

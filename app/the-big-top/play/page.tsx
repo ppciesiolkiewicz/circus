@@ -153,7 +153,7 @@ function Forming({ v, done }: { v: View; done: () => void }) {
           <p className="dim" style={{ marginTop: 12, marginBottom: 4 }}>Your team so far</p>
           <div className="row">{members.map((m) => <Member key={m.id} m={m} />)}</div>
           <MyItem v={v} done={done} />
-          {!me.itemGiven && <button className="btn small ghost" style={{ marginTop: 8 }} onClick={() => setChanging(true)}>{me.item ? "Change my item" : "Look for an item"}</button>}
+          {!me.item && <button className="btn small ghost" style={{ marginTop: 8 }} onClick={() => setChanging(true)}>Look for an item</button>}
         </div>
       </div>
     </div>
@@ -205,8 +205,8 @@ function PickItem({ v, done, onCancel }: { v: View; done: () => void; onCancel?:
     <div className="wrap">
       <p className="dim mono">YOUR ITEM</p>
       <h1>Pick one thing</h1>
-      <p>Only one of each, and not enough for everyone. First come, first served. Every team needs {needs}. Those have an orange ring.</p>
-      {allGone && <div className="card"><p style={{ margin: 0 }}>Everything is gone. Go on without an item. If someone gives theirs back, it shows up here.</p></div>}
+      <p>Only one of each, and not enough for everyone. First come, first served, and you can't change it after. Every team needs {needs}. Those have an orange ring.</p>
+      {allGone && <div className="card"><p style={{ margin: 0 }}>Everything is gone. Go on without an item.</p></div>}
       <a.Err />
       <div className="ring" style={{ containerType: "inline-size" }}>
         {v.items.map((i, k) => {
@@ -233,7 +233,7 @@ function PickItem({ v, done, onCancel }: { v: View; done: () => void; onCancel?:
                 ? <span className="dim" style={{ marginTop: 8 }}>This one is yours.</span>
                 : isGone(s)
                   ? <span className="dim" style={{ marginTop: 8 }}>Gone</span>
-                  : <button className="btn" disabled={a.busy} onClick={() => pick(s.id)}>{mine ? "Swap for this" : "Take it"}</button>}
+                  : <button className="btn" disabled={a.busy} onClick={() => pick(s.id)}>Take it</button>}
             </>
           ) : (
             <span className="dim">Tap an item</span>
@@ -241,9 +241,8 @@ function PickItem({ v, done, onCancel }: { v: View; done: () => void; onCancel?:
         </div>
       </div>
       <p className="dim" style={{ textAlign: "center", fontSize: ".9rem" }}>{v.items.filter((i) => !isGone(i)).length} of {n} still here</p>
-      {onCancel && <button className="btn ghost" onClick={onCancel}>{mine ? "Keep my item" : "Back"}</button>}
+      {onCancel && <button className="btn ghost" onClick={onCancel}>Back</button>}
       {!onCancel && <button className="btn ghost" disabled={a.busy} onClick={skip}>Go on without an item</button>}
-      {onCancel && mine && <button className="btn ghost" disabled={a.busy} onClick={() => { if (confirm("Give your item back for someone else?")) skip(); }}>Give my item back</button>}
     </div>
   );
 }

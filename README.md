@@ -32,7 +32,7 @@ On Atlas, allow access from anywhere (0.0.0.0/0) under Network Access, since Ver
 
 ### Items
 
-After the quiz each player picks one item (pen, guitar pick, water, chips, snacks…), first come, first served. A team is complete only with all four colours **and** a pack of chips, so someone in it has to pick chips; anyone can change their item until they've picked it up. Each item waits at one of four pickup spots, so people spread out instead of queueing. It's a closed event, so there's no code check at the pickup spot: players take their item and tap "I've got it", which locks it in. The list, how many of each, the spots and what a team needs are all in `lib/rules.ts` (`ITEMS`, `PICKUPS`, `TEAM_NEEDS`). On `/admin/items` each pickup spot has its own list of who still waits; on `/admin` the ringmaster can untick an item to let a player change it. "Fill teams" ignores the chips rule, as it does the colours.
+After the quiz each player picks one item (pen, guitar pick, water, chips, snacks…), first come, first served. A team is complete only with all four colours **and** a pack of chips, so someone in it has to pick chips; the pick is final: no swapping and no giving it back. Each item waits at one of four pickup spots, so people spread out instead of queueing. It's a closed event, so there's no code check at the pickup spot: players take their item and tap "I've got it". The list, how many of each, the spots and what a team needs are all in `lib/rules.ts` (`ITEMS`, `PICKUPS`, `TEAM_NEEDS`). On `/admin/items` each pickup spot has its own list of who still waits; on `/admin` the players list shows who has picked theirs up. "Fill teams" ignores the chips rule, as it does the colours.
 
 ### Sign-in and admin
 
