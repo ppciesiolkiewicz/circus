@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { act, compressImage, countdown, useNow, usePoll } from "@/lib/client";
-import { CLASSES, CLASS_IDS, ITEM_BY_ID, PICKUPS, QUESTS, QUIZ, TEAM_NEEDS, type ClassId, type QuestId } from "@/lib/rules";
+import { CLASSES, CLASS_IDS, PICKUPS, QUESTS, QUIZ, TEAM_NEEDS, type ClassId, type QuestId } from "@/lib/rules";
 import type { playerView } from "@/lib/game";
 
 type View = ReturnType<typeof playerView>;
@@ -108,7 +108,8 @@ function Quiz({ playerId, done }: { playerId: string; done: () => void }) {
 function Forming({ v, done }: { v: View; done: () => void }) {
   const me = v.me!;
   const cls = CLASSES[me.cls as ClassId];
-  const members = v.team?.members ?? [{ id: me.id, name: me.name, cls: me.cls, item: me.item }];
+  const mine = v.items.find((i) => i.id === me.item);
+  const members = v.team?.members ?? [{ id: me.id, name: me.name, cls: me.cls, itemEmoji: mine?.emoji ?? null, itemName: mine?.name ?? null }];
   const have = new Set(members.map((m) => m.cls));
   const missing = CLASS_IDS.filter((c) => !have.has(c));
   const [code, setCode] = useState("");
@@ -159,15 +160,14 @@ function Forming({ v, done }: { v: View; done: () => void }) {
   );
 }
 
-function Member({ m }: { m: { name: string; cls: ClassId | null; item?: string | null } }) {
+function Member({ m }: { m: { name: string; cls: ClassId | null; itemEmoji?: string | null; itemName?: string | null } }) {
   const c = m.cls ? CLASSES[m.cls] : null;
-  const it = m.item ? ITEM_BY_ID[m.item] : null;
-  return <span className="pill"><span style={{ color: c?.color }}>{c?.symbol}</span> {m.name}{it && <span title={it.name}> {it.emoji}</span>}</span>;
+  return <span className="pill"><span style={{ color: c?.color }}>{c?.symbol}</span> {m.name}{m.itemEmoji && <span title={m.itemName ?? undefined}> {m.itemEmoji}</span>}</span>;
 }
 
 /** Which item I picked and where to collect it. */
 function MyItem({ v }: { v: View }) {
-  const it = v.me?.item ? ITEM_BY_ID[v.me.item] : null;
+  const it = v.items.find((i) => i.id === v.me?.item);
   if (!it) return v.me?.noItem ? <p style={{ marginTop: 12, marginBottom: 0 }}>No item for you this time.</p> : null;
   const at = PICKUPS[it.at];
   return (
@@ -178,32 +178,62 @@ function MyItem({ v }: { v: View }) {
   );
 }
 
-const NEEDED_KINDS = new Set(TEAM_NEEDS.map((n) => n.kind));
+const NEEDED_KINDS = new Set<string>(TEAM_NEEDS.map((n) => n.kind));
 
+/** Items on a ring. Tap one to see it in the middle, then take it. */
 function PickItem({ v, done, onCancel }: { v: View; done: () => void; onCancel?: () => void }) {
   const a = useAction();
   const mine = v.me!.item;
+  const [sel, setSel] = useState<string | null>(mine);
   const pick = (item: string) => a.run(async () => { await act({ action: "item", playerId: v.me!.id, item }); done(); });
   const skip = () => a.run(async () => { await act({ action: "noItem", playerId: v.me!.id }); done(); });
-  const allGone = v.items.every((i) => i.left === 0 && i.id !== mine);
+  const isGone = (i: View["items"][number]) => i.left === 0 && i.id !== mine;
+  const allGone = v.items.every(isGone);
+  const n = v.items.length;
+  // Ring radius 41% of the box; each item gets nearly all of its share of the circle, capped.
+  const size = Math.min(17, (0.95 * 2 * Math.PI * 41) / Math.max(n, 1));
+  const s = v.items.find((i) => i.id === sel);
+  const needs = TEAM_NEEDS.map((x) => x.label).join(" and ");
   return (
     <div className="wrap">
       <p className="dim mono">YOUR ITEM</p>
       <h1>Pick one thing</h1>
-      <p>There isn&rsquo;t enough for everyone. First come, first served. Every team needs {TEAM_NEEDS.map((n) => n.label).join(" and ")}, so someone in your team has to pick {TEAM_NEEDS.length > 1 ? "them" : "it"}.</p>
-      {allGone && <div className="card"><p style={{ margin: 0 }}>Everything is gone. Go on without an item. If someone swaps theirs, it comes back here.</p></div>}
+      <p>Only one of each, and not enough for everyone. First come, first served. Every team needs {needs}. Those have an orange ring.</p>
+      {allGone && <div className="card"><p style={{ margin: 0 }}>Everything is gone. Go on without an item. If someone gives theirs back, it shows up here.</p></div>}
       <a.Err />
-      {v.items.map((i) => {
-        const gone = i.left === 0 && i.id !== mine;
-        return (
-          <button key={i.id} className={i.id === mine ? "btn" : "btn ghost"} disabled={a.busy || gone}
-            style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, opacity: gone ? 0.4 : 1 }}
-            onClick={() => pick(i.id)}>
-            <span>{i.emoji} {i.name}{NEEDED_KINDS.has(ITEM_BY_ID[i.id].kind) && <span className="dim"> · team needs</span>}</span>
-            <span className="mono dim">{gone ? "gone" : `${i.left} left`}</span>
-          </button>
-        );
-      })}
+      <div className="ring" style={{ containerType: "inline-size" }}>
+        {v.items.map((i, k) => {
+          const ang = (-90 + (k * 360) / n) * (Math.PI / 180);
+          const gone = isGone(i);
+          const cls = ["ring-item", NEEDED_KINDS.has(i.kind) && "need", i.id === sel && "on", i.id === mine && "mine"].filter(Boolean).join(" ");
+          return (
+            <button key={i.id} className={cls} disabled={a.busy || gone} aria-label={`${i.name}${gone ? ", gone" : ""}`} aria-pressed={i.id === sel}
+              style={{ left: `${50 + 41 * Math.cos(ang)}%`, top: `${50 + 41 * Math.sin(ang)}%`, width: `${size}%`, height: `${size}%`, fontSize: `${size * 0.55}cqw` }}
+              onClick={() => setSel(i.id)}>
+              {i.emoji}
+            </button>
+          );
+        })}
+        <div className="ring-center">
+          {s ? (
+            <>
+              <div className="big">{s.emoji}</div>
+              <b>{s.name}</b>
+              <span className="dim" style={{ fontSize: ".85rem" }}>
+                {NEEDED_KINDS.has(s.kind) ? "Your team needs one · " : ""}{PICKUPS[s.at].name}
+              </span>
+              {s.id === mine
+                ? <span className="dim" style={{ marginTop: 8 }}>This one is yours.</span>
+                : isGone(s)
+                  ? <span className="dim" style={{ marginTop: 8 }}>Gone</span>
+                  : <button className="btn" disabled={a.busy} onClick={() => pick(s.id)}>{mine ? "Swap for this" : "Take it"}</button>}
+            </>
+          ) : (
+            <span className="dim">Tap an item</span>
+          )}
+        </div>
+      </div>
+      <p className="dim" style={{ textAlign: "center", fontSize: ".9rem" }}>{v.items.filter((i) => !isGone(i)).length} of {n} still here</p>
       {onCancel && <button className="btn ghost" onClick={onCancel}>{mine ? "Keep my item" : "Back"}</button>}
       {!onCancel && <button className="btn ghost" disabled={a.busy} onClick={skip}>Go on without an item</button>}
       {onCancel && mine && <button className="btn ghost" disabled={a.busy} onClick={() => { if (confirm("Give your item back for someone else?")) skip(); }}>Give my item back</button>}

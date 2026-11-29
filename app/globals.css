@@ -44,3 +44,34 @@ input.code { font-family: var(--mono); text-transform: uppercase; letter-spacing
 table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 td, th { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
 a { color: var(--ember); }
+.tabs { display: flex; gap: 4px; margin: 14px 0 20px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tabs a { padding: 10px 14px; color: var(--dim); text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tabs a.on { color: var(--ink); border-bottom-color: var(--ember); }
+details.card > summary { cursor: pointer; color: var(--dim); }
+.items-head, .items-row { display: grid; grid-template-columns: 52px 1fr 100px 150px 64px 84px; gap: 6px; align-items: center; }
+.items-head { font-size: .8rem; padding: 0 2px 4px; }
+.items-row { padding: 4px 0; border-bottom: 1px solid var(--line); }
+.items-row input, .items-row select { margin: 0; padding: 8px; font-size: .95rem; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); width: 100%; min-width: 0; font-family: var(--sans); }
+.items-row input.emoji { text-align: center; font-size: 1.3rem; padding: 4px; }
+.items-row .btn.small { margin: 0; }
+.items-row .held { grid-column: 1 / -1; font-size: .8rem; }
+@media (max-width: 600px) {
+  .items-head { display: none; }
+  .items-row { grid-template-columns: 52px 1fr 1fr; }
+  .items-row input:nth-child(2) { grid-column: span 2; }
+}
+/* Item picker: items on a ring, the chosen one in the middle. */
+.ring { position: relative; width: min(100%, 380px); aspect-ratio: 1; margin: 8px auto 4px; }
+.ring::before { content: ""; position: absolute; inset: 9%; border-radius: 50%; border: 1px dashed var(--line); }
+.ring-item {
+  position: absolute; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid var(--line);
+  background: var(--panel); display: grid; place-items: center; padding: 0; cursor: pointer; line-height: 1;
+  transition: transform .12s, border-color .12s, box-shadow .12s;
+}
+.ring-item.need { border-color: var(--ember); }
+.ring-item.on { transform: translate(-50%, -50%) scale(1.22); border-color: var(--ink); box-shadow: 0 0 0 3px var(--ember); z-index: 2; }
+.ring-item.mine { background: var(--ember); }
+.ring-item:disabled { opacity: .25; cursor: default; filter: grayscale(1); }
+.ring-center { position: absolute; inset: 24%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.ring-center .big { font-size: 3rem; line-height: 1; margin-bottom: 4px; }
+.ring-center .btn { margin: 8px 0 0; padding: 10px 14px; font-size: .95rem; }

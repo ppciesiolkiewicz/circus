@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { User } from "@/lib/users";
-import { SignOut } from "./SignOut";
 
 const when = (t: number) => new Date(t).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
@@ -45,15 +44,13 @@ export function UsersView({ me, initial, loadError }: { me: string; initial: Use
   };
 
   return (
-    <main className="wrap" style={{ maxWidth: 720 }}>
-      <p className="dim mono">RINGMASTER · {me} · <a href="/the-big-top/host">game</a></p>
+    <>
       <h1>Sign-ins</h1>
       <p className="dim">Who has signed in, and when. Removing someone only clears them from this list.</p>
       {err && <div className="err">{err}</div>}
       <div className="row" style={{ marginBottom: 12 }}>
         <button className="btn small ghost" disabled={busy} onClick={() => run(async () => {})}>Refresh</button>
         <button className="btn small ghost" disabled={busy || !users.length} onClick={removeAll}>Clear list</button>
-        <SignOut />
       </div>
       {users.length ? (
         <table>
@@ -73,6 +70,6 @@ export function UsersView({ me, initial, loadError }: { me: string; initial: Use
       ) : (
         <p className="dim">No one has signed in yet.</p>
       )}
-    </main>
+    </>
   );
 }

@@ -66,11 +66,12 @@ export const RIVAL_BONUS = 3;
 // ---------- items ----------
 // Each player picks one item after the quiz, first come first served. There
 // are fewer items than players on purpose: when they're gone, people go on
-// without one (or grab one someone else swapped away). Each
-// item waits at one pickup spot; spreading items over several spots keeps
-// queues short. A team is complete only with every class AND every kind in
-// TEAM_NEEDS (no team without a pack of chips).
-// Edit freely: add items, change `stock` (how many there are), `at` or `kind`.
+// without one (or grab one someone else swaps away). Each item waits at one
+// pickup spot; spreading items over several spots keeps queues short. A team
+// is complete only with every class AND every kind in TEAM_NEEDS (no team
+// without a pack of chips).
+// The ringmaster edits the list at /admin/items; it is saved with the game.
+// DEFAULT_ITEMS is what a new game starts with: 24 different things, one each.
 
 export type PickupId = "bar" | "craft" | "fire" | "door";
 export const PICKUPS: Record<PickupId, { name: string; where: string }> = {
@@ -82,28 +83,43 @@ export const PICKUPS: Record<PickupId, { name: string; where: string }> = {
 export const PICKUP_IDS = Object.keys(PICKUPS) as PickupId[];
 
 export type ItemKind = "chips" | "snack" | "sweet" | "drink" | "thing";
+export const ITEM_KINDS: Record<ItemKind, string> = {
+  chips: "Chips",
+  snack: "Snack",
+  sweet: "Sweet",
+  drink: "Drink",
+  thing: "Thing",
+};
 export type Item = { id: string; name: string; emoji: string; stock: number; at: PickupId; kind: ItemKind };
 
 /** What every team must hold besides its four classes. */
 export const TEAM_NEEDS: { kind: ItemKind; label: string }[] = [
   { kind: "chips", label: "a pack of chips" },
 ];
-export const ITEMS: Item[] = [
-  { id: "pen", name: "Pen", emoji: "🖊️", stock: 20, at: "craft", kind: "thing" },
-  { id: "pick", name: "Guitar pick", emoji: "🎸", stock: 20, at: "fire", kind: "thing" },
-  { id: "water", name: "Bottle of water", emoji: "💧", stock: 30, at: "bar", kind: "drink" },
-  { id: "onion-chips", name: "Onion chips", emoji: "🧅", stock: 8, at: "door", kind: "chips" },
-  { id: "salted-chips", name: "Salted chips", emoji: "🥔", stock: 8, at: "bar", kind: "chips" },
-  { id: "spicy-chips", name: "Spicy chips", emoji: "🌶️", stock: 8, at: "fire", kind: "chips" },
-  { id: "seaweed-chips", name: "Seaweed chips", emoji: "🟩", stock: 8, at: "craft", kind: "chips" },
-  { id: "prawn-crackers", name: "Prawn crackers", emoji: "🦐", stock: 8, at: "door", kind: "snack" },
-  { id: "banana-chips", name: "Banana chips", emoji: "🍌", stock: 8, at: "bar", kind: "chips" },
-  { id: "dried-mango", name: "Dried mango", emoji: "🥭", stock: 8, at: "fire", kind: "snack" },
-  { id: "cashews", name: "Cashew nuts", emoji: "🥜", stock: 8, at: "craft", kind: "snack" },
-  { id: "coconut-rolls", name: "Coconut rolls", emoji: "🥥", stock: 8, at: "door", kind: "snack" },
-  { id: "chocolate", name: "Chocolate bar", emoji: "🍫", stock: 8, at: "bar", kind: "sweet" },
-  { id: "lollipop", name: "Lollipop", emoji: "🍭", stock: 15, at: "fire", kind: "sweet" },
-  { id: "chewing-gum", name: "Chewing gum", emoji: "🫧", stock: 15, at: "craft", kind: "sweet" },
-  { id: "mints", name: "Mints", emoji: "🍬", stock: 15, at: "door", kind: "sweet" },
+export const MAX_ITEMS = 60;
+export const DEFAULT_ITEMS: Item[] = [
+  { id: "salted-chips", name: "Salted chips", emoji: "🥔", stock: 1, at: "bar", kind: "chips" },
+  { id: "onion-chips", name: "Onion chips", emoji: "🧅", stock: 1, at: "door", kind: "chips" },
+  { id: "spicy-chips", name: "Spicy chips", emoji: "🌶️", stock: 1, at: "fire", kind: "chips" },
+  { id: "seaweed-chips", name: "Seaweed chips", emoji: "🟩", stock: 1, at: "craft", kind: "chips" },
+  { id: "banana-chips", name: "Banana chips", emoji: "🍌", stock: 1, at: "bar", kind: "chips" },
+  { id: "bbq-chips", name: "BBQ chips", emoji: "🍖", stock: 1, at: "door", kind: "chips" },
+  { id: "prawn-crackers", name: "Prawn crackers", emoji: "🦐", stock: 1, at: "fire", kind: "snack" },
+  { id: "dried-mango", name: "Dried mango", emoji: "🥭", stock: 1, at: "craft", kind: "snack" },
+  { id: "cashews", name: "Cashew nuts", emoji: "🥜", stock: 1, at: "bar", kind: "snack" },
+  { id: "coconut-rolls", name: "Coconut rolls", emoji: "🥥", stock: 1, at: "door", kind: "snack" },
+  { id: "popcorn", name: "Popcorn", emoji: "🍿", stock: 1, at: "fire", kind: "snack" },
+  { id: "rice-crackers", name: "Rice crackers", emoji: "🍘", stock: 1, at: "craft", kind: "snack" },
+  { id: "chocolate", name: "Chocolate bar", emoji: "🍫", stock: 1, at: "bar", kind: "sweet" },
+  { id: "lollipop", name: "Lollipop", emoji: "🍭", stock: 1, at: "door", kind: "sweet" },
+  { id: "chewing-gum", name: "Chewing gum", emoji: "🫧", stock: 1, at: "fire", kind: "sweet" },
+  { id: "mints", name: "Mints", emoji: "🍬", stock: 1, at: "craft", kind: "sweet" },
+  { id: "gummy-bears", name: "Gummy bears", emoji: "🧸", stock: 1, at: "bar", kind: "sweet" },
+  { id: "marshmallows", name: "Marshmallows", emoji: "☁️", stock: 1, at: "door", kind: "sweet" },
+  { id: "water", name: "Bottle of water", emoji: "💧", stock: 1, at: "bar", kind: "drink" },
+  { id: "coconut-water", name: "Coconut water", emoji: "🧃", stock: 1, at: "fire", kind: "drink" },
+  { id: "thai-tea", name: "Thai iced tea", emoji: "🧋", stock: 1, at: "craft", kind: "drink" },
+  { id: "pen", name: "Pen", emoji: "🖊️", stock: 1, at: "craft", kind: "thing" },
+  { id: "pick", name: "Guitar pick", emoji: "🎸", stock: 1, at: "fire", kind: "thing" },
+  { id: "glow-stick", name: "Glow stick", emoji: "✨", stock: 1, at: "door", kind: "thing" },
 ];
-export const ITEM_BY_ID: Record<string, Item> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));

@@ -2,7 +2,7 @@
 // wipes it, and on Vercel each function instance would have its own copy.
 // A real build swaps this for a database.
 
-import { CLASSES, CLASS_IDS, QUESTS, QUIZ, FLAG_POINTS, RIVAL_BONUS, ITEMS, ITEM_BY_ID, PICKUPS, TEAM_NEEDS, type ClassId, type QuestId } from "./rules";
+import { CLASSES, CLASS_IDS, QUESTS, QUIZ, FLAG_POINTS, RIVAL_BONUS, DEFAULT_ITEMS, ITEM_KINDS, MAX_ITEMS, PICKUPS, TEAM_NEEDS, type ClassId, type Item, type QuestId } from "./rules";
 export * from "./rules";
 
 export type Phase = "open" | "finale";
@@ -15,7 +15,7 @@ export type Player = {
   reason: string | null;
   teamId: string | null;
   bot: boolean;
-  /** Picked item id (ITEMS in rules.ts). Missing in games saved before items existed. */
+  /** Picked item id (Game.items). Missing in games saved before items existed. */
   item?: string | null;
   /** Ringmaster ticked it as handed over. */
   itemGiven?: boolean;
@@ -48,11 +48,13 @@ export type Game = {
   message: string | null;
   flagCount: number;
   formingEndsAt: number | null;
+  /** The items players pick from, set at /admin/items. Missing in games saved before: DEFAULT_ITEMS. */
+  items?: Item[];
 };
 
 const g = globalThis as unknown as { __circusGame?: Game };
-export function freshGame(): Game {
-  return { phase: "open", players: {}, teams: {}, photos: {}, feed: [], message: null, flagCount: 0, formingEndsAt: null };
+export function freshGame(items: Item[] = DEFAULT_ITEMS): Game {
+  return { phase: "open", players: {}, teams: {}, photos: {}, feed: [], message: null, flagCount: 0, formingEndsAt: null, items: items.map((i) => ({ ...i })) };
 }
 // The engine works on one Game in memory. lib/store.ts loads it from the
 // database and hands it over with setGame() before each request.
@@ -63,8 +65,9 @@ export function game(): Game {
 export function setGame(state: Game) {
   g.__circusGame = state;
 }
+/** A new game. The item list stays as the ringmaster set it. */
 export function resetGame() {
-  g.__circusGame = freshGame();
+  g.__circusGame = freshGame(items());
 }
 
 export class GameError extends Error {}
@@ -136,6 +139,13 @@ export function answerQuiz(playerId: string, answers: number[]) {
 
 // ---------- items ----------
 
+export function items(): Item[] {
+  return game().items ?? DEFAULT_ITEMS;
+}
+function itemById(id: string | null | undefined): Item | undefined {
+  return id ? items().find((i) => i.id === id) : undefined;
+}
+
 function taken(itemId: string): number {
   return Object.values(game().players).filter((p) => p.item === itemId).length;
 }
@@ -144,7 +154,7 @@ function taken(itemId: string): number {
 export function pickItem(playerId: string, itemId: string) {
   const p = player(playerId);
   if (!p.cls) fail("Finish the questions first.");
-  const it = ITEM_BY_ID[itemId] ?? fail("We don't have that item.");
+  const it = itemById(itemId) ?? fail("We don't have that item.");
   if (p.item === itemId) return p;
   if (p.itemGiven) fail("You already have your item.");
   if (taken(itemId) >= it.stock) fail(`No ${it.name.toLowerCase()} left. Pick something else.`);
@@ -157,7 +167,7 @@ export function pickItem(playerId: string, itemId: string) {
 
 /** Kinds in TEAM_NEEDS that no member holds yet. */
 export function missingNeeds(memberIds: string[]) {
-  const kinds = new Set(memberIds.map((id) => ITEM_BY_ID[game().players[id]?.item ?? ""]?.kind).filter(Boolean));
+  const kinds = new Set(memberIds.map((id) => itemById(game().players[id]?.item)?.kind).filter(Boolean));
   return TEAM_NEEDS.filter((n) => !kinds.has(n.kind));
 }
 
@@ -181,7 +191,41 @@ export function toggleGiven(playerId: string) {
 }
 
 function itemsView() {
-  return ITEMS.map((i) => ({ id: i.id, name: i.name, emoji: i.emoji, at: i.at, left: Math.max(0, i.stock - taken(i.id)) }));
+  return items().map((i) => {
+    const n = taken(i.id);
+    return { id: i.id, name: i.name, emoji: i.emoji, at: i.at, kind: i.kind, stock: i.stock, taken: n, left: Math.max(0, i.stock - n) };
+  });
+}
+
+const slug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "item";
+
+/** Ringmaster: replace the item list. An item someone holds can't be removed. */
+export function setItems(input: unknown) {
+  if (!Array.isArray(input)) fail("Send a list of items.");
+  const list = input as Partial<Item>[];
+  if (list.length > MAX_ITEMS) fail(`At most ${MAX_ITEMS} items.`);
+  const out: Item[] = [];
+  const ids = new Set<string>();
+  for (const raw of list) {
+    const name = String(raw.name ?? "").trim().slice(0, 30);
+    if (!name) fail("Every item needs a name.");
+    const emoji = [...String(raw.emoji ?? "").trim()].slice(0, 4).join("") || "🎁";
+    const stock = Math.floor(Number(raw.stock));
+    if (!(stock >= 0 && stock <= 99)) fail(`${name}: how many should be 0 to 99.`);
+    const at = raw.at && raw.at in PICKUPS ? raw.at : fail(`${name}: pick where it waits.`);
+    const kind = raw.kind && raw.kind in ITEM_KINDS ? raw.kind : fail(`${name}: pick what kind it is.`);
+    let id = raw.id && itemById(raw.id) ? raw.id : slug(name);
+    if (ids.has(id) && raw.id) fail(`${name} is in the list twice.`);
+    for (let n = 2; ids.has(id); n++) id = `${slug(name)}-${n}`;
+    ids.add(id);
+    out.push({ id, name, emoji, stock, at, kind });
+  }
+  for (const i of items()) {
+    if (ids.has(i.id)) continue;
+    const n = taken(i.id);
+    if (n) fail(`${n === 1 ? "Someone holds" : `${n} players hold`} ${i.name}, so it can't go. Lower how many to 0 instead.`);
+  }
+  game().items = out;
 }
 
 // ---------- teams ----------
@@ -419,7 +463,7 @@ export function addBots(n: number) {
   for (let i = 0; i < n; i++) {
     const p = join(`${BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)]} (bot)`, true);
     answerQuiz(p.id, QUIZ.map(() => Math.floor(Math.random() * 4)));
-    const free = ITEMS.filter((i) => taken(i.id) < i.stock);
+    const free = items().filter((i) => taken(i.id) < i.stock);
     if (free.length) p.item = free[Math.floor(Math.random() * free.length)].id;
   }
 }
@@ -450,7 +494,10 @@ export function botsPlay() {
 
 // ---------- views sent to browsers ----------
 
-const publicPlayer = (p: Player) => ({ id: p.id, name: p.name, cls: p.cls, item: p.item ?? null });
+const publicPlayer = (p: Player) => {
+  const it = itemById(p.item);
+  return { id: p.id, name: p.name, cls: p.cls, item: p.item ?? null, itemEmoji: it?.emoji ?? null, itemName: it?.name ?? null };
+};
 
 function teamView(t: Team) {
   const G = game();

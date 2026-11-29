@@ -10,7 +10,7 @@ const GROUPS: { title: string; pages: Page[] }[] = [
     pages: [
       { href: "/the-big-top/play", name: "Play", what: "The game on each player's phone. Players scan the QR on the poster or the screen to get here." },
       { href: "/the-big-top/screen", name: "Screen", what: "For the big screen: the QR to join and the teams as they form." },
-      { href: "/the-big-top/host", name: "Host", what: "Run the game: rounds, teams and players.", lock: true },
+      { href: "/admin", name: "Admin", what: "Run the game, set the items, see sign-ins.", lock: true },
     ],
   },
   {
@@ -23,7 +23,6 @@ const GROUPS: { title: string; pages: Page[] }[] = [
   {
     title: "Ringmaster",
     pages: [
-      { href: "/admin", name: "Sign-ins", what: "Who has signed in, and when.", lock: true },
       { href: "/book", name: "Ideas book", what: "The circus ideas book.", lock: true },
       { href: "/login", name: "Sign in", what: "For the pages marked ringmaster." },
       { href: "/", name: "All Paradise Circus pages", what: "The menu with the other games and pages." },

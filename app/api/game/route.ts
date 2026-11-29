@@ -5,7 +5,7 @@ import { getSession } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 // Ringmaster actions and the host view need an admin signed in (see lib/auth.ts).
-const HOST_ACTIONS = new Set(["fill", "timer", "finale", "message", "hide", "given", "remove", "bots", "botsPlay", "reset"]);
+const HOST_ACTIONS = new Set(["fill", "timer", "finale", "message", "hide", "given", "remove", "bots", "botsPlay", "reset", "items"]);
 
 async function adminDenied(): Promise<Response | null> {
   const s = await getSession();
@@ -67,6 +67,7 @@ function run(b: Body): object {
     case "bots": G.addBots(Math.min(Number(b.n) || 4, 40)); break;
     case "botsPlay": G.botsPlay(); break;
     case "reset": G.resetGame(); break;
+    case "items": G.setItems(b.items); break;
     default: throw new G.GameError("Unknown action.");
   }
   return { ok: true };
