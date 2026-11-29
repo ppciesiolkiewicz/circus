@@ -1,5 +1,5 @@
 /**
- * Basic auth on the circus ideas book.
+ * Basic auth on the circus ideas book. (Next.js proxy, formerly middleware.)
  *
  * Defaults: pio / coconut. This is a speed bump, not a secret — it keeps the
  * book from being read by anyone who stumbles on the link, and that's all it
@@ -14,8 +14,12 @@
  */
 
 export const config = {
-  matcher: ['/book', '/book.html'],
+  matcher: ['/book', '/book.html', '/creature', '/dev'],
 };
+
+// Folder pages (public/<folder>/index.html) load their CSS and JS by relative
+// path, so they need the trailing slash. next.config.ts rewrites /creature/.
+const FOLDERS = ['/creature', '/dev'];
 
 const REALM = 'Paradise Circus';
 const DEFAULT_USER = 'pio';
@@ -41,7 +45,11 @@ function same(a, b) {
   return diff === 0;
 }
 
-export default function middleware(request) {
+export default function proxy(request) {
+  const { pathname } = new URL(request.url);
+  if (FOLDERS.includes(pathname)) return Response.redirect(new URL(pathname + '/', request.url), 308);
+  if (pathname !== '/book' && pathname !== '/book.html') return;
+
   const expectedUser = process.env.BOOK_USER || DEFAULT_USER;
   const expectedPass = process.env.BOOK_PASSWORD || DEFAULT_PASS;
 

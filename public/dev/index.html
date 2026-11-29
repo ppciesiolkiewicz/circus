@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big Top Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=DM+Mono:wght@500&family=Newsreader:opsz,wght@6..72,500&display=swap">
+<style>
+  :root {
+    --bg: #14100c; --panel: #221a13; --line: #3a2d21; --ink: #f6eadb; --dim: #b8a690; --ember: #ff7a3d;
+    --acro: #e0433a; --clown: #f2c230; --tamer: #3b7be0; --illu: #3fae6a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 Archivo, system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 16px 64px; }
+  h1, h2 { font-family: Newsreader, Georgia, serif; font-weight: 500; margin: 0 0 .3em; line-height: 1.1; }
+  h1 { font-size: 2.4rem; }
+  .kicker, .mono { font-family: "DM Mono", monospace; letter-spacing: .15em; font-size: .8rem; color: var(--dim); }
+  p { margin: 0 0 .6em; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin: 14px 0 28px; font-size: .9rem; color: var(--dim); }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+  .flow { position: relative; }
+  .phase { display: grid; grid-template-columns: 56px 1fr; gap: 0 16px; position: relative; }
+  .phase::before { content: ""; position: absolute; left: 27px; top: 56px; bottom: -8px; width: 2px; background: var(--line); }
+  .phase:last-child::before { display: none; }
+  .num { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--panel);
+    border: 2px solid var(--ember); font: 800 1.3rem Archivo; z-index: 1; }
+  .body { padding-bottom: 30px; }
+  .body h2 { font-size: 1.5rem; margin-top: 10px; }
+  .time { color: var(--ember); }
+  .lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .lane { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: .92rem; }
+  .lane b { display: block; font-size: .72rem; letter-spacing: .14em; font-family: "DM Mono", monospace; margin-bottom: 6px; }
+  .lane.player { border-top: 4px solid var(--ember); }
+  .lane.host { border-top: 4px solid #a14fd6; }
+  .lane.screen { border-top: 4px solid #7fb8c9; }
+  .lane.empty { opacity: .4; }
+  .route { font-family: "DM Mono", monospace; font-size: .8rem; color: var(--ember); }
+  .classes { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .classes span { padding: 3px 10px; border-radius: 99px; color: #14100c; font-weight: 700; font-size: .85rem; }
+  .branch { border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: .9rem; color: var(--dim); }
+  .quests { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .quests div { background: #0004; border-radius: 10px; padding: 10px; font-size: .88rem; }
+  .quests strong { display: block; color: var(--ink); }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; margin-top: 10px; }
+  td, th { text-align: left; border-bottom: 1px solid var(--line); padding: 6px 4px; vertical-align: top; }
+  @media (max-width: 720px) {
+    .lanes, .quests { grid-template-columns: 1fr; }
+    .phase { grid-template-columns: 40px 1fr; gap: 0 12px; }
+    .num { width: 40px; height: 40px; font-size: 1rem; }
+    .phase::before { left: 19px; top: 40px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">DEV · PROTOTYPE</div>
+  <h1>How The Big Top plays</h1>
+  <p>30 to 200 players, about 45 minutes. Strangers meet, form teams of four, make a flag, meet their enemy team and run around the venue to stations.</p>
+  <div class="legend">
+    <span><i style="background:var(--ember)"></i>Player's phone</span>
+    <span><i style="background:#a14fd6"></i>Host (ringmaster)</span>
+    <span><i style="background:#7fb8c9"></i>Big screen</span>
+  </div>
+
+  <div class="flow">
+    <section class="phase">
+      <div class="num">1</div>
+      <div class="body">
+        <h2>Scan the poster <span class="time mono">0 min</span></h2>
+        <p>Players already signed up. The poster in the venue has one QR code that opens the game.</p>
+        <div class="lanes">
+          <div class="lane player"><b>PLAYER</b>Scans the poster QR and types a first name. <div class="route">/poster → /play</div></div>
+          <div class="lane host"><b>HOST</b>Prints the poster and station signs before the night. <div class="route">/poster · /stations</div></div>
+          <div class="lane screen"><b>SCREEN</b>Shows the same join QR and the player count. <div class="route">/screen</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="phase">
+      <div class="num">2</div>
+      <div class="body">
+        <h2>Three questions, one class <span class="time mono">~1 min</span></h2>
+        <p>Each answer points to a class. The player gets their top class, unless it already has 2 more people than the smallest class; then the next one. So classes stay even.</p>
+        <div class="classes">
+          <span style="background:var(--acro)">★ Acrobat</span><span style="background:var(--clown)">● Clown</span>
+          <span style="background:var(--tamer)">▲ Tamer</span><span style="background:var(--illu)">◆ Illusionist</span>
+        </div>
+        <div class="lanes">
+          <div class="lane player"><b>PLAYER</b>Taps 3 answers. Sees their class and the answer that earned it.</div>
+          <div class="lane host empty"><b>HOST</b>—</div>
+          <div class="lane screen"><b>SCREEN</b>Live count per class.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="phase">
+      <div class="num">3</div>
+      <div class="body">
+        <h2>Find your team <span class="time mono">~8 min</span></h2>
+        <p>A team is one of each class. The phone fills with the player's colour and symbol so people can spot each other across the room. It lists the colours still missing.</p>
+        <div class="lanes">
+          <div class="lane player"><b>PLAYER</b>Shows their 3-letter code. Types the code of someone they need. Groups join and merge until all four classes are there.</div>
+          <div class="lane host"><b>HOST</b>Starts the 8-minute timer. At the end presses <b style="display:inline;font-family:inherit;letter-spacing:0">Fill teams</b>.</div>
+          <div class="lane screen"><b>SCREEN</b>Countdown, and how many people are still looking.</div>
+        </div>
+        <div class="branch"><b>Fill teams:</b> gaps are filled with loose players of the missing class → loose players form new teams of 3–4 → leftovers join the smallest team as a 5th member. Nobody is left alone.</div>
+      </div>
+    </section>
+
+    <section class="phase">
+      <div class="num">4</div>
+      <div class="body">
+        <h2>Name and flag <span class="time mono">~8 min</span></h2>
+        <p>The team picks one of three generated names, makes a flag at the craft table and uploads a photo. +2 points.</p>
+        <div class="lanes">
+          <div class="lane player"><b>PLAYER</b>One person taps the name. One person takes the flag photo.</div>
+          <div class="lane host"><b>HOST</b>Can hide any photo.</div>
+          <div class="lane screen"><b>SCREEN</b>Flag wall fills up as flags arrive.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="phase">
+      <div class="num">5</div>
+      <div class="body">
+        <h2>Enemy reveal</h2>
+        <p>Teams are paired in the order their flags arrive: 1st with 2nd, 3rd with 4th. The phone shows the enemy's flag, name and members full screen: "Find them and say hello."</p>
+        <div class="branch">An odd team waits until the next flag arrives. It can already do stations.</div>
+      </div>
+    </section>
+
+    <section class="phase">
+      <div class="num">6</div>
+      <div class="body">
+        <h2>Stations around the venue <span class="time mono">~20 min</span></h2>
+        <p>QR signs are hidden around the venue. Scanning one only opens the task; the points always need other people. Each team can do each station once.</p>
+        <div class="quests">
+          <div><strong>Rival truce · 3</strong>One selfie with your whole team and your whole enemy team. Both teams score.</div>
+          <div><strong>Borrowed talent · 2</strong>Needs a player of a given class from another team. Type their code.</div>
+          <div><strong>Trade a fact · 2</strong>Meet someone from another team. Type their code and one word about them.</div>
+        </div>
+        <div class="lanes">
+          <div class="lane player"><b>PLAYER</b>Scans a station sign. <div class="route">/play?station=…</div></div>
+          <div class="lane host"><b>HOST</b>Sends a message to every phone.</div>
+          <div class="lane screen"><b>SCREEN</b>Feed: truces, new friends, flags.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="phase">
+      <div class="num">7</div>
+      <div class="body">
+        <h2>Finale <span class="time mono">~5 min</span></h2>
+        <p>The host ends the game. Every team that beat its enemy gets +3. Phones say "Come to the main screen" and show the team's place and the rivalry result.</p>
+        <div class="lanes">
+          <div class="lane player"><b>PLAYER</b>Final score, place, win or loss against the enemy.</div>
+          <div class="lane host"><b>HOST</b>Presses <b style="display:inline;font-family:inherit;letter-spacing:0">End game</b>.</div>
+          <div class="lane screen"><b>SCREEN</b>Top three with flags, then every rivalry.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <h2 style="margin-top:20px">Pages</h2>
+  <table>
+    <tr><th>Route</th><th>Who</th><th>What</th></tr>
+    <tr><td class="route">/play</td><td>Players</td><td>The whole game on the phone</td></tr>
+    <tr><td class="route">/play?station=truce|talent|fact</td><td>Players</td><td>Opened by the station QR signs</td></tr>
+    <tr><td class="route">/screen</td><td>Wall</td><td>Join QR, counts, flag wall, feed, finale</td></tr>
+    <tr><td class="route">/host</td><td>Ringmaster</td><td>Timer, Fill teams, End game, messages, players, photos, test bots</td></tr>
+    <tr><td class="route">/poster</td><td>Print</td><td>Concept poster with the join QR</td></tr>
+    <tr><td class="route">/stations</td><td>Print</td><td>One QR sign per station</td></tr>
+  </table>
+  <p class="mono" style="margin-top:16px">Prototype: state lives in server memory. A restart wipes the game.</p>
+</main>
+</body>
+</html>
