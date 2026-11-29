@@ -10,5 +10,10 @@ export default async function AdminPage() {
   const s = await getSession();
   if (!s) redirect("/login?next=/admin");
   if (!s.admin) return <NotAdmin email={s.email} />;
-  return <UsersView me={s.email} initial={await listUsers()} />;
+  try {
+    return <UsersView me={s.email} initial={await listUsers()} />;
+  } catch (e) {
+    console.error(e);
+    return <UsersView me={s.email} initial={[]} loadError="Can't reach the database, so the list is empty. Try Refresh in a minute." />;
+  }
 }

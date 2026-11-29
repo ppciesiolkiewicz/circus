@@ -17,9 +17,9 @@ async function call(url: string, init?: RequestInit) {
   return data;
 }
 
-export function UsersView({ me, initial }: { me: string; initial: User[] }) {
+export function UsersView({ me, initial, loadError }: { me: string; initial: User[]; loadError?: string }) {
   const [users, setUsers] = useState(initial);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(loadError ?? null);
   const [busy, setBusy] = useState(false);
   // Dates use this phone's timezone, which the server doesn't know: format after hydration.
   const [mounted, setMounted] = useState(false);
@@ -38,24 +38,21 @@ export function UsersView({ me, initial }: { me: string; initial: User[] }) {
     }
   };
   const remove = (email: string) => {
-    const self = email === me ? " You will be signed out too." : "";
-    if (confirm(`Remove ${email}?${self}`)) run(() => call(`/api/admin/users?email=${encodeURIComponent(email)}`, { method: "DELETE" }));
+    if (confirm(`Remove ${email} from the list?`)) run(() => call(`/api/admin/users?email=${encodeURIComponent(email)}`, { method: "DELETE" }));
   };
   const removeAll = () => {
-    if (confirm(`Remove all ${users.length} users? Everyone is signed out, you too.`)) {
-      run(async () => { await call("/api/admin/users?all=1", { method: "DELETE" }); location.href = "/login?next=/admin"; });
-    }
+    if (confirm(`Clear all ${users.length} sign-ins from the list?`)) run(() => call("/api/admin/users?all=1", { method: "DELETE" }));
   };
 
   return (
     <main className="wrap" style={{ maxWidth: 720 }}>
       <p className="dim mono">RINGMASTER · {me} · <a href="/the-big-top/host">game</a></p>
-      <h1>Users</h1>
-      <p className="dim">Everyone who has signed in with their email. Removing someone signs them out. They can sign in again.</p>
+      <h1>Sign-ins</h1>
+      <p className="dim">Who has signed in, and when. Removing someone only clears them from this list.</p>
       {err && <div className="err">{err}</div>}
       <div className="row" style={{ marginBottom: 12 }}>
         <button className="btn small ghost" disabled={busy} onClick={() => run(async () => {})}>Refresh</button>
-        <button className="btn small ghost" disabled={busy || !users.length} onClick={removeAll}>Remove everyone</button>
+        <button className="btn small ghost" disabled={busy || !users.length} onClick={removeAll}>Clear list</button>
         <SignOut />
       </div>
       {users.length ? (

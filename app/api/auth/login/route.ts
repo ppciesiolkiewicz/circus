@@ -16,11 +16,12 @@ export async function POST(req: Request) {
   if (!email) return Response.json({ error: "That doesn't look like an email address. Check it and try again." }, { status: 400 });
   const password = typeof b.password === "string" ? b.password : "";
   if (!checkPassword(email, password)) {
-    return Response.json({ error: "Wrong password. Check it and try again." }, { status: 401 });
+    return Response.json({ error: "Wrong email or password. Check them and try again." }, { status: 401 });
   }
 
+  // Only a log for /admin: a database hiccup mustn't block signing in.
+  await touchUser(email).catch((e) => console.error(e));
   try {
-    await touchUser(email);
     (await cookies()).set(SESSION_COOKIE, sessionToken(email), {
       httpOnly: true,
       sameSite: "lax",

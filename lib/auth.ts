@@ -1,24 +1,22 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { findUser } from "./users";
 
 /*
- * Sign-in with email and password. Everyone shares one password; admins have their own.
+ * Sign-in with email and password. Low stakes, so both are hardcoded:
+ * only the admin emails can sign in, all with PASSWORD below.
  *
  * 1. /login posts email + password to /api/auth/login.
- * 2. Right password: the user is saved and gets a signed session cookie (30 days).
- * 3. A session counts only while its user is still in the users list, so
- *    deleting a user (or "Remove everyone" on /admin) signs them out.
+ * 2. Right pair: a signed session cookie (30 days). The users list on /admin
+ *    is a log of sign-ins; it doesn't gate anything, so MongoDB being down
+ *    never locks you out.
  *
- * Env:
- *   AUTH_SECRET     random string that signs sessions. Required in production.
- *   SITE_PASSWORD   the password everyone uses. Default "coconut".
- *   ADMIN_PASSWORD  the password admin emails sign in with. Required in production
- *                   (else admins can't sign in); in development it falls back to SITE_PASSWORD.
- *   ADMIN_EMAILS    comma-separated admin emails (/admin, /the-big-top/host, /book). Default:
- *                   Pio's email below. Anyone can sign in; only these are admins.
+ * Env (both optional):
+ *   AUTH_SECRET   overrides the built-in signing secret.
+ *   ADMIN_EMAILS  comma-separated emails that can sign in. Default: Pio's email below.
  */
+
+const PASSWORD = "coconut";
 
 export const SESSION_COOKIE = "circus_session";
 export const SESSION_DAYS = 30;
@@ -26,10 +24,7 @@ export const SESSION_DAYS = 30;
 export const isDev = () => process.env.NODE_ENV === "development";
 
 function secret(): string {
-  const s = process.env.AUTH_SECRET;
-  if (s) return s;
-  if (isDev()) return "circus-dev-secret";
-  throw new Error("AUTH_SECRET is not set.");
+  return process.env.AUTH_SECRET || "paradise-circus-big-top";
 }
 
 type Token = { e: string; k: "session"; exp: number };
@@ -85,8 +80,8 @@ export type Session = { email: string; admin: boolean };
 /** The user a session cookie value belongs to, or null. proxy.js uses this for the book. */
 export async function sessionFromCookie(value: string | undefined): Promise<Session | null> {
   const email = verify(value, "session");
-  if (!email || !(await findUser(email))) return null;
-  return { email, admin: isAdmin(email) };
+  if (!email || !isAdmin(email)) return null;
+  return { email, admin: true };
 }
 
 /** The signed-in user, or null. */
@@ -94,22 +89,7 @@ export async function getSession(): Promise<Session | null> {
   return sessionFromCookie((await cookies()).get(SESSION_COOKIE)?.value);
 }
 
-function same(a: string, b: string): boolean {
-  const x = createHmac("sha256", "pw").update(a).digest();
-  const y = createHmac("sha256", "pw").update(b).digest();
-  return timingSafeEqual(x, y);
-}
-
-/**
- * Is this the right password for this email? Admin emails need ADMIN_PASSWORD,
- * so knowing the shared password isn't enough to sign in as an admin.
- */
+/** Only admin emails sign in, with the one password. Case and spaces don't matter. */
 export function checkPassword(email: string, password: string): boolean {
-  if (isAdmin(email)) {
-    const pw = process.env.ADMIN_PASSWORD || (isDev() ? sitePassword() : "");
-    return !!pw && same(password, pw);
-  }
-  return same(password.trim().toLowerCase(), sitePassword().toLowerCase());
+  return isAdmin(email) && password.trim().toLowerCase() === PASSWORD;
 }
-
-const sitePassword = () => process.env.SITE_PASSWORD || "coconut";

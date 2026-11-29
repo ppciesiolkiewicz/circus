@@ -42,7 +42,7 @@ function Login() {
     <div className="wrap">
       <p className="dim mono">PARADISE CIRCUS</p>
       <h1>Sign in</h1>
-      <p>Type your email and the password you were given.</p>
+      <p>Only for the ringmaster. Type your email and password.</p>
       <form onSubmit={(e) => { e.preventDefault(); send(); }}>
         <input type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus autoComplete="email" inputMode="email" />
         <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />

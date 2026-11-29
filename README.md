@@ -36,19 +36,16 @@ After the quiz each player picks one item (pen, guitar pick, water, chips, snack
 
 ### Sign-in and admin
 
-Anyone can sign in at `/login` with their email and the shared password (`SITE_PASSWORD`, default coconut). Admin emails sign in with `ADMIN_PASSWORD` instead, so the shared password isn't enough to become an admin. Only admins open `/admin`, `/the-big-top/host` and `/book`; by default that is one email, ppciesiolkiewicz@gmail.com, and `ADMIN_EMAILS` replaces the list. `/admin` lists everyone who has signed in, with Remove and Remove everyone (that signs them out). Players still join `/the-big-top/play` with just a name; signing in isn't needed to play yet.
+Only admins sign in, at `/login`, with their email and the password hardcoded in `lib/auth.ts` (`PASSWORD`). By default that is one email, ppciesiolkiewicz@gmail.com; `ADMIN_EMAILS` replaces the list. Signed in, you open `/admin`, `/the-big-top/host` and `/book`. `/admin` lists sign-ins (Remove clears the log; it doesn't sign anyone out). Players join `/the-big-top/play` with just a name, no sign-in.
 
 | Variable | What it is |
 | --- | --- |
-| `AUTH_SECRET` | random string that signs sessions (`openssl rand -base64 32`). Required in production. |
-| `SITE_PASSWORD` | the password everyone signs in with. Unset: coconut. |
-| `ADMIN_PASSWORD` | the password admins sign in with. Required in production; unset in development: `SITE_PASSWORD`. |
-| `ADMIN_EMAILS` | comma-separated admin emails. Unset: ppciesiolkiewicz@gmail.com only. |
+| `ADMIN_EMAILS` | comma-separated emails that can sign in. Unset: ppciesiolkiewicz@gmail.com only. |
+| `AUTH_SECRET` | optional; overrides the built-in secret that signs sessions. |
 
 ### Testing several players locally
 
 - `/the-big-top/play?p=1`, `/the-big-top/play?p=2`, … each keep their own player, so one tab per player works in one browser. `/the-big-top/host` links to four.
-- Sign-in is one per browser (a cookie). To be two signed-in people at once, use a second browser or a private window. Any email other than an admin's shows "Not for you, sorry" on /admin.
 - Locally, keep `MONGODB_URI` empty (game in memory) or set `MONGODB_DB=circus-dev`, so tests don't touch the live game.
 
 ## Using it on stage
