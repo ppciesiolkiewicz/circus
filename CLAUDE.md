@@ -7,12 +7,21 @@ He performs fire, plays the looping song, and MCs the whole night.
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The menu. A small landing page. Public. The book isn't in the list; a small 🎪 top-right (`.login`) leads to it and the browser asks for the login. |
-| `book.html` | The book. Three pages in one file: **Characters**, **MC script**, **Tonight**. Behind basic auth. |
-| `disguise.html` | Standalone page for the song *Disguise* — chords, roster, setup checklist, auto-scroll. Public. |
-| `creature/` | *Scientist & Creature – The Dope Show* finale blocking, served at `/creature/`. `index.html` markup, `data.js` sections/cast/running order (edit here), `app.js` animation, `style.css`. Song: `audio/dope-show.mp3`, auto-loaded. Animated stage plot, beat sheet, running order. Song lyrics are never written into it: the act script may cue a moment by the first few words of a lyric line, never whole lines. Public. |
-| `dev.js` | Local server: `node dev.js` → http://localhost:4321/creature/. Supports Range requests so the mp3 can seek. No basic auth locally. |
-| `middleware.js` | Basic auth on `book.html`. Defaults to `pio` / `coconut`; `BOOK_USER` / `BOOK_PASSWORD` override. A speed bump, not a secret. |
+The site is a Next.js app. The old pages are plain files in `public/`, served as they are; the Big Top game is React under `app/`.
+
+| File | What it is |
+| --- | --- |
+| `public/index.html` | The menu. A small landing page. Public. The book isn't in the list; a small 🎪 top-right (`.login`) leads to it, and signed-out visitors go to `/login`. |
+| `public/book.html` | The book. Three pages in one file: **Characters**, **MC script**, **Tonight**. Admins only, by email sign-in (`proxy.js`). |
+| `public/disguise.html` | Standalone page for the song *Disguise* — chords, roster, setup checklist, auto-scroll. Public. |
+| `public/creature/` | *Scientist & Creature – The Dope Show* finale blocking, served at `/creature/`. `index.html` markup, `data.js` sections/cast/running order (edit here), `app.js` animation, `style.css`. Song: `audio/dope-show.mp3`, auto-loaded. Animated stage plot, beat sheet, running order. Song lyrics are never written into it: the act script may cue a moment by the first few words of a lyric line, never whole lines. Public. |
+| `public/looper/` | *Hand Looper*, served at `/looper/`. Camera hand tracking (ml5 `handPose`, from unpkg) plays a sound drone and records loops from the mic on exact bar lines. `data.js` gestures, finger effects, defaults (edit here); `hands.js` pure hand maths (fingers up, shapes, closest fingertips, two-hand commands); `audio.js` bar clock, click, drone, AudioWorklet looper; `app.js` camera, drawing, controls. Settings persist in `localStorage` `pc-looper`. Needs internet for ml5 and its model. Public. |
+| `public/fingerville/` | *Fingerville*. `index.html` the script, `soundboard.html` the soundboard: tap a pad to play, tap again to stop. Sounds listed in `SOUNDS` in its script, files in `public/fingerville/sounds/`. Public. |
+| `public/dev/` | Flow of the Big Top game, with the poster and links to the host kit. Public. |
+| `app/`, `lib/` | The Big Top game (Next.js) under `/the-big-top/`: `play`, `screen`, `host`, `poster`, `stations`; API at `/api/game`. Old paths (`/play`, …) redirect (`lib/moved.ts`). Rules in `lib/rules.ts`, engine in `lib/game.ts`, MongoDB in `lib/store.ts`. Email sign-in in `lib/auth.ts` and `lib/users.ts`, pages `/login` and `/admin` (users list). Admins: `ADMIN_EMAILS`, default Pio's email. |
+| `next.config.ts` | Rewrites so a folder URL (`/creature/`) serves its `index.html`. A new folder page goes in `STATIC_FOLDERS` here and in `FOLDERS` in `proxy.js`. |
+| `proxy.js` | Next.js proxy (formerly middleware). Locks the book: same email sign-in as `/admin`, admins only. Skipped in development (`next dev`). Also adds the trailing slash to folder pages. |
+| Local | `npm install`, then `npm run dev` → http://localhost:3000. |
 
 All three pages share the same three faces (Newsreader, Archivo, DM Mono) so
 they read as one site, but each has its own accent: ember on the menu, ember
@@ -116,8 +125,8 @@ Rules Pio has set:
 
 ## Deploy
 
-Pushing to `main` deploys. Nothing to build — Vercel serves the files as they
-are, and runs `middleware.js` on the book.
+Pushing to `main` deploys. Vercel builds the Next.js app; the pages in
+`public/` are served as they are, and `proxy.js` guards the book.
 
 Both the book and the song carry `noindex`: the deploy URL is reachable by
 anyone holding it, and the book names 40 real performers.

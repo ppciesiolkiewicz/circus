@@ -30,7 +30,8 @@ const g = globalThis as unknown as { __circusMongo?: Promise<MongoClient> };
 
 export const usingDatabase = () => !!process.env.MONGODB_URI;
 
-async function db(): Promise<Db | null> {
+/** The database, or null when MONGODB_URI is unset (dev: server memory). */
+export async function db(): Promise<Db | null> {
   const uri = process.env.MONGODB_URI;
   if (!uri) return null;
   g.__circusMongo ??= MongoClient.connect(uri, { serverSelectionTimeoutMS: 5000, maxPoolSize: 10 }).catch((e) => {

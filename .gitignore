@@ -4,3 +4,6 @@ next-env.d.ts
 *.tsbuildinfo
 .env
 .env*.local
+
+# Local scratch files (audio, exports), never committed
+tmp/

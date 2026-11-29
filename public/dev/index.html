@@ -75,13 +75,13 @@
         <h2>Scan the poster <span class="time mono">0 min</span></h2>
         <p>Players already signed up. The poster in the venue has one QR code that opens the game.</p>
         <div class="lanes">
-          <div class="lane player"><b>PLAYER</b>Scans the poster QR and types a first name. <div class="route">/poster → /play</div></div>
-          <div class="lane host"><b>HOST</b>Prints the poster and station signs before the night. <div class="route">/poster · /stations</div></div>
-          <div class="lane screen"><b>SCREEN</b>Shows the same join QR and the player count. <div class="route">/screen</div></div>
+          <div class="lane player"><b>PLAYER</b>Scans the poster QR and types a first name. <div class="route">/the-big-top/poster → /the-big-top/play</div></div>
+          <div class="lane host"><b>HOST</b>Prints the poster and station signs before the night. <div class="route">/the-big-top/poster · /the-big-top/stations</div></div>
+          <div class="lane screen"><b>SCREEN</b>Shows the same join QR and the player count. <div class="route">/the-big-top/screen</div></div>
         </div>
         <div class="poster-frame">
-          <iframe src="/poster" title="The Big Top poster" loading="lazy"></iframe>
-          <a class="route" href="/poster">Open the poster to print it</a>
+          <iframe src="/the-big-top/poster" title="The Big Top poster" loading="lazy"></iframe>
+          <a class="route" href="/the-big-top/poster">Open the poster to print it</a>
         </div>
       </div>
     </section>
@@ -150,7 +150,7 @@
           <div><strong>Trade a fact · 2</strong>Meet someone from another team. Type their code and one word about them.</div>
         </div>
         <div class="lanes">
-          <div class="lane player"><b>PLAYER</b>Scans a station sign. <div class="route">/play?station=…</div></div>
+          <div class="lane player"><b>PLAYER</b>Scans a station sign. <div class="route">/the-big-top/play?station=…</div></div>
           <div class="lane host"><b>HOST</b>Sends a message to every phone.</div>
           <div class="lane screen"><b>SCREEN</b>Feed: truces, new friends, flags.</div>
         </div>
@@ -174,12 +174,12 @@
   <h2 style="margin-top:20px">Pages</h2>
   <table>
     <tr><th>Route</th><th>Who</th><th>What</th></tr>
-    <tr><td class="route"><a href="/play" style="color:inherit">/play</a></td><td>Players</td><td>The whole game on the phone</td></tr>
-    <tr><td class="route">/play?station=truce|talent|fact</td><td>Players</td><td>Opened by the station QR signs</td></tr>
-    <tr><td class="route"><a href="/screen" style="color:inherit">/screen</a></td><td>Wall</td><td>Join QR, counts, flag wall, feed, finale</td></tr>
-    <tr><td class="route"><a href="/host" style="color:inherit">/host</a></td><td>Ringmaster</td><td>Timer, Fill teams, End game, messages, players, photos, test bots</td></tr>
-    <tr><td class="route"><a href="/poster" style="color:inherit">/poster</a></td><td>Print</td><td>Concept poster with the join QR</td></tr>
-    <tr><td class="route"><a href="/stations" style="color:inherit">/stations</a></td><td>Print</td><td>One QR sign per station</td></tr>
+    <tr><td class="route"><a href="/the-big-top/play" style="color:inherit">/the-big-top/play</a></td><td>Players</td><td>The whole game on the phone</td></tr>
+    <tr><td class="route">/the-big-top/play?station=truce|talent|fact</td><td>Players</td><td>Opened by the station QR signs</td></tr>
+    <tr><td class="route"><a href="/the-big-top/screen" style="color:inherit">/the-big-top/screen</a></td><td>Wall</td><td>Join QR, counts, flag wall, feed, finale</td></tr>
+    <tr><td class="route"><a href="/the-big-top/host" style="color:inherit">/the-big-top/host</a></td><td>Ringmaster</td><td>Timer, Fill teams, End game, messages, players, photos, test bots</td></tr>
+    <tr><td class="route"><a href="/the-big-top/poster" style="color:inherit">/the-big-top/poster</a></td><td>Print</td><td>Concept poster with the join QR</td></tr>
+    <tr><td class="route"><a href="/the-big-top/stations" style="color:inherit">/the-big-top/stations</a></td><td>Print</td><td>One QR sign per station</td></tr>
   </table>
   <p class="mono" style="margin-top:16px">Prototype: state lives in server memory. A restart wipes the game.</p>
 </main>

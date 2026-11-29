@@ -2,7 +2,7 @@
 // wipes it, and on Vercel each function instance would have its own copy.
 // A real build swaps this for a database.
 
-import { CLASSES, CLASS_IDS, QUESTS, QUIZ, FLAG_POINTS, RIVAL_BONUS, type ClassId, type QuestId } from "./rules";
+import { CLASSES, CLASS_IDS, QUESTS, QUIZ, FLAG_POINTS, RIVAL_BONUS, ITEMS, ITEM_BY_ID, PICKUPS, TEAM_NEEDS, type ClassId, type QuestId } from "./rules";
 export * from "./rules";
 
 export type Phase = "open" | "finale";
@@ -15,6 +15,12 @@ export type Player = {
   reason: string | null;
   teamId: string | null;
   bot: boolean;
+  /** Picked item id (ITEMS in rules.ts). Missing in games saved before items existed. */
+  item?: string | null;
+  /** Ringmaster ticked it as handed over. */
+  itemGiven?: boolean;
+  /** Went on without an item (none left, or none wanted). */
+  noItem?: boolean;
 };
 
 export type Team = {
@@ -128,6 +134,56 @@ export function answerQuiz(playerId: string, answers: number[]) {
   return p;
 }
 
+// ---------- items ----------
+
+function taken(itemId: string): number {
+  return Object.values(game().players).filter((p) => p.item === itemId).length;
+}
+
+/** Pick an item, or swap it for another while it hasn't been handed over. */
+export function pickItem(playerId: string, itemId: string) {
+  const p = player(playerId);
+  if (!p.cls) fail("Finish the questions first.");
+  const it = ITEM_BY_ID[itemId] ?? fail("We don't have that item.");
+  if (p.item === itemId) return p;
+  if (p.itemGiven) fail("You already have your item.");
+  if (taken(itemId) >= it.stock) fail(`No ${it.name.toLowerCase()} left. Pick something else.`);
+  p.item = itemId;
+  p.noItem = false;
+  const t = p.teamId ? game().teams[p.teamId] : null;
+  if (t) checkComplete(t); // a swap can finish a team that had every colour
+  return p;
+}
+
+/** Kinds in TEAM_NEEDS that no member holds yet. */
+export function missingNeeds(memberIds: string[]) {
+  const kinds = new Set(memberIds.map((id) => ITEM_BY_ID[game().players[id]?.item ?? ""]?.kind).filter(Boolean));
+  return TEAM_NEEDS.filter((n) => !kinds.has(n.kind));
+}
+
+/** Go on without an item; gives back the one held, if it isn't handed over yet. */
+export function skipItem(playerId: string) {
+  const p = player(playerId);
+  if (!p.cls) fail("Finish the questions first.");
+  if (p.itemGiven) fail("You already have your item.");
+  p.item = null;
+  p.noItem = true;
+}
+
+/** Done choosing: holds an item or went on without one. */
+const choseItem = (p: Player) => !!p.item || !!p.noItem;
+
+/** Ringmaster: tick an item as handed over, or untick it. */
+export function toggleGiven(playerId: string) {
+  const p = player(playerId);
+  if (!p.item) fail(`${p.name} hasn't picked an item.`);
+  p.itemGiven = !p.itemGiven;
+}
+
+function itemsView() {
+  return ITEMS.map((i) => ({ id: i.id, name: i.name, emoji: i.emoji, at: i.at, left: Math.max(0, i.stock - taken(i.id)) }));
+}
+
 // ---------- teams ----------
 
 const NAME_A = ["Flying", "Flaming", "Midnight", "Velvet", "Thunder", "Golden", "Wobbly", "Glitter", "Howling", "Secret"];
@@ -155,6 +211,10 @@ function addTo(t: Team, playerId: string) {
   t.memberIds.push(playerId);
   player(playerId).teamId = t.id;
 }
+/** Every class and every TEAM_NEEDS item: the team is done forming. */
+function checkComplete(t: Team) {
+  if (!t.complete && t.memberIds.length >= CLASS_IDS.length && !missingNeeds(t.memberIds).length) markComplete(t);
+}
 function markComplete(t: Team) {
   if (t.complete) return;
   t.complete = true;
@@ -170,10 +230,11 @@ export function link(meId: string, code: string) {
   const G = game();
   const me = player(meId);
   if (!me.cls) fail("Finish the questions first.");
+  if (!choseItem(me)) fail("Pick your item first.");
   const other = Object.values(G.players).find((p) => p.code === code.trim().toUpperCase());
   if (!other) fail(`No one has the code “${code.toUpperCase()}”. Check it and try again.`);
   if (other!.id === me.id) fail("That's your own code. Type someone else's.");
-  if (!other!.cls) fail(`${other!.name} hasn't finished their questions yet.`);
+  if (!other!.cls || !choseItem(other!)) fail(`${other!.name} hasn't finished their questions yet.`);
   const ta = me.teamId ? G.teams[me.teamId] : null;
   const tb = other!.teamId ? G.teams[other!.teamId] : null;
   if (ta && ta === tb) fail(`${other!.name} is already in your team.`);
@@ -192,7 +253,7 @@ export function link(meId: string, code: string) {
   } else if (ta) { addTo(ta, other!.id); t = ta; }
   else if (tb) { addTo(tb, me.id); t = tb; }
   else t = newTeam([me.id, other!.id]);
-  if (t.memberIds.length === CLASS_IDS.length) markComplete(t);
+  checkComplete(t);
   return t;
 }
 
@@ -358,6 +419,8 @@ export function addBots(n: number) {
   for (let i = 0; i < n; i++) {
     const p = join(`${BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)]} (bot)`, true);
     answerQuiz(p.id, QUIZ.map(() => Math.floor(Math.random() * 4)));
+    const free = ITEMS.filter((i) => taken(i.id) < i.stock);
+    if (free.length) p.item = free[Math.floor(Math.random() * free.length)].id;
   }
 }
 const BOT_FLAG = (color: string) =>
@@ -387,7 +450,7 @@ export function botsPlay() {
 
 // ---------- views sent to browsers ----------
 
-const publicPlayer = (p: Player) => ({ id: p.id, name: p.name, cls: p.cls });
+const publicPlayer = (p: Player) => ({ id: p.id, name: p.name, cls: p.cls, item: p.item ?? null });
 
 function teamView(t: Team) {
   const G = game();
@@ -411,7 +474,10 @@ export function playerView(playerId: string | null) {
     phase: G.phase,
     message: G.message,
     formingEndsAt: G.formingEndsAt,
-    me: me && { id: me.id, name: me.name, code: me.code, cls: me.cls, reason: me.reason },
+    me: me && { id: me.id, name: me.name, code: me.code, cls: me.cls, reason: me.reason, item: me.item ?? null, itemGiven: !!me.itemGiven, noItem: !!me.noItem },
+    /** TEAM_NEEDS my team (or just me, before I have one) still lacks. */
+    needs: me ? missingNeeds(t ? t.memberIds : [me.id]).map((n) => n.label) : [],
+    items: itemsView(),
     team: t && {
       ...teamView(t),
       named: !!t.name,
@@ -453,8 +519,10 @@ export function hostView() {
   return {
     ...screenView(),
     allPhotos: Object.values(G.photos).sort((a, b) => b.at - a.at).map((p) => ({ id: p.id, kind: p.kind, hidden: p.hidden })),
+    items: itemsView(),
+    pickups: Object.keys(PICKUPS),
     roster: Object.values(G.players).map((p) => ({
-      id: p.id, name: p.name, code: p.code, cls: p.cls, bot: p.bot,
+      id: p.id, name: p.name, code: p.code, cls: p.cls, bot: p.bot, item: p.item ?? null, itemGiven: !!p.itemGiven,
       team: p.teamId ? G.teams[p.teamId]?.name ?? (G.teams[p.teamId]?.complete ? "(no name yet)" : "(forming)") : null,
     })),
   };

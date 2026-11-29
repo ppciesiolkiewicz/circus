@@ -119,7 +119,7 @@ h1 em { font-style: italic; color: var(--ember); }
   text-transform: uppercase; color: var(--muted);
 }
 /* The way into the book: a single emoji, top-right, nearly invisible.
-   The book sits behind basic auth, so the browser asks for the login. */
+   The book needs sign-in; signed-out visitors land on /login. */
 .login {
   position: fixed;
   top: calc(env(safe-area-inset-top, 0px) + 10px);
@@ -181,7 +181,7 @@ h1 em { font-style: italic; color: var(--ember); }
       </span>
     </a>
 
-    <a class="link" href="/play">
+    <a class="link" href="/the-big-top/play">
       <h2>The Big Top</h2>
       <p>The party game &mdash; three questions give you a circus class, find the other three classes to make a team, make a flag, meet your enemy team.</p>
       <p class="meta">Game &middot; 4 classes &middot; teams of 4</p>
@@ -197,6 +197,30 @@ h1 em { font-style: italic; color: var(--ember); }
       <h2>The Big Top &ndash; how it plays</h2>
       <p>The game step by step, with links to the big screen, the host controls, the poster and the station signs.</p>
       <p class="meta">Flow &middot; host kit</p>
+      <span class="mark">Open
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 8h10M9 4l4 4-4 4"/>
+        </svg>
+      </span>
+    </a>
+
+    <a class="link" href="/fingerville/">
+      <h2>Fingerville</h2>
+      <p>The script.</p>
+      <p class="meta">Script</p>
+      <span class="mark">Open
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 8h10M9 4l4 4-4 4"/>
+        </svg>
+      </span>
+    </a>
+
+    <a class="link" href="/fingerville/soundboard.html">
+      <h2>Fingerville Soundboard</h2>
+      <p>Sounds for Fingerville.</p>
+      <p class="meta">Soundboard &middot; 1 sound</p>
       <span class="mark">Open
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

@@ -1,9 +1,6 @@
-import { baseUrl, qrSvg } from "@/lib/qr";
-import ScreenView from "./ScreenView";
+import { moved } from "@/lib/moved";
 
-export const dynamic = "force-dynamic";
-
-export default async function Screen() {
-  const url = `${await baseUrl()}/play`;
-  return <ScreenView joinQr={await qrSvg(url, "#14100c", "#f6eadb")} joinUrl={url} />;
+// Old URL: see lib/moved.ts.
+export default function Moved({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  return moved("screen", searchParams);
 }
