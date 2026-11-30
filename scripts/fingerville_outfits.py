@@ -6,11 +6,12 @@ Writes public/fingerville/outfits/outfits-a4.html and outfits-a3.html, then
 prints them to PDF with headless Chrome (google-chrome on PATH). All sizes are
 in millimetres and print at 100% / actual size.
 
-Pieces:
-  body   80 x 45  wrap round the finger, glue the grey tab under the other end
-  head   80 x 30  same, sits above the body; the face is at the front
-  hair / hats      fold the tab back and glue it inside the head band
-  props            glue onto a body or hold
+Pieces (flat, finger-shaped, layered):
+  finger 26 x 78  the puppet: rounded head with the face, skin body
+  outfit 26 x 48  glue over the lower part of the finger
+  hair / hats     glue on top of the head
+  ring   80 x 9   wrap round your finger, glue behind the puppet
+  props           glue on or hold
 """
 import os, subprocess, html
 
@@ -248,17 +249,40 @@ def wrap_piece(h, base, inner, label):
     return dict(w=WRAP + TAB, h=h, svg=body, label=label)
 
 
-def body(base, inner="", label=""):
-    return wrap_piece(BODY_H, base, inner, label)
+FW, FH, OH = 26, 78, 48          # finger width/height, outfit height
+SHIFT = CX - FW / 2               # art is drawn round CX; shift it onto the finger
+
+
+def _clipped(d, inner, base, h):
+    cid = uid()
+    return (f'<clipPath id="{cid}"><path d="{d}"/></clipPath>'
+            f'<g clip-path="url(#{cid})">{rect(0, 0, FW, h, base)}<g transform="translate({-SHIFT},0)">{inner}</g></g>'
+            f'{path(d, "none", INK, .45)}')
 
 
 def head(skin, inner, label):
-    return wrap_piece(HEAD_H, skin, inner, label)
+    """The finger puppet itself: rounded head with the face, skin to the bottom."""
+    r = FW / 2
+    d = f"M0,{FH} L0,{r} A{r},{r} 0 0 1 {FW},{r} L{FW},{FH} Z"
+    face_g = f'<g transform="translate(0,2)">{inner}</g>'
+    svg = _clipped(d, face_g, skin, FH)
+    svg += fold(3, FH - 12, FW - 3, FH - 12) + text(FW / 2, FH - 4, "ring here", 1.7, "#a08a80")
+    return dict(w=FW, h=FH, svg=svg, label=label.replace(" head", ""))
+
+
+def body(base, inner="", label=""):
+    """Outfit: glue over the finger from the neck down."""
+    d = f"M0,{OH} L0,6 Q0,0 6,0 L{FW-6},0 Q{FW},0 {FW},6 L{FW},{OH} Z"
+    return dict(w=FW, h=OH, svg=_clipped(d, inner, base, OH), label=label.replace(" body", ""))
+
+
+def scaled(p, f):
+    return dict(w=p["w"] * f, h=p["h"] * f, svg=f'<g transform="scale({f})">{p["svg"]}</g>', label=p["label"])
 
 
 def shape(w, h, svg, label, tab=0):
     """Free shape. tab>0 adds a fold-back tab of that depth under it."""
-    if tab:
+    if tab and False:
         svg = (rect(w / 2 - 8, h, 16, tab, "#e4e1dc", INK, .4) + text(w / 2, h + tab / 2 + .8, "fold + glue", 1.8, "#888")
                + svg + fold(w / 2 - 8, h, w / 2 + 8, h))
     return dict(w=w, h=h + tab, svg=svg, label=label)
@@ -539,22 +563,22 @@ def fit_strip():
     s = rect(0, 0, WRAP + TAB, 10, "#fff", INK, .4) + rect(WRAP, 0, TAB, 10, "#e4e1dc") + fold(WRAP, 0, WRAP, 10)
     for x in range(0, WRAP + 1, 6):
         s += f'<line x1="{x}" y1="0" x2="{x}" y2="3" stroke="{INK}" stroke-width=".25"/>'
-    s += text(WRAP / 2, 7.5, "FIT TEST: wrap round finger", 2.4)
-    return dict(w=WRAP + TAB, h=10, svg=s, label="Cut first. Overlaps past GLUE line? print at 90%. Too tight? print at 110%.")
+    s += text(WRAP / 2, 7.5, "RING: wrap round finger", 2.4)
+    return dict(w=WRAP + TAB, h=10, svg=s, label="Glue into a ring, then glue behind the puppet at the dashed line.")
 
 
 # ---------------------------------------------------------------- the cast
 def cast():
     S = {"brian": "#f1c7a0", "jessica": "#e8b48f", "jill": "#f6d3b5", "linda": "#b9825a", "steve": "#e0a982", "mike": "#8d5a3b",
          "mom": "#f3d2b8", "doc": "#c48a60", "wait": "#f0c09a"}
-    groups = [("Start here", [fit_strip()])]
+    groups = [("Finger rings (one per puppet)", [fit_strip() for _ in range(6)])]
 
     # BRIAN
     sk = S["brian"]
     groups.append(("Brian", [
         head(sk, face("confused", stubble=True, blush=False), "Brian head: confused"),
         head(sk, face("shock", stubble=True, blush=False), "Brian head: shocked"),
-        hair(40, 22, 22, 9, "#6a4428", "Brian hair: messy", "spiky"),
+        hair(32, 16, 18, 8, "#6a4428", "Brian hair: messy", "spiky"),
         body("#c9b98a", plaid(BODY_H, "#b5a372", "#8a2a2a") + vneck("#fff", 14) + collar() + tie("#2a4a8a"), "Brian body A: sweater vest + tie"),
         body("#2b2f3a", jacket("#2b2f3a") + collar() + tie("#8a2a2a") + pocket_square("#fff"), "Brian body B: wedding suit"),
         body("#8fb3d9", stripes(BODY_H, "#fff", 5, 1.8, True) + collar("#8fb3d9") + buttons("#fff", 9, 4), "Brian body C: pyjamas"),
@@ -566,7 +590,7 @@ def cast():
     groups.append(("Jessica", [
         head(sk, face("angry", lips="#c3243a", lashes=True), "Jessica head: furious"),
         head(sk, face("sad", lips="#c3243a", lashes=True), "Jessica head: crying"),
-        hair(46, 40, 22, 9, "#e7c15a", "Jessica hair: big blonde", "big"),
+        hair(36, 34, 18, 8, "#e7c15a", "Jessica hair: big blonde", "big"),
         body("#c3243a", sweetheart(sk) + pearls(4, 10, 6) + belt(26, "#111"), "Jessica body A: red dress"),
         body("#fbfbff", sweetheart(sk) + "".join(path(f"M{x},45 Q{x+3},30 {x+6},45", "none", "#dde", .4) for x in range(0, 72, 6)) + pearls(4, 10, 6), "Jessica body B: wedding dress"),
         body("#e8c878", leopard(BODY_H, "#d8a848", "#3a2a1a") + vneck(sk, 16) + belt(24, "#3a2a1a"), "Jessica body C: leopard robe"),
@@ -578,7 +602,7 @@ def cast():
     groups.append(("Jill", [
         head(sk, face("evil", lips="#8a1a3a", lashes=True), "Jill head: scheming"),
         head(sk, face("smug", lips="#8a1a3a", lashes=True), "Jill head: smug"),
-        hair(42, 26, 22, 10, "#9a3a1a", "Jill hair: auburn bob", "bob"),
+        hair(32, 24, 18, 9, "#9a3a1a", "Jill hair: auburn bob", "bob"),
         body("#f0b8c8", tweed(BODY_H, "#fff", "#c06080") + scoop(sk, 9, 5) + pearls(3, 9, 6) + buttons("#d9b45a", 14, 3, 7, -4) + buttons("#d9b45a", 14, 3, 7, 4), "Jill body A: pink tweed suit"),
         body("#151515", scoop(sk, 8, 6) + pearls(3, 8, 5, .8) + "".join(circ(x, 40, .5, "#333") for x in range(2, 72, 3)), "Jill body B: widow black"),
         body("#fbfbf7", collar() + "".join(rect(0, y, 72, .8, "#2a8a5a") for y in (34, 37)) + badge("FCC"), "Jill body C: country club tennis"),
@@ -590,7 +614,7 @@ def cast():
     groups.append(("Linda", [
         head(sk, face("shock", lips="#a0305a", lashes=True), "Linda head: gasp"),
         head(sk, face("dreamy", lips="#a0305a", lashes=True), "Linda head: in love"),
-        hair(46, 42, 22, 8, "#1a1414", "Linda hair: long black", "round"),
+        hair(34, 40, 18, 7, "#1a1414", "Linda hair: long black", "round"),
         body("#7a3a8a", vneck(sk, 14) + "".join(path(f"M{x},0 Q{x+4},22 {x},45", "none", "#9a5aaa", .6) for x in range(4, 72, 10)), "Linda body A: purple blouse"),
         body("#c8a870", jacket("#c8a870", "#333") + belt(24, "#8a6a3a") + buttons("#5a4a2a", 8, 3, 7, -9) + buttons("#5a4a2a", 8, 3, 7, 9), "Linda body B: spy trench coat"),
         body("#ffe08a", dots(BODY_H, "#fff", 6, 1.3) + scoop(sk, 12, 6) + "".join(rect(CX + d, 0, 1.2, 6, "#ffe08a") for d in (-10, 9)), "Linda body C: lake house sundress"),
@@ -602,7 +626,7 @@ def cast():
     groups.append(("Steve", [
         head(sk, face("sleepy", blush=False), "Steve head: coma"),
         head(sk, face("dreamy", blush=False), "Steve head: woke up in love"),
-        hair(40, 20, 24, 8, "#a8a8a8", "Steve hair: silver", "bob"),
+        hair(30, 15, 18, 8, "#a8a8a8", "Steve hair: silver", "bob"),
         body("#bcd8e0", dots(BODY_H, "#7aa8b8", 5, .7) + scoop(sk, 9, 4) + text(CX, 40, "FINGERVILLE GENERAL", 2.2, "#4a7a8a") + path(f"M{CX+14},2 l2,5 l2,-5", "none", "#fff", .5), "Steve body A: hospital gown"),
         body("#111", jacket("#111") + collar() + bowtie("#111") + buttons("#333", 14, 3, 6), "Steve body B: tuxedo"),
         body("#e86a5a", collar("#e86a5a") + buttons("#fff", 5, 2, 4) + "".join(rect(0, y, 72, 1, "#fff") for y in (32, 35)), "Steve body C: golf polo"),
@@ -614,7 +638,7 @@ def cast():
     groups.append(("Mike / Mark", [
         head(sk, face("confused", blush=False), "Mike head"),
         head(sk, face("evil", blush=False), "Mark head (the twin)"),
-        hair(40, 18, 24, 8, "#1a1414", "Mike hair: short", "round"),
+        hair(30, 13, 18, 7, "#1a1414", "Mike hair: short", "round"),
         body("#4a6a4a", jacket("#4a6a4a") + collar() + tie("#d9b45a"), "Mike body A: green suit"),
         body("#4a6a4a", jacket("#4a6a4a", "#111") + bowtie("#b02a3a") + pocket_square("#b02a3a"), "Mark body B: same suit, darker"),
         hat_top(), hat_cowboy(), hat_beret(), hat_cap(), hat_fedora(), hat_bowler(), hat_party(), hat_chef(), hat_pirate(),
@@ -624,14 +648,16 @@ def cast():
     # EXTRAS
     groups.append(("Extras", [
         head(S["mom"], face("smug", lips="#b0305a", lashes=True), "Jessica's mother head"),
-        hair(42, 24, 22, 9, "#e8e4e0", "Mother hair: silver curls", "big"),
+        hair(34, 22, 18, 8, "#e8e4e0", "Mother hair: silver curls", "big"),
         body("#7a2a4a", sweetheart(S["mom"]) + pearls(4, 10, 7) + pearls(6, 11, 9, .7), "Mother body: velvet + pearls"),
         tiara(), hat_crown(),
         head(S["wait"], face("confused", lips="#c3243a", lashes=True), "Waitress head"),
         body("#7ac0c8", collar() + rect(CX - 12, 18, 24, 27, "#fff", INK, .3, 2) + badge("HI!") , "Waitress body: diner uniform"),
         head(S["doc"], face("shock", blush=False, glasses=True), "Doctor head"),
         body("#fff", jacket("#f4f4f4", "#7ab0d8") + badge("DR.") + path(f"M{CX-6},2 Q{CX-10},20 {CX-3},26", "none", "#555", .7) + circ(CX - 3, 26, 1.6, "#888"), "Doctor body: white coat"),
-        head_mirror(), baby(),
+        head_mirror(),
+        scaled(head("#f6d0b0", face("dreamy", blush=True), "Secret baby head: pinky size"), .72),
+        scaled(body("#cfe6f8", dots(BODY_H, "#fff", 5, .8) + rect(CX - 6, 4, 12, 5, "#fff", INK, .3, 2) + circ(CX, 6.5, 1.6, "#ffb0c0", INK, .2), "Secret baby body: blanket + dummy"), .72),
     ]))
 
     groups.append(("Props", [
@@ -639,7 +665,20 @@ def cast():
         speech("GASP!"), speech("HOW DARE YOU", 44), speech("WHO AM I?", 38), speech("I OBJECT!", 38),
         sign("TO BE CONTINUED", 60), sign("PREVIOUSLY…", 50, "#f2eee9", "#b14a1e"), sign("6 WEEKS LATER", 54, "#f2eee9", INK), sign("THE LAKE HOUSE", 56, "#2a5a7a"),
     ]))
-    return groups
+    def fit(p):
+        L = p["label"].lower()
+        rules = [(("hat", "beret", "cap", "crown", "tiara", "fascinator"), .8), (("veil",), .75),
+                 (("glasses", "mustache", "eye patch", "monocle", "earrings", "kiss", "tears", "head mirror"), .6),
+                 (("teacup", "coffee", "briefcase", "handbag", "bouquet", "envelope", "phone", "engagement",
+                   "will", "money", "stole", "scarf", "bandage", "brace"), .5),
+                 (("sign", "speech"), .8)]
+        if "hair" in L or "ring" in L.split(":")[0] or "monitor" in L or "iv drip" in L or "pinky" in L or "blanket" in L:
+            return p
+        for keys, f in rules:
+            if any(k in L for k in keys):
+                return scaled(p, f)
+        return p
+    return [(t, [fit(p) for p in ps]) for t, ps in groups]
 
 
 # ---------------------------------------------------------------- page layout
