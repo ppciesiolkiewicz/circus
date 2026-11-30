@@ -272,7 +272,7 @@ def head(skin, inner, label):
 def body(base, inner="", label=""):
     """Outfit: glue over the finger from the neck down."""
     d = f"M0,{OH} L0,6 Q0,0 6,0 L{FW-6},0 Q{FW},0 {FW},6 L{FW},{OH} Z"
-    return dict(w=FW, h=OH, svg=_clipped(d, inner, base, OH), label=label.replace(" body", ""))
+    return dict(w=FW, h=OH, svg=_clipped(d, inner, base, OH), label=label.replace(" body", ""), kind="outfit")
 
 
 def scaled(p, f):
@@ -302,7 +302,9 @@ def hair(w, h, inner_w, fringe_y, c, label, style="round", extra=""):
         outer = f"M0,{h} Q0,0 {w/2},1 Q{w},0 {w},{h}"
     inner = f"L{w-a},{h} L{w-a},{fringe_y+3} Q{w/2},{fringe_y-2} {a},{fringe_y+3} L{a},{h} Z"
     svg = path(outer + " " + inner, c, INK, .4) + path(f"M{w*0.3},{h*0.12} Q{w/2},{h*0.05} {w*0.62},{h*0.14}", "none", hl, 1) + extra
-    return shape(w, h, svg, label, tab=7)
+    p = shape(w, h, svg, label, tab=7)
+    p["kind"] = "hair"
+    return p
 
 
 # ---------------------------------------------------------------- hats
@@ -559,11 +561,9 @@ def baby():
 
 
 def fit_strip():
-    s = rect(0, 0, WRAP + TAB, 10, "#fff", INK, .4) + rect(WRAP, 0, TAB, 10, "#e4e1dc") + fold(WRAP, 0, WRAP, 10)
-    for x in range(0, WRAP + 1, 6):
-        s += f'<line x1="{x}" y1="0" x2="{x}" y2="3" stroke="{INK}" stroke-width=".25"/>'
-    s += text(WRAP / 2, 7.5, "RING: wrap round finger", 2.4)
-    return dict(w=WRAP + TAB, h=10, svg=s, label="Glue into a ring, then glue behind an outfit.")
+    s = rect(0, 0, WRAP + TAB, 7, "#fff", INK, .4) + rect(WRAP, 0, TAB, 7, "#e4e1dc") + fold(WRAP, 0, WRAP, 7)
+    s += text(WRAP / 2, 4.8, "RING", 2.2)
+    return dict(w=WRAP + TAB, h=7, svg=s, label="Glue into a ring, then glue behind an outfit.", kind="ring")
 
 
 # ---------------------------------------------------------------- more hairstyles (finger size)
@@ -753,67 +753,98 @@ def cast():
             if any(k in L for k in keys):
                 return scaled(p, f)
         return p
-    return [(t, [fit(p) for p in ps]) for t, ps in groups]
+    HEADGEAR = ("hat", "beret", "cap", "crown", "tiara", "fascinator", "veil", "bandage", "head mirror", "helmet",
+                "headband", "bandana", "curlers", "ears", "halo", "horns", "comb", "nurse")
+    HAIR = ("hair", "ponytail", "pigtails", "afro", "mohawk", "beehive", "bun", "mullet", "curly", "comb-over", "braid", "wig", "long white")
+    sets = {"Outfits": [], "Hair": [], "Headgear": []}
+    rings = []
+    for _, ps in groups:
+        for p in ps:
+            L = p["label"].lower()
+            if p.get("kind") == "ring":
+                p = dict(p, label="")
+                rings.append(p)
+            elif any(k in L for k in ("mustache", "tears", "eye patch")):
+                continue
+            elif p.get("kind") == "outfit":
+                sets["Outfits"].append(p)
+            elif p.get("kind") == "hair" or any(k in L for k in HAIR):
+                sets["Hair"].append(p)
+            elif any(k in L for k in HEADGEAR):
+                sets["Headgear"].append(fit(p))
+            # everything else (props, accessories) is left out
+    for k in ("Hair", "Headgear"):
+        sets[k].sort(key=lambda p: -p["h"])
+    return [("Outfits + rings (glue a ring behind each outfit)", sets["Outfits"] + rings), ("Hair", sets["Hair"]), ("Headgear", sets["Headgear"])]
 
 
 # ---------------------------------------------------------------- page layout
-LABEL_H = 4.2
-GAP = 4
+LABEL_H = 3
+GAP = 2.5
 
 
-def pack(groups, pw, ph, margin=8):
-    """Shelf-pack pieces in order onto pages; each group starts on a new row with a title."""
+def pack(groups, pw, ph, margin=6):
+    """Shelf packing with stacked columns: small pieces stack under each other
+    inside a tall shelf, so little space is wasted. Each group starts a new shelf."""
     pages, cur = [], []
-    x = y = 0
-    usable_w, usable_h = pw - 2 * margin, ph - 2 * margin - 14  # header space
-    row_h = 0
+    usable_w, usable_h = pw - 2 * margin, ph - 2 * margin - 11
+    y = 0          # top of the next free shelf on this page
+    shelves = []   # shelves of the current group on this page: dict(y, h, x_end, cols=[[x, w, used]])
 
-    def newpage():
-        nonlocal cur, x, y, row_h
-        if cur:
-            pages.append(cur)
-        cur, x, y, row_h = [], 0, 0, 0
+    def newpage(title):
+        nonlocal cur, y, shelves
+        pages.append(cur); cur, y, shelves = [], 0, []
+        cur.append(("title", 0, y, title + " (cont.)")); y += 6
 
     for title, pieces in groups:
-        # group title row
-        if x:
-            y += row_h + GAP; x = 0; row_h = 0
-        if y + 8 > usable_h:
-            newpage()
-        cur.append(("title", 0, y, title)); y += 7
+        shelves = []
+        if cur and y + 20 > usable_h:
+            pages.append(cur); cur, y = [], 0
+        cur.append(("title", 0, y, title)); y += 6
         for p in pieces:
             w, h = p["w"], p["h"] + LABEL_H
-            if x + w > usable_w:
-                y += row_h + GAP; x = 0; row_h = 0
+            placed = False
+            for sh in shelves:
+                for col in sh["cols"]:
+                    if w <= col[1] + .01 and col[2] + h <= sh["h"] + .01:
+                        cur.append(("piece", col[0], sh["y"] + col[2], p)); col[2] += h + GAP / 2; placed = True; break
+                if placed:
+                    break
+                if sh["x_end"] + w <= usable_w and h <= sh["h"] + .01:
+                    cur.append(("piece", sh["x_end"], sh["y"], p))
+                    sh["cols"].append([sh["x_end"], w, h + GAP / 2]); sh["x_end"] += w + GAP; placed = True; break
+            if placed:
+                continue
             if y + h > usable_h:
-                newpage()
-                cur.append(("title", 0, y, title + " (cont.)")); y += 7
-            cur.append(("piece", x, y, p))
-            x += w + GAP; row_h = max(row_h, h)
-    newpage()
-    return pages
+                newpage(title)
+            sh = dict(y=y, h=h, x_end=w + GAP, cols=[[0, w, h + GAP / 2]])
+            shelves.append(sh)
+            cur.append(("piece", 0, y, p))
+            y += h + GAP
+    pages.append(cur)
+    return [pg for pg in pages if any(k == "piece" for k, *_ in pg)]
 
 
 def render(groups, size, pw, ph):
-    margin = 8
+    margin = 6
     pages = pack(groups, pw, ph, margin)
     out = []
     for i, items in enumerate(pages):
         g = []
         for kind, x, y, obj in items:
             if kind == "title":
-                g.append(text(x, y + 5, obj.upper(), 4.2, "#b14a1e", "start", "700", "Newsreader, Georgia, serif"))
-                g.append(f'<line x1="{x}" y1="{y+6.5}" x2="{pw-2*margin}" y2="{y+6.5}" stroke="#ddd5cc" stroke-width=".3"/>')
+                g.append(text(x, y + 4.3, obj.upper(), 3.6, "#b14a1e", "start", "700", "Newsreader, Georgia, serif"))
+                g.append(f'<line x1="{x}" y1="{y+5.5}" x2="{pw-2*margin}" y2="{y+5.5}" stroke="#ddd5cc" stroke-width=".3"/>')
             else:
                 p = obj
                 g.append(f'<g transform="translate({x:.2f},{y:.2f})">{p["svg"]}</g>')
-                g.append(text(x, y + p["h"] + 3, p["label"], 2, "#6d6561", "start", "500"))
+                g.append(text(x, y + p["h"] + 2.3, p["label"].split(":")[0] if p.get("kind") != "outfit" else p["label"].split(":")[0], 1.7, "#6d6561", "start", "500"))
         header = (text(0, 6, "FINGERVILLE · paper outfits", 5.5, INK, "start", "400", "Newsreader, Georgia, serif")
                   + text(pw - 2 * margin, 6, f"{size} · page {i+1}/{len(pages)} · print at 100% (actual size)", 2.4, "#6d6561", "end", "500")
                   + rect(0, 8.5, 50, 2, INK) + text(52, 10.3, "← this bar is 50 mm", 2.2, "#6d6561", "start", "500")
                   + text(pw - 2 * margin, 10.3, "solid = cut · dashed = fold · grey = glue", 2.2, "#6d6561", "end", "500"))
         out.append(f'<section class="page"><svg xmlns="http://www.w3.org/2000/svg" width="{pw}mm" height="{ph}mm" viewBox="{-margin} {-margin} {pw} {ph}">'
-                   f'{header}<g transform="translate(0,14)">{"".join(g)}</g></svg></section>')
+                   f'{header}<g transform="translate(0,12)">{"".join(g)}</g></svg></section>')
     doc = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>Fingerville paper outfits {size}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400&display=swap">
 <style>@page {{ size: {size}; margin: 0 }} html,body {{ margin:0 }} .page {{ width:{pw}mm; height:{ph}mm; page-break-after: always; overflow:hidden }} svg {{ display:block }}</style>
