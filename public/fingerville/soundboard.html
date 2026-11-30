@@ -57,6 +57,11 @@ h1 {
 }
 .pad:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
 .pad.playing { background: var(--ember); border-color: var(--ember); color: var(--paper); }
+h2 { font-family: var(--display); font-weight: 400; font-style: italic; font-size: 1.6rem; margin: 2.6rem 0 .6rem; }
+.todo { color: #8F6B12; border-top: 1px solid var(--line); padding-top: .8rem; line-height: 1.55; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .todo { color: #D9B45A; } }
+.todo h3 { font-family: var(--mono); font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; margin: 1.2rem 0 .3rem; }
+.todo ul { margin: 0; padding-left: 1.2rem; }
 .error { color: var(--ember); font-family: var(--mono); font-size: .8rem; margin: 1rem 0 0; min-height: 1.2em; }
 </style>
 </head>
@@ -67,6 +72,51 @@ h1 {
 
   <div class="board" id="board"></div>
   <p class="error" id="error" role="status"></p>
+
+  <h2>Sounds to get</h2>
+  <div class="todo">
+    <p><strong>Start with:</strong> intro theme, gasp, dun dun DUNNN, laugh track, &ldquo;ooooh&rdquo;, applause, angelic choir.</p>
+    <h3>Soap drama</h3>
+    <ul>
+      <li>Intro theme &mdash; cheesy organ or big strings</li>
+      <li>Dun dun DUNNN &mdash; every reveal</li>
+      <li>Audience gasp</li>
+      <li>Angelic choir &mdash; &ldquo;in the last episode&rdquo;, flashbacks</li>
+      <li>Flashback harp</li>
+      <li>Thunder &mdash; villain lines</li>
+      <li>Sad violin &mdash; heartbreak</li>
+      <li>Slap + spin</li>
+      <li>Heartbeat &mdash; coma, tense silence</li>
+    </ul>
+    <h3>Sitcom</h3>
+    <ul>
+      <li>Applause &mdash; entrances, exits</li>
+      <li>Laugh track &mdash; big laugh and small chuckle</li>
+      <li>&ldquo;Ooooh&rdquo; &mdash; someone gets burned</li>
+      <li>&ldquo;Awww&rdquo; &mdash; sweet moments</li>
+      <li>Crickets &mdash; joke flops</li>
+      <li>Record scratch</li>
+      <li>Doorbell / knock</li>
+      <li>Rimshot (ba-dum-tss)</li>
+    </ul>
+    <h3>Everyday</h3>
+    <ul>
+      <li>Phone ring</li>
+      <li>Hospital beep &mdash; Steve</li>
+      <li>Teacup clink / crash &mdash; Jill</li>
+      <li>Wedding march</li>
+      <li>&ldquo;To be continued&rdquo; sting</li>
+    </ul>
+    <h3>Where</h3>
+    <ul>
+      <li>Uppbeat (uppbeat.io/sfx) &mdash; dun dun dun, laugh track, sad trombone</li>
+      <li>ElevenLabs sound effects &mdash; gasps, laughs (free plan needs credit)</li>
+      <li>Pixabay Sounds, Freesound.org &mdash; applause, crickets, beeps, thunder (check licence)</li>
+      <li>Logic Pro &mdash; theme, dun dun DUNNN, harp, choir, sad violin</li>
+      <li>Friends on a mic &mdash; gasp, ooooh, awww, layered</li>
+    </ul>
+    <p>Drop the mp3 in <code>fingerville/sounds/</code> and add a line to <code>SOUNDS</code>.</p>
+  </div>
 </div>
 
 <script>
