@@ -1,0 +1,727 @@
+"""Fingerville paper outfits: builds print-ready cut-out sheets.
+
+    python3 scripts/fingerville_outfits.py
+
+Writes public/fingerville/outfits/outfits-a4.html and outfits-a3.html, then
+prints them to PDF with headless Chrome (google-chrome on PATH). All sizes are
+in millimetres and print at 100% / actual size.
+
+Pieces:
+  body   80 x 45  wrap round the finger, glue the grey tab under the other end
+  head   80 x 30  same, sits above the body; the face is at the front
+  hair / hats      fold the tab back and glue it inside the head band
+  props            glue onto a body or hold
+"""
+import os, subprocess, html
+
+OUT = os.path.join(os.path.dirname(__file__), "..", "public", "fingerville", "outfits")
+
+WRAP, TAB = 72, 8          # finger circumference + glue tab
+BODY_H, HEAD_H = 45, 30
+CX = WRAP / 2              # front centre of a wrap piece
+INK = "#222"
+_uid = [0]
+
+
+def uid():
+    _uid[0] += 1
+    return f"p{_uid[0]}"
+
+
+def shade(hexc, f):
+    hexc = hexc.lstrip("#")
+    if len(hexc) == 3:
+        hexc = "".join(ch * 2 for ch in hexc)
+    r, g, b = (int(hexc[i:i + 2], 16) for i in (0, 2, 4))
+    if f < 1:
+        r, g, b = (int(c * f) for c in (r, g, b))
+    else:
+        r, g, b = (int(c + (255 - c) * (f - 1)) for c in (r, g, b))
+    return f"#{r:02x}{g:02x}{b:02x}"
+
+
+def poly(pts, fill, stroke="none", sw=0.3):
+    p = " ".join(f"{x:.2f},{y:.2f}" for x, y in pts)
+    return f'<polygon points="{p}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="round"/>'
+
+
+def circ(x, y, r, fill, stroke="none", sw=0.3):
+    return f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>'
+
+
+def rect(x, y, w, h, fill, stroke="none", sw=0.3, rx=0):
+    return f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>'
+
+
+def path(d, fill, stroke="none", sw=0.3, extra=""):
+    return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round" {extra}/>'
+
+
+def text(x, y, t, size=2.2, fill=INK, anchor="middle", weight="600", family="Archivo, Arial, sans-serif", rot=0):
+    tr = f' transform="rotate({rot} {x} {y})"' if rot else ""
+    return (f'<text x="{x:.2f}" y="{y:.2f}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" '
+            f'font-weight="{weight}" font-family="{family}"{tr}>{html.escape(t)}</text>')
+
+
+def fold(x1, y1, x2, y2):
+    return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{INK}" stroke-width="0.3" stroke-dasharray="1.2 1"/>'
+
+
+# ---------------------------------------------------------------- patterns
+def stripes(h, color, gap=4, w=1.6, vertical=False):
+    out = []
+    if vertical:
+        x = 1
+        while x < WRAP:
+            out.append(rect(x, 0, w, h, color)); x += gap
+    else:
+        y = 1
+        while y < h:
+            out.append(rect(0, y, WRAP, w, color)); y += gap
+    return "".join(out)
+
+
+def dots(h, color, gap=5, r=0.8):
+    out = []
+    for j, y in enumerate(range(2, int(h), gap)):
+        off = gap / 2 if j % 2 else 0
+        x = 2 + off
+        while x < WRAP:
+            out.append(circ(x, y, r, color)); x += gap
+    return "".join(out)
+
+
+def leopard(h, color, dark):
+    out = []
+    import random
+    rnd = random.Random(7)
+    for _ in range(int(WRAP * h / 22)):
+        x, y = rnd.uniform(0, WRAP), rnd.uniform(0, h)
+        out.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="1.6" ry="1.1" fill="{color}" stroke="{dark}" stroke-width="0.45" stroke-dasharray="2 1"/>')
+    return "".join(out)
+
+
+def plaid(h, c1, c2):
+    out = [stripes(h, c1, 6, 2), stripes(h, c1, 6, 2, True), stripes(h, c2, 6, 0.4), stripes(h, c2, 6, 0.4, True)]
+    return "".join(out)
+
+
+def tweed(h, c1, c2):
+    out = []
+    for y in range(0, int(h), 2):
+        for x in range(0, WRAP, 2):
+            if (x + y) % 4 == 0:
+                out.append(rect(x, y, 1, 1, c1))
+            elif (x * 3 + y) % 7 == 0:
+                out.append(rect(x, y, 1, 1, c2))
+    return "".join(out)
+
+
+# ---------------------------------------------------------------- body details (front centre CX)
+def collar(c="#fff"):
+    return poly([(CX - 9, 0), (CX - 0.5, 0), (CX - 3, 8)], c, INK, 0.25) + poly([(CX + 9, 0), (CX + 0.5, 0), (CX + 3, 8)], c, INK, 0.25)
+
+
+def tie(c):
+    return (poly([(CX - 2.5, 1), (CX + 2.5, 1), (CX + 2, 5), (CX - 2, 5)], shade(c, .8), INK, .25)
+            + poly([(CX - 2, 5), (CX + 2, 5), (CX + 3.5, 27), (CX, 31), (CX - 3.5, 27)], c, INK, .25))
+
+
+def bowtie(c):
+    return (poly([(CX, 4), (CX - 6, 1), (CX - 6, 7)], c, INK, .25) + poly([(CX, 4), (CX + 6, 1), (CX + 6, 7)], c, INK, .25)
+            + circ(CX, 4, 1.4, shade(c, .7)))
+
+
+def jacket(c, shirt="#fff"):
+    return (rect(CX - 6, 0, 12, BODY_H, shirt)
+            + poly([(CX - 6, 0), (CX - 14, 0), (CX - 1, 26), (CX - 2, BODY_H), (CX - 6, BODY_H)], shade(c, 1.15), INK, .25)
+            + poly([(CX + 6, 0), (CX + 14, 0), (CX + 1, 26), (CX + 2, BODY_H), (CX + 6, BODY_H)], shade(c, 1.15), INK, .25))
+
+
+def buttons(c, y0=10, n=4, gap=8, dx=0):
+    return "".join(circ(CX + dx, y0 + i * gap, 0.9, c) for i in range(n))
+
+
+def vneck(skin, depth=12):
+    return poly([(CX - 8, 0), (CX + 8, 0), (CX, depth)], skin)
+
+
+def sweetheart(skin):
+    return path(f"M{CX-12},0 L{CX-12},5 Q{CX-6},12 {CX},7 Q{CX+6},12 {CX+12},5 L{CX+12},0 Z", skin)
+
+
+def scoop(skin, w=12, d=8):
+    return path(f"M{CX-w},0 Q{CX},{d*2} {CX+w},0 Z", skin)
+
+
+def pearls(y=3, w=11, sag=8, r=0.9):
+    out = []
+    for i in range(13):
+        t = i / 12
+        x = CX - w + 2 * w * t
+        yy = y + sag * (1 - (2 * t - 1) ** 2)
+        out.append(circ(x, yy, r, "#fbf6ea", "#a99", .2))
+    return "".join(out)
+
+
+def belt(y, c, buckle="#d9b45a"):
+    return rect(0, y, WRAP, 3, c) + rect(CX - 2.5, y - .5, 5, 4, "none", buckle, .7)
+
+
+def pocket_square(c):
+    return poly([(CX + 9, 13), (CX + 14, 13), (CX + 13, 10), (CX + 11.5, 12), (CX + 10, 10)], c, INK, .2)
+
+
+def badge(t, c="#fff"):
+    return rect(CX + 5, 14, 11, 5, c, INK, .2, 0.8) + text(CX + 10.5, 17.6, t, 2)
+
+
+def heart(x, y, s, c):
+    return path(f"M{x},{y+s*.9} C{x-s*1.6},{y-s*.2} {x-s*.6},{y-s*1.3} {x},{y-s*.3} C{x+s*.6},{y-s*1.3} {x+s*1.6},{y-s*.2} {x},{y+s*.9} Z", c)
+
+
+# ---------------------------------------------------------------- faces (on head band)
+def face(kind, lips=None, lashes=False, blush=True, stubble=False, glasses=False):
+    ey, my = 13, 21.5
+    L, R = CX - 5, CX + 5
+    o = []
+    if blush:
+        o += [circ(L - 2.5, 18, 2, "#f08a8a", sw=0) .replace('fill="#f08a8a"', 'fill="#f08a8a" fill-opacity=".35"'),
+              circ(R + 2.5, 18, 2, "#f08a8a").replace('fill="#f08a8a"', 'fill="#f08a8a" fill-opacity=".35"')]
+    if stubble:
+        for i in range(30):
+            import math
+            a = math.pi * (0.15 + 0.7 * i / 29)
+            o.append(circ(CX + 9 * math.cos(a), 17 + 8 * math.sin(a) * .9, .25, "#5a4a3a"))
+    brow = lambda d: path(d, "none", INK, .7)
+    if kind == "shock":
+        o += [circ(L, ey, 2.2, "#fff", INK, .4), circ(R, ey, 2.2, "#fff", INK, .4), circ(L, ey, .9, INK), circ(R, ey, .9, INK),
+              brow(f"M{L-2.5},{ey-5} Q{L},{ey-7} {L+2.5},{ey-5}"), brow(f"M{R-2.5},{ey-5} Q{R},{ey-7} {R+2.5},{ey-5}"),
+              f'<ellipse cx="{CX}" cy="{my+.5}" rx="2" ry="2.8" fill="{lips or "#7a2e2e"}" stroke="{INK}" stroke-width=".4"/>']
+    elif kind == "smug":
+        o += [path(f"M{L-2},{ey} Q{L},{ey+1.6} {L+2},{ey}", "none", INK, .6), path(f"M{R-2},{ey} Q{R},{ey+1.6} {R+2},{ey}", "none", INK, .6),
+              brow(f"M{L-2.5},{ey-3.5} L{L+2.5},{ey-2.5}"), brow(f"M{R-2.5},{ey-4.5} Q{R},{ey-5.5} {R+2.5},{ey-3.5}"),
+              path(f"M{CX-3},{my} Q{CX+1},{my+2} {CX+4},{my-1.5}", "none", lips or INK, .8)]
+    elif kind == "angry":
+        o += [circ(L, ey, 1.2, INK), circ(R, ey, 1.2, INK),
+              brow(f"M{L-2.8},{ey-4.2} L{L+2.5},{ey-2}"), brow(f"M{R+2.8},{ey-4.2} L{R-2.5},{ey-2}"),
+              path(f"M{CX-3.5},{my+1.5} Q{CX},{my-1.5} {CX+3.5},{my+1.5}", "none", lips or INK, .8)]
+    elif kind == "dreamy":
+        o += [path(f"M{L-2},{ey} Q{L},{ey-2} {L+2},{ey}", "none", INK, .6), path(f"M{R-2},{ey} Q{R},{ey-2} {R+2},{ey}", "none", INK, .6),
+              brow(f"M{L-2.5},{ey-4} Q{L},{ey-5} {L+2.5},{ey-4}"), brow(f"M{R-2.5},{ey-4} Q{R},{ey-5} {R+2.5},{ey-4}"),
+              path(f"M{CX-3},{my-.5} Q{CX},{my+2.5} {CX+3},{my-.5}", lips or "none", lips or INK, .7)]
+        o += [heart(CX + 11, 8, 1.2, "#e0475a")]
+    elif kind == "sleepy":
+        o += [path(f"M{L-2},{ey} L{L+2},{ey}", "none", INK, .6), path(f"M{R-2},{ey} L{R+2},{ey}", "none", INK, .6),
+              path(f"M{CX-2},{my} L{CX+2},{my}", "none", INK, .7), text(CX + 11, 8, "z", 3, "#556"), text(CX + 13.5, 5, "z", 2.2, "#556")]
+    elif kind == "confused":
+        o += [circ(L, ey, 1.2, INK), circ(R, ey, 1.4, INK),
+              brow(f"M{L-2.5},{ey-3.5} L{L+2.5},{ey-3.5}"), brow(f"M{R-2.5},{ey-4} Q{R},{ey-7} {R+2.5},{ey-4.5}"),
+              path(f"M{CX-3.5},{my} q1.2,-1.2 2.3,0 t2.3,0 t2.3,0", "none", INK, .7), text(CX + 12, 8, "?", 3.4, "#556")]
+    elif kind == "sad":
+        o += [circ(L, ey, 1.2, INK), circ(R, ey, 1.2, INK),
+              brow(f"M{L-2.5},{ey-2.5} L{L+2.5},{ey-4}"), brow(f"M{R+2.5},{ey-2.5} L{R-2.5},{ey-4}"),
+              path(f"M{CX-3},{my+1.5} Q{CX},{my-1} {CX+3},{my+1.5}", "none", lips or INK, .7),
+              path(f"M{R+1},{ey+2} q-.8,2 0,3 q.8,-1 0,-3 Z", "#6ab0e0")]
+    elif kind == "evil":
+        o += [path(f"M{L-2},{ey+.5} Q{L},{ey-1.5} {L+2},{ey+.5} Z", "#fff", INK, .4), path(f"M{R-2},{ey+.5} Q{R},{ey-1.5} {R+2},{ey+.5} Z", "#fff", INK, .4),
+              circ(L + .5, ey - .1, .6, INK), circ(R - .5, ey - .1, .6, INK),
+              brow(f"M{L-3},{ey-4.5} L{L+2.5},{ey-2}"), brow(f"M{R+3},{ey-4.5} L{R-2.5},{ey-2}"),
+              path(f"M{CX-4},{my-1} Q{CX},{my+3} {CX+4},{my-1} Q{CX},{my+.8} {CX-4},{my-1} Z", lips or "#7a2e2e", INK, .4)]
+    if lashes:
+        for x in (L, R):
+            o += [path(f"M{x-2.2},{ey-1.6} l-1,-1 M{x+2.2},{ey-1.6} l1,-1 M{x},{ey-2.4} l0,-1.3", "none", INK, .4)]
+    if glasses:
+        o += [circ(L, ey, 3, "none", INK, .5), circ(R, ey, 3, "none", INK, .5), path(f"M{L+3},{ey} L{R-3},{ey}", "none", INK, .5)]
+    return "".join(o)
+
+
+# ---------------------------------------------------------------- piece builders
+def wrap_piece(h, base, inner, label):
+    cid = uid()
+    body = (f'<clipPath id="{cid}"><rect x="0" y="0" width="{WRAP}" height="{h}"/></clipPath>'
+            f'{rect(0, 0, WRAP, h, base)}<g clip-path="url(#{cid})">{inner}</g>'
+            f'{rect(WRAP, 0, TAB, h, "#e4e1dc")}{text(WRAP + TAB / 2, h / 2, "GLUE", 2, "#999", rot=90)}'
+            f'{fold(WRAP, 0, WRAP, h)}'
+            f'<line x1="{CX}" y1="{h-1.5}" x2="{CX}" y2="{h}" stroke="#999" stroke-width=".3"/>'
+            f'{rect(0, 0, WRAP + TAB, h, "none", INK, .4)}')
+    return dict(w=WRAP + TAB, h=h, svg=body, label=label)
+
+
+def body(base, inner="", label=""):
+    return wrap_piece(BODY_H, base, inner, label)
+
+
+def head(skin, inner, label):
+    return wrap_piece(HEAD_H, skin, inner, label)
+
+
+def shape(w, h, svg, label, tab=0):
+    """Free shape. tab>0 adds a fold-back tab of that depth under it."""
+    if tab:
+        svg = (rect(w / 2 - 8, h, 16, tab, "#e4e1dc", INK, .4) + text(w / 2, h + tab / 2 + .8, "fold + glue", 1.8, "#888")
+               + svg + fold(w / 2 - 8, h, w / 2 + 8, h))
+    return dict(w=w, h=h + tab, svg=svg, label=label)
+
+
+def hair(w, h, inner_w, fringe_y, c, label, style="round", extra=""):
+    """U-shaped hair frame: the face shows through the gap in the middle."""
+    a = (w - inner_w) / 2
+    hl = shade(c, 1.25)
+    if style == "round":
+        outer = f"M0,{h} L0,{h*0.35} Q0,0 {w/2},0 Q{w},0 {w},{h*0.35} L{w},{h}"
+    elif style == "big":
+        outer = (f"M0,{h} Q-1,{h*0.5} 2,{h*0.3} Q4,0 {w/2},0 Q{w-4},0 {w-2},{h*0.3} Q{w+1},{h*0.5} {w},{h}")
+    elif style == "spiky":
+        pts = " ".join(f"L{w*i/8:.1f},{(0 if i % 2 else 4)}" for i in range(1, 8))
+        outer = f"M0,{h} L0,6 {pts} L{w},6 L{w},{h}"
+    else:  # bob
+        outer = f"M0,{h} Q0,0 {w/2},1 Q{w},0 {w},{h}"
+    inner = f"L{w-a},{h} L{w-a},{fringe_y+3} Q{w/2},{fringe_y-2} {a},{fringe_y+3} L{a},{h} Z"
+    svg = path(outer + " " + inner, c, INK, .4) + path(f"M{w*0.3},{h*0.12} Q{w/2},{h*0.05} {w*0.62},{h*0.14}", "none", hl, 1) + extra
+    return shape(w, h, svg, label, tab=7)
+
+
+# ---------------------------------------------------------------- hats
+def hat_top(c="#222"):
+    s = rect(6, 0, 22, 22, c, INK, .4) + rect(6, 16, 22, 3.5, "#b02a3a") + path("M0,26 Q17,20 34,26 L34,28 Q17,23 0,28 Z", c, INK, .4)
+    return shape(34, 28, s, "Top hat", 7)
+
+
+def hat_cowboy(c="#a06a3a"):
+    s = (path("M7,18 Q6,2 13,1 Q17,5 21,1 Q28,2 27,18 Z", c, INK, .4)
+         + path("M0,15 Q4,24 17,22 Q30,24 34,15 Q30,20 17,18 Q4,20 0,15 Z", shade(c, .85), INK, .4) + rect(7.5, 14, 19, 2.5, "#5a3a1a"))
+    return shape(34, 24, s, "Cowboy hat", 7)
+
+
+def hat_beret(c="#b02a3a"):
+    s = path("M2,14 Q-1,3 15,2 Q32,1 32,10 Q30,15 2,14 Z", c, INK, .4) + rect(15, 0, 1.5, 3, INK)
+    return shape(33, 15, s, "Beret", 7)
+
+
+def hat_cap(c="#2a5ab0"):
+    s = path("M4,14 Q4,1 17,1 Q30,1 30,14 Z", c, INK, .4) + path("M17,14 L38,13 Q38,17 17,17 Z", shade(c, .8), INK, .4) + circ(17, 1.5, 1.2, shade(c, .7))
+    return shape(39, 17, s, "Baseball cap", 7)
+
+
+def hat_fedora(c="#555"):
+    s = (path("M6,16 Q5,4 10,2 L17,4 L24,2 Q29,4 28,16 Z", c, INK, .4) + path("M0,16 Q17,12 34,16 Q34,19 17,18 Q0,19 0,16 Z", shade(c, .85), INK, .4)
+         + rect(6, 12, 22, 3, INK))
+    return shape(34, 19, s, "Fedora", 7)
+
+
+def hat_bowler(c="#2a2a2a"):
+    s = path("M6,16 Q6,1 17,1 Q28,1 28,16 Z", c, INK, .4) + path("M1,16 Q17,13 33,16 Q33,19 17,18 Q1,19 1,16 Z", c, INK, .4) + rect(6.2, 12.5, 21.6, 2.5, "#444")
+    return shape(34, 19, s, "Bowler hat", 7)
+
+
+def hat_party(c="#e0475a"):
+    s = poly([(4, 24), (16, 0), (28, 24)], c, INK, .4) + "".join(circ(10 + i * 4, 18 - (i % 2) * 6, 1.1, "#ffd23f") for i in range(4)) + circ(16, 0, 2.2, "#ffd23f", INK, .3)
+    return shape(32, 24, s, "Party hat", 7)
+
+
+def hat_chef():
+    s = path("M6,20 L6,12 Q0,10 3,5 Q5,0 11,3 Q14,-1 20,2 Q26,-1 28,5 Q32,9 26,12 L26,20 Z", "#fff", INK, .4) + fold(6, 16, 26, 16)
+    return shape(32, 20, s, "Chef hat", 7)
+
+
+def hat_pirate():
+    s = path("M0,18 Q8,0 17,6 Q26,0 34,18 Q17,13 0,18 Z", "#222", INK, .4) + text(17, 13, "☠", 6, "#fff")
+    return shape(34, 18, s, "Pirate hat", 7)
+
+
+def hat_crown(c="#e8c24a"):
+    s = poly([(2, 16), (2, 4), (9, 10), (17, 1), (25, 10), (32, 4), (32, 16)], c, INK, .4) + circ(17, 12, 1.6, "#b02a3a") + circ(9, 13, 1.2, "#2a5ab0") + circ(25, 13, 1.2, "#2a8a5a")
+    return shape(34, 16, s, "Crown", 7)
+
+
+def tiara():
+    s = poly([(1, 10), (5, 5), (9, 7), (14, 0), (19, 7), (23, 5), (27, 10)], "#d9dde6", INK, .4) + circ(14, 5, 1.4, "#6ab0e0") + circ(8, 8, .8, "#f08ac0") + circ(20, 8, .8, "#f08ac0")
+    return shape(28, 10, s, "Tiara", 7)
+
+
+def veil():
+    s = path("M10,0 Q20,0 22,6 L30,36 Q16,40 2,36 L8,6 Q8,1 10,0 Z", "#fbfbff", INK, .35) + path("M6,4 Q16,1 24,4", "none", "#ccd", .8) + circ(10, 3, 1.4, "#fff", INK, .3) + circ(22, 3, 1.4, "#fff", INK, .3)
+    return shape(32, 38, s, "Wedding veil (glue behind head)", 0)
+
+
+def widow_hat():
+    s = path("M0,14 Q17,6 34,14 Q17,11 0,14 Z", "#111", INK, .4) + path("M8,12 Q8,2 17,2 Q26,2 26,12 Z", "#111", INK, .4)
+    net = "".join(f'<line x1="{x}" y1="13" x2="{x-2}" y2="24" stroke="#333" stroke-width=".25"/>' for x in range(6, 30, 3))
+    net += "".join(f'<line x1="4" y1="{y}" x2="30" y2="{y}" stroke="#333" stroke-width=".25"/>' for y in (16, 19, 22))
+    return shape(34, 24, s + net + rect(4, 13, 26, 11, "none", INK, .3), "Widow hat + net", 7)
+
+
+def fascinator():
+    s = circ(9, 9, 6, "#e86aa0", INK, .4) + path("M9,9 Q18,-2 26,2 Q20,4 9,9 Z", "#7a3a8a", INK, .3) + path("M9,9 Q20,4 25,10 Q18,8 9,9 Z", "#b06ac0", INK, .3) + circ(9, 9, 1.6, "#fbf6ea")
+    return shape(27, 15, s, "Fascinator", 7)
+
+
+def sunhat():
+    s = path("M0,14 Q17,6 40,14 Q40,19 20,18 Q0,19 0,14 Z", "#f0d68a", INK, .4) + path("M10,13 Q10,2 20,2 Q30,2 30,13 Z", "#f0d68a", INK, .4) + rect(10, 10, 20, 3, "#e0475a") + circ(29, 10, 2, "#fff", INK, .3)
+    return shape(40, 19, s, "Sun hat", 7)
+
+
+def golf_cap():
+    s = path("M3,12 Q3,1 15,1 Q27,1 27,12 Z", "#fff", INK, .4) + path("M3,12 L30,12 Q30,15 3,15 Z", "#2a8a5a", INK, .4) + text(15, 9, "FCC", 3, "#2a8a5a")
+    return shape(31, 15, s, "Golf visor cap", 7)
+
+
+def head_mirror():
+    s = rect(0, 6, 30, 3, "#333", INK, .3) + circ(15, 7.5, 6, "#dfe6ee", INK, .4) + circ(15, 7.5, 1.5, "#333")
+    return shape(30, 14, s, "Doctor head mirror", 0)
+
+
+def bandage():
+    s = rect(0, 0, 60, 8, "#fbfbf7", INK, .4) + "".join(fold(x, 0, x, 8) for x in (15, 30, 45)) + text(30, 5.5, "wrap round head", 2, "#bbb") + circ(52, 4, 2.5, "#e05050").replace('fill="#e05050"', 'fill="#e05050" fill-opacity=".6"')
+    return shape(60, 8, s, "Head bandage")
+
+
+def neck_brace():
+    s = rect(0, 0, 60, 7, "#f2e6cc", INK, .4) + rect(26, 1.5, 8, 4, "#ddd", INK, .3) + "".join(circ(x, 3.5, .5, "#aaa") for x in range(4, 60, 6))
+    return shape(60, 7, s, "Neck brace (wrap)")
+
+
+# ---------------------------------------------------------------- face props
+def mustache(c="#3a2a1a", kind="curly"):
+    if kind == "curly":
+        s = path("M12,4 Q8,0 4,3 Q1,6 0,2 Q0,8 6,7 Q10,7 12,5 Q14,7 18,7 Q24,8 24,2 Q23,6 20,3 Q16,0 12,4 Z", c, INK, .3)
+        return shape(24, 8, s, "Curly mustache")
+    s = path("M0,4 Q6,-1 12,3 Q18,-1 24,4 Q18,7 12,5 Q6,7 0,4 Z", c, INK, .3)
+    return shape(24, 7, s, "Big mustache")
+
+
+def eyepatch():
+    s = path("M0,2 L30,6", "none", INK, .6) + path("M10,3 Q15,2 18,4 Q18,10 14,10 Q10,10 10,3 Z", "#111", INK, .3)
+    return shape(30, 10, s, "Eye patch")
+
+
+def sunglasses(c="#111", frame="#e0475a"):
+    s = path("M1,1 L13,1 Q13,9 7,9 Q1,9 1,1 Z", c, frame, .6) + path("M17,1 L29,1 Q29,9 23,9 Q17,9 17,1 Z", c, frame, .6) + path("M13,2 Q15,0 17,2", "none", frame, .6)
+    s += path("M3,3 L6,3", "none", "#fff", .5) + path("M19,3 L22,3", "none", "#fff", .5)
+    return shape(30, 10, s, "Sunglasses")
+
+
+def glasses_round():
+    s = circ(7, 5, 4.5, "#fff", "#333", .6).replace('fill="#fff"', 'fill="#fff" fill-opacity=".4"') + circ(23, 5, 4.5, "#fff", "#333", .6).replace('fill="#fff"', 'fill="#fff" fill-opacity=".4"') + path("M11.5,5 Q15,3 18.5,5", "none", "#333", .6)
+    return shape(30, 10, s, "Round glasses")
+
+
+def monocle():
+    s = circ(5, 5, 4.5, "#e8f0f8", "#c9a030", .7) + path("M9,8 Q14,14 12,20", "none", "#c9a030", .4)
+    return shape(15, 20, s, "Monocle")
+
+
+def earrings():
+    s = circ(3, 1, .8, "#d9b45a") + circ(3, 5, 2.5, "#d9b45a", INK, .3) + circ(15, 1, .8, "#d9b45a") + circ(15, 5, 2.5, "#d9b45a", INK, .3)
+    return shape(18, 8, s, "Hoop earrings (pair)")
+
+
+def lips_kiss():
+    s = path("M0,4 Q4,0 7,2 Q10,0 14,4 Q7,10 0,4 Z", "#d3324a", INK, .3)
+    return shape(14, 8, s, "Kiss mark")
+
+
+def tear():
+    s = path("M3,0 Q6,6 3,8 Q0,6 3,0 Z", "#6ab0e0", INK, .3) + path("M10,0 Q13,6 10,8 Q7,6 10,0 Z", "#6ab0e0", INK, .3)
+    return shape(13, 8, s, "Tears (2)")
+
+
+# ---------------------------------------------------------------- hand props
+def teacup():
+    s = path("M2,4 L18,4 Q18,14 10,14 Q2,14 2,4 Z", "#fff", INK, .4) + path("M18,6 Q23,6 22,10 Q21,12 17,11", "none", INK, .8) + rect(-1, 14, 22, 2, "#fff", INK, .4, 1) + "".join(circ(5 + i * 3.5, 8, .9, "#e86aa0") for i in range(4))
+    s += path("M7,2 q1,-2 0,-3 M12,2 q1,-2 0,-3", "none", "#aaa", .4)
+    return shape(24, 16, s, "Jill's teacup")
+
+
+def teacup_broken():
+    s = poly([(2, 4), (9, 4), (8, 8), (10, 14), (4, 13)], "#fff", INK, .4) + poly([(11, 4), (18, 4), (16, 13), (12, 13), (10, 8)], "#fff", INK, .4)
+    s += path("M3,17 L7,15 M12,17 L15,15 M18,17 L20,16", "none", INK, .6) + text(12, 22, "CRASH!", 3.2, "#b02a3a")
+    return shape(24, 23, s, "Broken teacup")
+
+
+def envelope(t="DNA RESULTS"):
+    s = rect(0, 0, 30, 19, "#f6ecd0", INK, .4) + path("M0,0 L15,10 L30,0", "none", INK, .4) + circ(15, 10, 2.5, "#b02a3a") + text(15, 16.5, t, 2.3, "#b02a3a")
+    return shape(30, 19, s, f"Envelope: {t}")
+
+
+def phone():
+    s = rect(0, 0, 11, 20, "#222", INK, .4, 1.5) + rect(1, 2, 9, 14, "#6ab0e0") + text(5.5, 9, "1 NEW", 1.6, "#fff") + text(5.5, 12, "MSG", 1.6, "#fff") + circ(5.5, 18, .9, "#555")
+    return shape(11, 20, s, "Phone")
+
+
+def ring():
+    s = circ(6, 9, 4.5, "none", "#d9b45a", 1.6) + poly([(3, 4), (9, 4), (6, 0)], "#cfe9ff", INK, .3)
+    return shape(12, 14, s, "Engagement ring")
+
+
+def will():
+    s = rect(2, 0, 20, 28, "#f6ecd0", INK, .4) + rect(0, 0, 24, 3, "#e0d0a8", INK, .4, 1.5) + rect(0, 26, 24, 3, "#e0d0a8", INK, .4, 1.5)
+    s += text(12, 8, "LAST WILL", 2.4, "#5a3a1a") + "".join(f'<line x1="5" y1="{y}" x2="19" y2="{y}" stroke="#bba" stroke-width=".4"/>' for y in range(11, 23, 2)) + circ(17, 22, 2, "#b02a3a")
+    return shape(24, 29, s, "The will")
+
+
+def moneybag():
+    s = path("M6,6 Q0,12 2,20 Q12,26 22,20 Q24,12 18,6 Z", "#c9a860", INK, .4) + path("M7,6 L17,6 L15,2 L9,2 Z", "#c9a860", INK, .4) + text(12, 18, "$", 7, "#5a4a1a")
+    return shape(24, 24, s, "Money bag")
+
+
+def handbag(c="#b02a3a"):
+    s = path("M4,8 Q4,1 10,1 Q16,1 16,8", "none", INK, .8) + rect(0, 8, 20, 12, c, INK, .4, 1.5) + rect(8, 11, 4, 3, "#d9b45a")
+    return shape(20, 20, s, "Handbag")
+
+
+def briefcase():
+    s = rect(7, 0, 8, 4, "none", INK, .8, 1) + rect(0, 3, 22, 14, "#6a4a2a", INK, .4, 1) + rect(9, 8, 4, 3, "#d9b45a")
+    return shape(22, 17, s, "Briefcase")
+
+
+def coffee():
+    s = path("M2,2 L14,2 L12,16 L4,16 Z", "#fff", INK, .4) + rect(2.5, 6, 11, 4, "#8a5a3a") + text(8, 9.2, "#1 DAD", 1.6, "#fff")
+    return shape(16, 16, s, "Coffee cup")
+
+
+def bouquet():
+    s = poly([(9, 14), (15, 14), (12, 26)], "#6a9a4a", INK, .3)
+    for x, y, c in [(6, 8, "#e0475a"), (12, 5, "#f08ac0"), (18, 8, "#ffd23f"), (9, 12, "#fff"), (15, 12, "#e0475a")]:
+        s += circ(x, y, 3.2, c, INK, .3)
+    return shape(24, 26, s, "Bouquet")
+
+
+def fur_stole():
+    s = path("M0,6 Q15,0 30,6 Q45,12 58,6 L60,10 Q45,17 30,10 Q15,4 2,11 Z", "#c8b8a0", INK, .4)
+    s += "".join(path(f"M{x},{8+(2 if (x//6)%2 else 0)} l1.5,-2", "none", "#8a7a60", .4) for x in range(4, 56, 4)) + circ(3, 9, 1, INK)
+    return shape(60, 17, s, "Fur stole (drape)")
+
+
+def scarf(c="#e0475a"):
+    s = rect(0, 0, 60, 6, c, INK, .4) + stripes(6, "#fff").replace(f'width="{WRAP}', 'width="0')  # plain
+    s = rect(0, 0, 60, 6, c, INK, .4) + "".join(rect(x, 0, 2, 6, "#fff") for x in range(4, 60, 8))
+    tailsvg = rect(40, 6, 7, 14, c, INK, .4) + "".join(rect(40, y, 7, 1.2, "#fff") for y in (10, 15))
+    return shape(60, 20, s + tailsvg, "Scarf (wrap + tail)")
+
+
+def sign(t, w=44, c="#111", fg="#fff"):
+    s = rect(0, 0, w, 14, c, INK, .4, 1) + text(w / 2, 9, t, 4, fg, weight="700", family="Newsreader, Georgia, serif") + rect(w / 2 - 1.5, 14, 3, 18, "#a07a4a", INK, .3)
+    return shape(w, 32, s, f'Sign: "{t}"')
+
+
+def speech(t, w=34):
+    s = path(f"M2,0 L{w-2},0 Q{w},0 {w},2 L{w},12 Q{w},14 {w-2},14 L12,14 L6,19 L7,14 L2,14 Q0,14 0,12 L0,2 Q0,0 2,0 Z", "#fff", INK, .4) + text(w / 2, 9, t, 4, INK, weight="700")
+    return shape(w, 19, s, "Speech bubble")
+
+
+def iv_stand():
+    s = rect(9, 0, 1, 34, "#888") + path("M5,2 L14,2", "none", "#888", .8) + rect(4, 3, 7, 10, "#dff0ff", INK, .3, 1.5) + text(7.5, 9, "IV", 2, "#4a8ac0")
+    s += path("M7.5,13 Q7,24 2,30", "none", "#9ac", .4) + path("M4,34 L15,34 M9.5,34 L9.5,31", "none", "#666", .8)
+    return shape(16, 35, s, "IV drip (stand behind)")
+
+
+def heart_monitor():
+    s = rect(0, 0, 34, 20, "#1a2a2a", INK, .4, 1.5) + path("M2,12 L9,12 L11,6 L13,17 L15,9 L17,12 L32,12", "none", "#4ae08a", .7) + text(28, 6, "72", 3, "#4ae08a")
+    return shape(34, 20, s, "Heart monitor")
+
+
+def baby():
+    """Pinky-size sleeve: the secret baby."""
+    w, h = 52, 32
+    cx = 22
+    s = rect(0, 0, 44, h, "#cfe6f8") + dots(h, "#fff").replace(f'width="{WRAP}', 'width="44')
+    s = rect(0, 0, 44, h, "#cfe6f8")
+    s += "".join(circ(x, y, .8, "#fff") for x in range(3, 44, 5) for y in range(16, h, 5))
+    s += circ(cx, 8, 6.5, "#f6d0b0", INK, .3) + circ(cx - 2.3, 7, .7, INK) + circ(cx + 2.3, 7, .7, INK) + path(f"M{cx-1.5},10.5 Q{cx},12 {cx+1.5},10.5", "none", INK, .5)
+    s += path(f"M{cx-1},1.5 q1,-2 2,0", "none", "#a07a4a", .6) + rect(cx - 6, 14, 12, 5, "#fff", INK, .3, 2) + circ(cx, 16.5, 1.6, "#ffb0c0", INK, .2)
+    s += rect(44, 0, 8, h, "#e4e1dc") + text(48, h / 2, "GLUE", 2, "#999", rot=90) + fold(44, 0, 44, h) + rect(0, 0, w, h, "none", INK, .4)
+    return dict(w=w, h=h, svg=s, label="SECRET BABY (pinky sleeve)")
+
+
+def fit_strip():
+    s = rect(0, 0, WRAP + TAB, 10, "#fff", INK, .4) + rect(WRAP, 0, TAB, 10, "#e4e1dc") + fold(WRAP, 0, WRAP, 10)
+    for x in range(0, WRAP + 1, 6):
+        s += f'<line x1="{x}" y1="0" x2="{x}" y2="3" stroke="{INK}" stroke-width=".25"/>'
+    s += text(WRAP / 2, 7.5, "FIT TEST: wrap round finger", 2.4)
+    return dict(w=WRAP + TAB, h=10, svg=s, label="Cut first. Overlaps past GLUE line? print at 90%. Too tight? print at 110%.")
+
+
+# ---------------------------------------------------------------- the cast
+def cast():
+    S = {"brian": "#f1c7a0", "jessica": "#e8b48f", "jill": "#f6d3b5", "linda": "#b9825a", "steve": "#e0a982", "mike": "#8d5a3b",
+         "mom": "#f3d2b8", "doc": "#c48a60", "wait": "#f0c09a"}
+    groups = [("Start here", [fit_strip()])]
+
+    # BRIAN
+    sk = S["brian"]
+    groups.append(("Brian", [
+        head(sk, face("confused", stubble=True, blush=False), "Brian head: confused"),
+        head(sk, face("shock", stubble=True, blush=False), "Brian head: shocked"),
+        hair(40, 22, 22, 9, "#6a4428", "Brian hair: messy", "spiky"),
+        body("#c9b98a", plaid(BODY_H, "#b5a372", "#8a2a2a") + vneck("#fff", 14) + collar() + tie("#2a4a8a"), "Brian body A: sweater vest + tie"),
+        body("#2b2f3a", jacket("#2b2f3a") + collar() + tie("#8a2a2a") + pocket_square("#fff"), "Brian body B: wedding suit"),
+        body("#8fb3d9", stripes(BODY_H, "#fff", 5, 1.8, True) + collar("#8fb3d9") + buttons("#fff", 9, 4), "Brian body C: pyjamas"),
+        coffee(), briefcase(), glasses_round(),
+    ]))
+
+    # JESSICA
+    sk = S["jessica"]
+    groups.append(("Jessica", [
+        head(sk, face("angry", lips="#c3243a", lashes=True), "Jessica head: furious"),
+        head(sk, face("sad", lips="#c3243a", lashes=True), "Jessica head: crying"),
+        hair(46, 40, 22, 9, "#e7c15a", "Jessica hair: big blonde", "big"),
+        body("#c3243a", sweetheart(sk) + pearls(4, 10, 6) + belt(26, "#111"), "Jessica body A: red dress"),
+        body("#fbfbff", sweetheart(sk) + "".join(path(f"M{x},45 Q{x+3},30 {x+6},45", "none", "#dde", .4) for x in range(0, 72, 6)) + pearls(4, 10, 6), "Jessica body B: wedding dress"),
+        body("#e8c878", leopard(BODY_H, "#d8a848", "#3a2a1a") + vneck(sk, 16) + belt(24, "#3a2a1a"), "Jessica body C: leopard robe"),
+        veil(), bouquet(), earrings(), tear(), handbag(),
+    ]))
+
+    # JILL
+    sk = S["jill"]
+    groups.append(("Jill", [
+        head(sk, face("evil", lips="#8a1a3a", lashes=True), "Jill head: scheming"),
+        head(sk, face("smug", lips="#8a1a3a", lashes=True), "Jill head: smug"),
+        hair(42, 26, 22, 10, "#9a3a1a", "Jill hair: auburn bob", "bob"),
+        body("#f0b8c8", tweed(BODY_H, "#fff", "#c06080") + scoop(sk, 9, 5) + pearls(3, 9, 6) + buttons("#d9b45a", 14, 3, 7, -4) + buttons("#d9b45a", 14, 3, 7, 4), "Jill body A: pink tweed suit"),
+        body("#151515", scoop(sk, 8, 6) + pearls(3, 8, 5, .8) + "".join(circ(x, 40, .5, "#333") for x in range(2, 72, 3)), "Jill body B: widow black"),
+        body("#fbfbf7", collar() + "".join(rect(0, y, 72, .8, "#2a8a5a") for y in (34, 37)) + badge("FCC"), "Jill body C: country club tennis"),
+        teacup(), teacup_broken(), fascinator(), widow_hat(), fur_stole(), monocle(),
+    ]))
+
+    # LINDA
+    sk = S["linda"]
+    groups.append(("Linda", [
+        head(sk, face("shock", lips="#a0305a", lashes=True), "Linda head: gasp"),
+        head(sk, face("dreamy", lips="#a0305a", lashes=True), "Linda head: in love"),
+        hair(46, 42, 22, 8, "#1a1414", "Linda hair: long black", "round"),
+        body("#7a3a8a", vneck(sk, 14) + "".join(path(f"M{x},0 Q{x+4},22 {x},45", "none", "#9a5aaa", .6) for x in range(4, 72, 10)), "Linda body A: purple blouse"),
+        body("#c8a870", jacket("#c8a870", "#333") + belt(24, "#8a6a3a") + buttons("#5a4a2a", 8, 3, 7, -9) + buttons("#5a4a2a", 8, 3, 7, 9), "Linda body B: spy trench coat"),
+        body("#ffe08a", dots(BODY_H, "#fff", 6, 1.3) + scoop(sk, 12, 6) + "".join(rect(CX + d, 0, 1.2, 6, "#ffe08a") for d in (-10, 9)), "Linda body C: lake house sundress"),
+        sunhat(), sunglasses(), envelope("SECRET"), phone(),
+    ]))
+
+    # STEVE
+    sk = S["steve"]
+    groups.append(("Steve", [
+        head(sk, face("sleepy", blush=False), "Steve head: coma"),
+        head(sk, face("dreamy", blush=False), "Steve head: woke up in love"),
+        hair(40, 20, 24, 8, "#a8a8a8", "Steve hair: silver", "bob"),
+        body("#bcd8e0", dots(BODY_H, "#7aa8b8", 5, .7) + scoop(sk, 9, 4) + text(CX, 40, "FINGERVILLE GENERAL", 2.2, "#4a7a8a") + path(f"M{CX+14},2 l2,5 l2,-5", "none", "#fff", .5), "Steve body A: hospital gown"),
+        body("#111", jacket("#111") + collar() + bowtie("#111") + buttons("#333", 14, 3, 6), "Steve body B: tuxedo"),
+        body("#e86a5a", collar("#e86a5a") + buttons("#fff", 5, 2, 4) + "".join(rect(0, y, 72, 1, "#fff") for y in (32, 35)), "Steve body C: golf polo"),
+        bandage(), neck_brace(), heart_monitor(), iv_stand(), golf_cap(),
+    ]))
+
+    # MIKE / MARK
+    sk = S["mike"]
+    groups.append(("Mike / Mark", [
+        head(sk, face("confused", blush=False), "Mike head"),
+        head(sk, face("evil", blush=False), "Mark head (the twin)"),
+        hair(40, 18, 24, 8, "#1a1414", "Mike hair: short", "round"),
+        body("#4a6a4a", jacket("#4a6a4a") + collar() + tie("#d9b45a"), "Mike body A: green suit"),
+        body("#4a6a4a", jacket("#4a6a4a", "#111") + bowtie("#b02a3a") + pocket_square("#b02a3a"), "Mark body B: same suit, darker"),
+        hat_top(), hat_cowboy(), hat_beret(), hat_cap(), hat_fedora(), hat_bowler(), hat_party(), hat_chef(), hat_pirate(),
+        mustache(), mustache(kind="big"), eyepatch(),
+    ]))
+
+    # EXTRAS
+    groups.append(("Extras", [
+        head(S["mom"], face("smug", lips="#b0305a", lashes=True), "Jessica's mother head"),
+        hair(42, 24, 22, 9, "#e8e4e0", "Mother hair: silver curls", "big"),
+        body("#7a2a4a", sweetheart(S["mom"]) + pearls(4, 10, 7) + pearls(6, 11, 9, .7), "Mother body: velvet + pearls"),
+        tiara(), hat_crown(),
+        head(S["wait"], face("confused", lips="#c3243a", lashes=True), "Waitress head"),
+        body("#7ac0c8", collar() + rect(CX - 12, 18, 24, 27, "#fff", INK, .3, 2) + badge("HI!") , "Waitress body: diner uniform"),
+        head(S["doc"], face("shock", blush=False, glasses=True), "Doctor head"),
+        body("#fff", jacket("#f4f4f4", "#7ab0d8") + badge("DR.") + path(f"M{CX-6},2 Q{CX-10},20 {CX-3},26", "none", "#555", .7) + circ(CX - 3, 26, 1.6, "#888"), "Doctor body: white coat"),
+        head_mirror(), baby(),
+    ]))
+
+    groups.append(("Props", [
+        envelope(), envelope("I OBJECT"), will(), moneybag(), ring(), lips_kiss(), scarf(),
+        speech("GASP!"), speech("HOW DARE YOU", 44), speech("WHO AM I?", 38), speech("I OBJECT!", 38),
+        sign("TO BE CONTINUED", 60), sign("PREVIOUSLY…", 50, "#f2eee9", "#b14a1e"), sign("6 WEEKS LATER", 54, "#f2eee9", INK), sign("THE LAKE HOUSE", 56, "#2a5a7a"),
+    ]))
+    return groups
+
+
+# ---------------------------------------------------------------- page layout
+LABEL_H = 4.2
+GAP = 4
+
+
+def pack(groups, pw, ph, margin=8):
+    """Shelf-pack pieces in order onto pages; each group starts on a new row with a title."""
+    pages, cur = [], []
+    x = y = 0
+    usable_w, usable_h = pw - 2 * margin, ph - 2 * margin - 14  # header space
+    row_h = 0
+
+    def newpage():
+        nonlocal cur, x, y, row_h
+        if cur:
+            pages.append(cur)
+        cur, x, y, row_h = [], 0, 0, 0
+
+    for title, pieces in groups:
+        # group title row
+        if x:
+            y += row_h + GAP; x = 0; row_h = 0
+        if y + 8 > usable_h:
+            newpage()
+        cur.append(("title", 0, y, title)); y += 7
+        for p in pieces:
+            w, h = p["w"], p["h"] + LABEL_H
+            if x + w > usable_w:
+                y += row_h + GAP; x = 0; row_h = 0
+            if y + h > usable_h:
+                newpage()
+                cur.append(("title", 0, y, title + " (cont.)")); y += 7
+            cur.append(("piece", x, y, p))
+            x += w + GAP; row_h = max(row_h, h)
+    newpage()
+    return pages
+
+
+def render(groups, size, pw, ph):
+    margin = 8
+    pages = pack(groups, pw, ph, margin)
+    out = []
+    for i, items in enumerate(pages):
+        g = []
+        for kind, x, y, obj in items:
+            if kind == "title":
+                g.append(text(x, y + 5, obj.upper(), 4.2, "#b14a1e", "start", "700", "Newsreader, Georgia, serif"))
+                g.append(f'<line x1="{x}" y1="{y+6.5}" x2="{pw-2*margin}" y2="{y+6.5}" stroke="#ddd5cc" stroke-width=".3"/>')
+            else:
+                p = obj
+                g.append(f'<g transform="translate({x:.2f},{y:.2f})">{p["svg"]}</g>')
+                g.append(text(x, y + p["h"] + 3, p["label"], 2, "#6d6561", "start", "500"))
+        header = (text(0, 6, "FINGERVILLE · paper outfits", 5.5, INK, "start", "400", "Newsreader, Georgia, serif")
+                  + text(pw - 2 * margin, 6, f"{size} · page {i+1}/{len(pages)} · print at 100% (actual size)", 2.4, "#6d6561", "end", "500")
+                  + rect(0, 8.5, 50, 2, INK) + text(52, 10.3, "← this bar is 50 mm", 2.2, "#6d6561", "start", "500")
+                  + text(pw - 2 * margin, 10.3, "solid = cut · dashed = fold · grey = glue", 2.2, "#6d6561", "end", "500"))
+        out.append(f'<section class="page"><svg xmlns="http://www.w3.org/2000/svg" width="{pw}mm" height="{ph}mm" viewBox="{-margin} {-margin} {pw} {ph}">'
+                   f'{header}<g transform="translate(0,14)">{"".join(g)}</g></svg></section>')
+    doc = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>Fingerville paper outfits {size}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400&display=swap">
+<style>@page {{ size: {size}; margin: 0 }} html,body {{ margin:0 }} .page {{ width:{pw}mm; height:{ph}mm; page-break-after: always; overflow:hidden }} svg {{ display:block }}</style>
+</head><body>{"".join(out)}</body></html>"""
+    return doc, len(pages)
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    groups = cast()
+    chrome = os.environ.get("CHROME", "google-chrome")
+    for size, pw, ph in (("A4", 210, 297), ("A3", 297, 420)):
+        doc, n = render(groups, size, pw, ph)
+        hp = os.path.join(OUT, f"outfits-{size.lower()}.html")
+        open(hp, "w", encoding="utf-8").write(doc)
+        pdf = os.path.join(OUT, f"fingerville-outfits-{size.lower()}.pdf")
+        subprocess.run([chrome, "--headless", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
+                        f"--print-to-pdf={os.path.abspath(pdf)}", "file://" + os.path.abspath(hp)],
+                       check=True, capture_output=True)
+        os.remove(hp)
+        print(size, n, "pages ->", pdf)
+
+
+if __name__ == "__main__":
+    main()
