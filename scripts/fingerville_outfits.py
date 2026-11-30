@@ -248,7 +248,8 @@ def wrap_piece(h, base, inner, label):
     return dict(w=WRAP + TAB, h=h, svg=body, label=label)
 
 
-FW, FH, OH = 26, 78, 48          # finger width/height, outfit height
+FW, FH, OH = 26, 78, 42
+RING_WING = 23                    # each wing; 26 + 2*23 = 72 mm round the finger          # finger width/height, outfit height
 SHIFT = CX - FW / 2               # art is drawn round CX; shift it onto the finger
 
 
@@ -269,10 +270,52 @@ def head(skin, inner, label):
     return dict(w=FW, h=FH, svg=svg, label=label.replace(" head", ""))
 
 
-def body(base, inner="", label=""):
-    """Outfit: glue over the finger from the neck down."""
+GT = 5                            # glue tab on the left wing
+LW, RW = RING_WING + GT, RING_WING
+PITCH = FW + LW                   # chained outfits overlap: wings alternate high / low
+
+
+def outfit_svg(base, inner, wy):
+    """One outfit at local x: left wing (with glue) 0..LW, body LW..LW+FW, right wing after."""
     d = f"M0,{OH} L0,6 Q0,0 6,0 L{FW-6},0 Q{FW},0 {FW},6 L{FW},{OH} Z"
-    return dict(w=FW, h=OH, svg=_clipped(d, inner, base, OH), label=label.replace(" body", ""), kind="outfit")
+    wh = 10
+    wings = (rect(0, wy, GT, wh, "#e4e1dc", INK, .45) + text(GT / 2, wy + wh / 2 + .6, "GLUE", 1.4, "#999", rot=90)
+             + rect(GT, wy, RING_WING, wh, shade(base, .92), INK, .45)
+             + rect(LW + FW, wy, RW, wh, shade(base, .92), INK, .45)
+             + fold(GT, wy, GT, wy + wh) + fold(LW, wy, LW, wy + wh) + fold(LW + FW, wy, LW + FW, wy + wh))
+    return wings + f'<g transform="translate({LW},0)">{_clipped(d, inner, base, OH)}</g>'
+
+
+def body(base, inner="", label=""):
+    """Outfit with a built-in ring: wrap both wings round the finger, glue."""
+    return dict(w=LW + FW + RW, h=OH, base=base, inner=inner, label=label.replace(" body", ""), kind="outfit",
+                svg=outfit_svg(base, inner, 30))
+
+
+def chain(outfits, pool=None):
+    """Lay outfits side by side so each one's right wing sits beside the next one's
+    left wing (one high, one low). Returns a single piece."""
+    svg, labels = [], []
+    for i, o in enumerate(outfits):
+        x = i * PITCH
+        wy = 3 if i % 2 == 0 else OH - 13
+        svg.append(f'<g transform="translate({x},0)">{outfit_svg(o["base"], o["inner"], wy)}</g>')
+        labels.append(text(x + LW, OH + 2.3, o["label"].split(":")[0], 1.7, "#6d6561", "start", "500"))
+    # small pieces go in the free space between two bodies, between the wings
+    gw, gy, gh = PITCH - FW - 1, 13.5, OH - 27
+    for i in range(len(outfits) - 1):
+        if not pool:
+            break
+        fit_ = [p for p in pool if p["w"] <= gw and p["h"] + 2 <= gh]
+        if not fit_:
+            break
+        p = max(fit_, key=lambda q: q["w"] * q["h"])
+        pool.remove(p)
+        gx = i * PITCH + LW + FW + .5 + (gw - p["w"]) / 2
+        svg.append(f'<g transform="translate({gx:.2f},{gy})">{p["svg"]}</g>')
+        svg.append(text(gx, gy + p["h"] + 1.8, p["label"].split(":")[0].split("(")[0], 1.5, "#6d6561", "start", "500"))
+    w = (len(outfits) - 1) * PITCH + LW + FW + RW
+    return dict(w=w, h=OH + 1, svg="".join(svg + labels), label="", kind="chain")
 
 
 def scaled(p, f):
@@ -775,12 +818,13 @@ def cast():
             # everything else (props, accessories) is left out
     for k in ("Hair", "Headgear"):
         sets[k].sort(key=lambda p: -p["h"])
-    return [("Outfits + rings (glue a ring behind each outfit)", sets["Outfits"] + rings), ("Hair", sets["Hair"]), ("Headgear", sets["Headgear"])]
+    rest = sorted(sets["Hair"] + sets["Headgear"], key=lambda p: -p["h"])
+    return [("Outfits: wrap the wings round your finger, glue · Hair + headgear: glue on top", sets["Outfits"] + rest)]
 
 
 # ---------------------------------------------------------------- page layout
-LABEL_H = 3
-GAP = 2.5
+LABEL_H = 2.6
+GAP = 2
 
 
 def pack(groups, pw, ph, margin=6):
@@ -827,6 +871,15 @@ def pack(groups, pw, ph, margin=6):
 
 def render(groups, size, pw, ph):
     margin = 6
+    usable_w = pw - 2 * margin
+    k = int((usable_w - LW - FW - RW) // PITCH) + 1
+    new = []
+    for title, ps in groups:
+        outs = [p for p in ps if p.get("kind") == "outfit"]
+        rest = [p for p in ps if p.get("kind") != "outfit"]
+        chains = [chain(outs[i:i + k], rest) for i in range(0, len(outs), k)]
+        new.append((title, chains + rest))
+    groups = new
     pages = pack(groups, pw, ph, margin)
     out = []
     for i, items in enumerate(pages):
@@ -838,7 +891,7 @@ def render(groups, size, pw, ph):
             else:
                 p = obj
                 g.append(f'<g transform="translate({x:.2f},{y:.2f})">{p["svg"]}</g>')
-                g.append(text(x, y + p["h"] + 2.3, p["label"].split(":")[0] if p.get("kind") != "outfit" else p["label"].split(":")[0], 1.7, "#6d6561", "start", "500"))
+                g.append(text(x, y + p["h"] + 2.1, p["label"].split(":")[0] if p.get("kind") != "outfit" else p["label"].split(":")[0], 1.7, "#6d6561", "start", "500"))
         header = (text(0, 6, "FINGERVILLE · paper outfits", 5.5, INK, "start", "400", "Newsreader, Georgia, serif")
                   + text(pw - 2 * margin, 6, f"{size} · page {i+1}/{len(pages)} · print at 100% (actual size)", 2.4, "#6d6561", "end", "500")
                   + rect(0, 8.5, 50, 2, INK) + text(52, 10.3, "← this bar is 50 mm", 2.2, "#6d6561", "start", "500")
