@@ -7,8 +7,7 @@ prints them to PDF with headless Chrome (google-chrome on PATH). All sizes are
 in millimetres and print at 100% / actual size.
 
 Pieces (flat, finger-shaped, layered):
-  finger 26 x 78  the puppet: rounded head with the face, skin body
-  outfit 26 x 48  glue over the lower part of the finger
+  outfit 26 x 48  glue a ring behind it and wear it on the finger (no faces)
   hair / hats     glue on top of the head
   ring   80 x 9   wrap round your finger, glue behind the puppet
   props           glue on or hold
@@ -466,7 +465,7 @@ def teacup_broken():
 
 def envelope(t="DNA RESULTS"):
     s = rect(0, 0, 30, 19, "#f6ecd0", INK, .4) + path("M0,0 L15,10 L30,0", "none", INK, .4) + circ(15, 10, 2.5, "#b02a3a") + text(15, 16.5, t, 2.3, "#b02a3a")
-    return shape(30, 19, s, f"Envelope: {t}")
+    return shape(30, 19, s, t.title())
 
 
 def phone():
@@ -564,20 +563,103 @@ def fit_strip():
     for x in range(0, WRAP + 1, 6):
         s += f'<line x1="{x}" y1="0" x2="{x}" y2="3" stroke="{INK}" stroke-width=".25"/>'
     s += text(WRAP / 2, 7.5, "RING: wrap round finger", 2.4)
-    return dict(w=WRAP + TAB, h=10, svg=s, label="Glue into a ring, then glue behind the puppet at the dashed line.")
+    return dict(w=WRAP + TAB, h=10, svg=s, label="Glue into a ring, then glue behind an outfit.")
+
+
+# ---------------------------------------------------------------- more hairstyles (finger size)
+def hair_extra(c, kind):
+    """Extra styles on the same U frame (32 wide, face gap 18)."""
+    w, gap = 32, 18
+    a = (w - gap) / 2
+    if kind == "ponytail":
+        base = hair(w, 16, gap, 7, c, "Ponytail", "round")
+        tail = path(f"M{w-2},4 Q{w+9},6 {w+6},22 Q{w+3},14 {w-2},10 Z", c, INK, .4) + circ(w - 1, 6, 1.6, "#e0475a")
+        base["svg"] = tail + base["svg"]; base["w"] = w + 10; base["h"] = 23
+        return base
+    if kind == "pigtails":
+        base = hair(w, 14, gap, 7, c, "Pigtails", "round")
+        tails = (path(f"M2,8 Q-8,12 -6,26 Q-2,18 3,13 Z", c, INK, .4) + path(f"M{w-2},8 Q{w+8},12 {w+6},26 Q{w+2},18 {w-3},13 Z", c, INK, .4)
+                 + circ(1, 9, 1.5, "#4a9ae0") + circ(w - 1, 9, 1.5, "#4a9ae0"))
+        base["svg"] = f'<g transform="translate(7,0)">{tails}{base["svg"]}</g>'; base["w"] = w + 14; base["h"] = 27
+        return base
+    if kind == "afro":
+        cl = "".join(circ(w / 2 + 15 * __import__("math").cos(t / 10 * 6.283), 13 + 13 * __import__("math").sin(t / 10 * 6.283), 5, c, INK, .35) for t in range(10))
+        svg = f'<g transform="translate(4,4)">{cl}{circ(w/2, 13, 14, c)}{rect(w/2-9, 14, 18, 14, "#fff")}</g>'
+        return shape(w + 8, 34, svg, "Afro (cut out the white)")
+    if kind == "mohawk":
+        pts = [(4, 18)] + [(6 + i * 2.6, 0 if i % 2 else 7) for i in range(9)] + [(28, 18)]
+        return shape(32, 18, poly(pts, c, INK, .4), "Mohawk")
+    if kind == "beehive":
+        svg = path(f"M2,40 L2,24 Q0,10 8,6 Q8,-2 16,0 Q24,-2 24,6 Q32,10 30,24 L30,40 L{w-a},40 L{w-a},24 Q16,18 {a},24 L{a},40 Z", c, INK, .4)
+        svg += path("M10,8 Q16,4 22,8 M8,14 Q16,9 24,14", "none", shade(c, 1.25), .8)
+        return shape(32, 40, svg, "Beehive")
+    if kind == "bun":
+        base = hair(w, 14, gap, 7, c, "Top bun", "round")
+        base["svg"] = f'<g transform="translate(0,9)">{circ(w/2, -3, 6, c, INK, .4)}{base["svg"]}</g>'; base["h"] += 9
+        return base
+    if kind == "mullet":
+        base = hair(w, 30, gap, 7, c, "Mullet", "spiky")
+        return base
+    if kind == "curly":
+        bumps = "".join(circ(4 + i * 4, 4 + (i % 2), 3.4, c, INK, .3) for i in range(7))
+        base = hair(w, 22, gap, 8, c, "Curly", "round")
+        base["svg"] = f'<g transform="translate(0,2)">{base["svg"]}{bumps}</g>'; base["h"] += 2
+        return base
+    if kind == "combover":
+        svg = path("M1,10 Q4,1 30,3 Q28,6 10,6 Q4,8 3,10 Z", c, INK, .4) + "".join(path(f"M{6+i*5},4 q3,-1 6,0", "none", shade(c, 1.3), .4) for i in range(4))
+        return shape(32, 10, svg, "Comb-over")
+    if kind == "braid":
+        base = hair(w, 16, gap, 7, c, "Long braid", "round")
+        br = "".join(f'<ellipse cx="{w+3}" cy="{10+i*4.2}" rx="2.6" ry="2.4" fill="{c}" stroke="{INK}" stroke-width=".35"/>' for i in range(7)) + circ(w + 3, 41, 1.5, "#e0475a")
+        base["svg"] = br + base["svg"]; base["w"] = w + 6; base["h"] = 43
+        return base
+
+
+def headgear_more():
+    out = []
+    # nurse cap
+    out.append(shape(26, 12, path("M1,11 L4,1 L22,1 L25,11 Z", "#fff", INK, .4) + rect(11, 3, 4, 6, "#e0475a") + rect(9, 5, 8, 2, "#e0475a"), "Nurse cap"))
+    # police cap
+    out.append(shape(30, 16, path("M3,10 Q2,1 15,0 Q28,1 27,10 Z", "#1a2a5a", INK, .4) + rect(4, 9, 22, 3, "#111") + path("M5,12 L25,12 Q22,16 8,16 Z", "#111", INK, .3) + poly([(15, 2), (17, 6), (15, 8), (13, 6)], "#d9b45a", INK, .2), "Police cap"))
+    # graduation cap
+    out.append(shape(32, 14, poly([(1, 5), (16, 0), (31, 5), (16, 10)], "#111", INK, .4) + path("M7,7 L7,13 Q16,15 25,13 L25,7", "#111", INK, .4) + path("M16,5 L28,7 L28,13", "none", "#d9b45a", .6) + circ(28, 13.5, 1, "#d9b45a"), "Graduation cap"))
+    # viking helmet
+    out.append(shape(36, 18, path("M8,17 Q8,4 18,4 Q28,4 28,17 Z", "#9aa4ae", INK, .4) + rect(8, 14, 20, 3, "#7a5a3a", INK, .3) + path("M9,10 Q1,8 1,0 Q5,6 10,6 Z", "#f6ecd0", INK, .35) + path("M27,10 Q35,8 35,0 Q31,6 26,6 Z", "#f6ecd0", INK, .35), "Viking helmet"))
+    # hard hat
+    out.append(shape(32, 14, path("M4,11 Q4,0 16,0 Q28,0 28,11 Z", "#ffd23f", INK, .4) + rect(1, 10, 30, 3, "#ffd23f", INK, .4, 1) + rect(15, 1, 2, 9, "#e8b820"), "Hard hat"))
+    # headband with bow
+    out.append(shape(32, 12, path("M1,10 Q16,2 31,10 L31,12 Q16,5 1,12 Z", "#e86aa0", INK, .35) + poly([(22, 5), (17, 1), (17, 9)], "#e86aa0", INK, .3) + poly([(22, 5), (27, 1), (27, 9)], "#e86aa0", INK, .3) + circ(22, 5, 1.4, "#c04a80"), "Headband + bow"))
+    # flower crown
+    fl = path("M1,9 Q16,3 31,9", "none", "#4a8a3a", 1)
+    for x, c in [(3, "#ffd23f"), (9, "#f08ac0"), (16, "#fff"), (23, "#e0475a"), (29, "#b06ac0")]:
+        fl += circ(x, 9 - (3 if 6 < x < 26 else 0) + (1 if x in (9, 23) else 0), 2.4, c, INK, .3) + circ(x, 9 - (3 if 6 < x < 26 else 0) + (1 if x in (9, 23) else 0), .7, "#d9a020")
+    out.append(shape(32, 12, fl, "Flower crown"))
+    # bandana
+    out.append(shape(34, 16, path("M3,12 Q3,1 17,1 Q31,1 31,12 Z", "#c3243a", INK, .4) + dots(12, "#fff", 4, .5).replace(f'width="{WRAP}', 'width="0') + path("M30,10 L34,16 L28,13 Z", "#c3243a", INK, .35) + "".join(circ(x, y, .5, "#fff") for x in range(7, 28, 4) for y in (5, 9)), "Bandana"))
+    # sleeping cap
+    out.append(shape(36, 22, path("M3,21 Q6,6 20,3 Q30,2 33,12 Q28,8 24,9 Q22,16 26,21 Z", "#4a6ab0", INK, .4) + rect(2, 19, 25, 3, "#fff", INK, .3, 1) + circ(33, 13, 2.4, "#fff", INK, .3), "Sleeping cap"))
+    # hair curlers
+    cur = "".join(rect(2 + i * 6, 2 + (i % 2) * 3, 5, 8, c, INK, .3, 2.2) for i, c in enumerate(["#f08ac0", "#6ab0e0", "#ffd23f", "#8ad08a", "#f08ac0"]))
+    out.append(shape(32, 13, cur, "Hair curlers"))
+    # cat ears
+    out.append(shape(32, 12, path("M1,12 Q16,6 31,12", "none", "#222", 1.2) + poly([(4, 11), (7, 0), (12, 9)], "#222", INK, .3) + poly([(6, 9), (7.5, 4), (10, 8)], "#f08ac0") + poly([(28, 11), (25, 0), (20, 9)], "#222", INK, .3) + poly([(26, 9), (24.5, 4), (22, 8)], "#f08ac0"), "Cat ears"))
+    # halo + devil horns (good twin / evil twin)
+    out.append(shape(28, 14, f'<ellipse cx="14" cy="4" rx="11" ry="3" fill="none" stroke="#e8c24a" stroke-width="1.4"/>' + path("M14,7 L14,14", "none", "#bbb", .4), "Halo (good twin)"))
+    out.append(shape(30, 10, path("M3,10 Q3,3 8,0 Q6,5 9,10 Z", "#c3243a", INK, .35) + path("M27,10 Q27,3 22,0 Q24,5 21,10 Z", "#c3243a", INK, .35), "Devil horns (evil twin)"))
+    # wedding veil comb (small)
+    out.append(shape(30, 12, path("M2,10 Q15,4 28,10 Q15,12 2,10 Z", "#d9dde6", INK, .35) + "".join(circ(x, 8.5 - abs(15 - x) * .12, .9, "#fff", INK, .2) for x in range(5, 27, 3)), "Pearl hair comb"))
+    return out
 
 
 # ---------------------------------------------------------------- the cast
 def cast():
     S = {"brian": "#f1c7a0", "jessica": "#e8b48f", "jill": "#f6d3b5", "linda": "#b9825a", "steve": "#e0a982", "mike": "#8d5a3b",
          "mom": "#f3d2b8", "doc": "#c48a60", "wait": "#f0c09a"}
-    groups = [("Finger rings (one per puppet)", [fit_strip() for _ in range(6)])]
+    groups = [("Finger rings (one per puppet)", [fit_strip() for _ in range(8)])]
 
     # BRIAN
     sk = S["brian"]
     groups.append(("Brian", [
-        head(sk, face("confused", stubble=True, blush=False), "Brian head: confused"),
-        head(sk, face("shock", stubble=True, blush=False), "Brian head: shocked"),
         hair(32, 16, 18, 8, "#6a4428", "Brian hair: messy", "spiky"),
         body("#c9b98a", plaid(BODY_H, "#b5a372", "#8a2a2a") + vneck("#fff", 14) + collar() + tie("#2a4a8a"), "Brian body A: sweater vest + tie"),
         body("#2b2f3a", jacket("#2b2f3a") + collar() + tie("#8a2a2a") + pocket_square("#fff"), "Brian body B: wedding suit"),
@@ -588,8 +670,6 @@ def cast():
     # JESSICA
     sk = S["jessica"]
     groups.append(("Jessica", [
-        head(sk, face("angry", lips="#c3243a", lashes=True), "Jessica head: furious"),
-        head(sk, face("sad", lips="#c3243a", lashes=True), "Jessica head: crying"),
         hair(36, 34, 18, 8, "#e7c15a", "Jessica hair: big blonde", "big"),
         body("#c3243a", sweetheart(sk) + pearls(4, 10, 6) + belt(26, "#111"), "Jessica body A: red dress"),
         body("#fbfbff", sweetheart(sk) + "".join(path(f"M{x},45 Q{x+3},30 {x+6},45", "none", "#dde", .4) for x in range(0, 72, 6)) + pearls(4, 10, 6), "Jessica body B: wedding dress"),
@@ -600,8 +680,6 @@ def cast():
     # JILL
     sk = S["jill"]
     groups.append(("Jill", [
-        head(sk, face("evil", lips="#8a1a3a", lashes=True), "Jill head: scheming"),
-        head(sk, face("smug", lips="#8a1a3a", lashes=True), "Jill head: smug"),
         hair(32, 24, 18, 9, "#9a3a1a", "Jill hair: auburn bob", "bob"),
         body("#f0b8c8", tweed(BODY_H, "#fff", "#c06080") + scoop(sk, 9, 5) + pearls(3, 9, 6) + buttons("#d9b45a", 14, 3, 7, -4) + buttons("#d9b45a", 14, 3, 7, 4), "Jill body A: pink tweed suit"),
         body("#151515", scoop(sk, 8, 6) + pearls(3, 8, 5, .8) + "".join(circ(x, 40, .5, "#333") for x in range(2, 72, 3)), "Jill body B: widow black"),
@@ -612,8 +690,6 @@ def cast():
     # LINDA
     sk = S["linda"]
     groups.append(("Linda", [
-        head(sk, face("shock", lips="#a0305a", lashes=True), "Linda head: gasp"),
-        head(sk, face("dreamy", lips="#a0305a", lashes=True), "Linda head: in love"),
         hair(34, 40, 18, 7, "#1a1414", "Linda hair: long black", "round"),
         body("#7a3a8a", vneck(sk, 14) + "".join(path(f"M{x},0 Q{x+4},22 {x},45", "none", "#9a5aaa", .6) for x in range(4, 72, 10)), "Linda body A: purple blouse"),
         body("#c8a870", jacket("#c8a870", "#333") + belt(24, "#8a6a3a") + buttons("#5a4a2a", 8, 3, 7, -9) + buttons("#5a4a2a", 8, 3, 7, 9), "Linda body B: spy trench coat"),
@@ -624,8 +700,6 @@ def cast():
     # STEVE
     sk = S["steve"]
     groups.append(("Steve", [
-        head(sk, face("sleepy", blush=False), "Steve head: coma"),
-        head(sk, face("dreamy", blush=False), "Steve head: woke up in love"),
         hair(30, 15, 18, 8, "#a8a8a8", "Steve hair: silver", "bob"),
         body("#bcd8e0", dots(BODY_H, "#7aa8b8", 5, .7) + scoop(sk, 9, 4) + text(CX, 40, "FINGERVILLE GENERAL", 2.2, "#4a7a8a") + path(f"M{CX+14},2 l2,5 l2,-5", "none", "#fff", .5), "Steve body A: hospital gown"),
         body("#111", jacket("#111") + collar() + bowtie("#111") + buttons("#333", 14, 3, 6), "Steve body B: tuxedo"),
@@ -636,8 +710,6 @@ def cast():
     # MIKE / MARK
     sk = S["mike"]
     groups.append(("Mike / Mark", [
-        head(sk, face("confused", blush=False), "Mike head"),
-        head(sk, face("evil", blush=False), "Mark head (the twin)"),
         hair(30, 13, 18, 7, "#1a1414", "Mike hair: short", "round"),
         body("#4a6a4a", jacket("#4a6a4a") + collar() + tie("#d9b45a"), "Mike body A: green suit"),
         body("#4a6a4a", jacket("#4a6a4a", "#111") + bowtie("#b02a3a") + pocket_square("#b02a3a"), "Mark body B: same suit, darker"),
@@ -647,19 +719,22 @@ def cast():
 
     # EXTRAS
     groups.append(("Extras", [
-        head(S["mom"], face("smug", lips="#b0305a", lashes=True), "Jessica's mother head"),
         hair(34, 22, 18, 8, "#e8e4e0", "Mother hair: silver curls", "big"),
         body("#7a2a4a", sweetheart(S["mom"]) + pearls(4, 10, 7) + pearls(6, 11, 9, .7), "Mother body: velvet + pearls"),
         tiara(), hat_crown(),
-        head(S["wait"], face("confused", lips="#c3243a", lashes=True), "Waitress head"),
         body("#7ac0c8", collar() + rect(CX - 12, 18, 24, 27, "#fff", INK, .3, 2) + badge("HI!") , "Waitress body: diner uniform"),
-        head(S["doc"], face("shock", blush=False, glasses=True), "Doctor head"),
         body("#fff", jacket("#f4f4f4", "#7ab0d8") + badge("DR.") + path(f"M{CX-6},2 Q{CX-10},20 {CX-3},26", "none", "#555", .7) + circ(CX - 3, 26, 1.6, "#888"), "Doctor body: white coat"),
         head_mirror(),
-        scaled(head("#f6d0b0", face("dreamy", blush=True), "Secret baby head: pinky size"), .72),
         scaled(body("#cfe6f8", dots(BODY_H, "#fff", 5, .8) + rect(CX - 6, 4, 12, 5, "#fff", INK, .3, 2) + circ(CX, 6.5, 1.6, "#ffb0c0", INK, .2), "Secret baby body: blanket + dummy"), .72),
     ]))
 
+    groups.append(("More hairstyles", [
+        hair_extra("#e7c15a", "ponytail"), hair_extra("#6a4428", "pigtails"), hair_extra("#2a1a14", "afro"),
+        hair_extra("#3aa0c8", "mohawk"), hair_extra("#c8402a", "beehive"), hair_extra("#1a1414", "bun"),
+        hair_extra("#8a5a2a", "mullet"), hair_extra("#3a2418", "curly"), hair_extra("#5a4a3a", "combover"),
+        hair_extra("#e8c070", "braid"), hair(32, 16, 18, 7, "#e86aa0", "Pink wig", "big"), hair(32, 34, 18, 7, "#f4f0e8", "Long white (ghost / grandma)", "round"),
+    ]))
+    groups.append(("More headgear", headgear_more()))
     groups.append(("Props", [
         envelope(), envelope("I OBJECT"), will(), moneybag(), ring(), lips_kiss(), scarf(),
         speech("GASP!"), speech("HOW DARE YOU", 44), speech("WHO AM I?", 38), speech("I OBJECT!", 38),
@@ -672,7 +747,7 @@ def cast():
                  (("teacup", "coffee", "briefcase", "handbag", "bouquet", "envelope", "phone", "engagement",
                    "will", "money", "stole", "scarf", "bandage", "brace"), .5),
                  (("sign", "speech"), .8)]
-        if "hair" in L or "ring" in L.split(":")[0] or "monitor" in L or "iv drip" in L or "pinky" in L or "blanket" in L:
+        if any(k in L for k in ("hair", "ponytail", "pigtails", "afro", "mohawk", "beehive", "bun", "mullet", "curly", "comb-over", "braid", "wig", "long white", "nurse", "police", "graduation", "viking", "hard hat", "headband", "flower crown", "bandana", "sleeping", "curlers", "cat ears", "halo", "horns")) or "ring" in L.split(":")[0] or "monitor" in L or "iv drip" in L or "pinky" in L or "blanket" in L:
             return p
         for keys, f in rules:
             if any(k in L for k in keys):
