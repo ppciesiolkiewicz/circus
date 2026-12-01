@@ -111,7 +111,7 @@ h1 {
   <div class="board" id="board"></div>
   <button class="stop" id="stop" type="button" aria-label="Stop all sounds" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2"/></svg></button>
   <p class="error" id="error" role="status"></p>
-  <p class="credit">Door slams: <a href="https://bigsoundbank.com/search?CatID=DOORWood">BigSoundBank</a> (Joseph Sardin), CC0.<br>Outro: &ldquo;Cool Intro&rdquo; by Kevin MacLeod, <a href="https://commons.wikimedia.org/wiki/File:Cool_Intro_(ISRC_USUAN1100504).mp3">Wikimedia Commons</a>, CC BY 3.0, faded.<br>Knock: &ldquo;Knock on door&rdquo; by Asud12, <a href="https://commons.wikimedia.org/wiki/File:Knock_on_door.wav">Wikimedia Commons</a>, CC0. Gasp: &ldquo;Crowd gasp&rdquo;, <a href="https://freesound.org/s/324895/">Freesound</a>, CC0.<br>Tension: &ldquo;tension sting&rdquo; by FartMuffin, <a href="https://freesound.org/s/506295/">Freesound</a>, CC0. Cello sting: by DeVern, <a href="https://freesound.org/s/405612/">Freesound</a>, CC0.<br>Scene stings: organ &amp; vibraphone by nomiqbomi (<a href="https://freesound.org/s/578805/">1</a>, <a href="https://freesound.org/s/578406/">2</a>), harp by nathanmanaker (<a href="https://freesound.org/s/486952/">Freesound</a>), CC0. Pizzicato: &ldquo;Comic Pizzicato Stinger&rdquo; by TommasoMotteran, <a href="https://freesound.org/s/881124/">Freesound</a>, CC BY 4.0.</p>
+  <p class="credit">Door slams: <a href="https://bigsoundbank.com/search?CatID=DOORWood">BigSoundBank</a> (Joseph Sardin), CC0.<br>Outro: &ldquo;Cool Intro&rdquo; by Kevin MacLeod, <a href="https://commons.wikimedia.org/wiki/File:Cool_Intro_(ISRC_USUAN1100504).mp3">Wikimedia Commons</a>, CC BY 3.0, faded.<br>New door slams (Freesound, CC0): by <a href="https://freesound.org/s/724123/">saha213131</a>, <a href="https://freesound.org/s/734707/">amosnews</a>, <a href="https://freesound.org/s/571797/">NachtmahrTV</a>. Car passing: by hinzebeat, <a href="https://freesound.org/s/171447/">Freesound</a>, CC0.<br>Knock: &ldquo;Knock on door&rdquo; by Asud12, <a href="https://commons.wikimedia.org/wiki/File:Knock_on_door.wav">Wikimedia Commons</a>, CC0. Gasp: &ldquo;Crowd gasp&rdquo;, <a href="https://freesound.org/s/324895/">Freesound</a>, CC0.<br>Tension: &ldquo;tension sting&rdquo; by FartMuffin, <a href="https://freesound.org/s/506295/">Freesound</a>, CC0. Cello sting: by DeVern, <a href="https://freesound.org/s/405612/">Freesound</a>, CC0.<br>Scene stings: organ &amp; vibraphone by nomiqbomi (<a href="https://freesound.org/s/578805/">1</a>, <a href="https://freesound.org/s/578406/">2</a>), harp by nathanmanaker (<a href="https://freesound.org/s/486952/">Freesound</a>), CC0. Pizzicato: &ldquo;Comic Pizzicato Stinger&rdquo; by TommasoMotteran, <a href="https://freesound.org/s/881124/">Freesound</a>, CC BY 4.0.</p>
 
 </div>
 
@@ -140,6 +140,10 @@ const SOUNDS = [
   { label: "Door slam", file: "door-slam.mp3", icon: "door" },
   { label: "Door slam (short)", file: "door-slam-short.mp3", icon: "door" },
   { label: "Door slam (hallway)", file: "door-slam-hallway.mp3", icon: "door" },
+  { label: "Door slam 2 (new)", file: "door-slam-2.mp3", icon: "door" },
+  { label: "Door slam 3 (new, big)", file: "door-slam-3.mp3", icon: "door" },
+  { label: "Door slam 4 (new, hard)", file: "door-slam-4.mp3", icon: "door" },
+  { label: "Car passing", file: "car-passing.mp3", icon: "car" },
   { label: "Knock on the door", file: "knock.mp3", icon: "door" },
   { label: "Hospital beep", file: "hospital-beep.mp3", icon: "pulse" },
   { label: "Laugh track", file: "laugh-track.mp3", icon: "laugh" },
@@ -164,6 +168,7 @@ const ICONS = {
   note: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   pulse: '<path d="M2 12h5l2-5 4 10 2-5h7"/>',
   talk: '<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/><path d="M13 3h8v6h-4l-3 2V9h-1z"/>',
+  car: '<path d="M3 16v-3l2-5h11l3 5h2v3z"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/><path d="M1 10h2M0.5 13h2"/>',
   door: '<path d="M5 21V4a1 1 0 0 1 1-1h9v18"/><path d="M3 21h14"/><circle cx="12.5" cy="12" r=".8"/><path d="M18 7l3-1M18.5 11h3M18 15l3 1"/>',
   laugh: '<circle cx="12" cy="12" r="9"/><path d="M7.5 9.5l2-1-2-1M16.5 9.5l-2-1 2-1"/><path d="M7 13h10a5 5 0 0 1-10 0z"/>',
   record: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5"/><path d="M4 20l5-6"/>',
