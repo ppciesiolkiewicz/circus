@@ -60,6 +60,8 @@ h2 {
 .bank { border-top: 1px solid var(--line); padding-top: 1rem; }
 .bank ul { margin: 0 0 1.2rem; padding-left: 1.2rem; line-height: 1.55; }
 .bank li { margin-bottom: .35rem; }
+.scene { margin: 1.4rem 0 1rem; padding: .35rem .7rem; border-left: 3px solid var(--ember); background: color-mix(in srgb, var(--ember) 8%, transparent); }
+.scene .cue { font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; }
 .empty { color: var(--muted); font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; }
 </style>
 </head>
@@ -71,7 +73,9 @@ h2 {
   <div class="script">
     <p>Welcome to the fingerville <span class="cue">[intro sound]</span></p>
     <p>In the last episode: <span class="cue">[angelic sound]</span></p>
-    <p><span class="cue">[some huge argument]</span></p>
+    <p class="scene"><span class="cue">Scenery: Room (home)</span></p>
+    <p><span class="cue">[some huge argument]</span> <span class="cue">[with the coma guy]</span></p>
+    <p class="scene"><span class="cue">Scenery: Park</span></p>
     <p>Dont tell him but I&rsquo;m his father <span class="cue">[gasp sound]</span></p>
     <p>What? How could you hide all that time?</p>
     <p>Some situations require special type of handling</p>
