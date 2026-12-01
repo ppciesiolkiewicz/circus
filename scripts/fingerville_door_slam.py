@@ -19,18 +19,18 @@ dry = np.zeros(n)
 def wood_hit(start, amp, size=1.0):
     """Dense bank of short wood resonances driven by a soft (low-passed) impulse."""
     s = at(start); k = min(n - s, at(.35)); tt = t[:k]
-    exc = lp(1800 / size, rng.standard_normal(at(.012)), 2) * np.hanning(at(.012))
+    exc = lp(3500 / size, rng.standard_normal(at(.012)), 2) * np.hanning(at(.012))
     hit = np.zeros(k)
     # ~60 modes, mostly 90-900 Hz, each dying in 30-90 ms: thick and dead, no ringing tone
     for _ in range(60):
-        f = np.exp(rng.uniform(np.log(90), np.log(900))) / size
+        f = np.exp(rng.uniform(np.log(160), np.log(1600))) / size
         d = rng.uniform(25, 70) * (f / 300) ** .3
         r = np.exp(-d / sr); th = 2 * np.pi * f / sr
         y = lfilter([1 - r], [1, -2 * r * np.cos(th), r * r], np.r_[exc, np.zeros(k - len(exc))])
         hit += y * rng.uniform(.4, 1) / (f / 200) ** .5
     hit = hit / (np.max(np.abs(hit)) + 1e-9)
     # body weight: a quick low push under it (very short, so it doesn't boom like a drum)
-    hit += np.sin(2 * np.pi * 75 * tt) * np.exp(-tt * 28) * .6
+    hit += np.sin(2 * np.pi * 95 * tt) * np.exp(-tt * 40) * .25
     dry[s:s + k] += hit * amp
 
 # whoosh of the door swinging
@@ -40,7 +40,7 @@ dry[:L] += bp(150, 600, rng.standard_normal(L)) * np.linspace(0, 1, L) ** 3 * .1
 wood_hit(.25, 1.0)                        # the slam
 # latch clack: dull, mid, very short
 s = at(.252); k = at(.03)
-dry[s:s + k] += bp(700, 2200, rng.standard_normal(k)) * np.exp(-t[:k] * 220) * .35
+dry[s:s + k] += bp(1200, 4500, rng.standard_normal(k)) * np.exp(-t[:k] * 160) * .7
 wood_hit(.315, .28, .8)                   # door bounces once in the frame
 wood_hit(.36, .1, .7)
 
@@ -50,7 +50,8 @@ ir = lp(1500, rng.standard_normal(irn)) * np.exp(-np.arange(irn) / sr * 7)
 ir[:at(.012)] = 0
 wet = fftconvolve(dry, ir)[:n]
 out = dry / np.max(np.abs(dry)) + wet / (np.max(np.abs(wet)) + 1e-9) * .22
-out = lp(5000, out)
+out = lp(7000, out)
+out = sosfilt(butter(2, 130, btype="high", fs=sr, output="sos"), out)   # less boom
 out = np.tanh(out / np.max(np.abs(out)) * 1.6) / np.tanh(1.6) * .95
 fade = at(.3); out[-fade:] *= np.linspace(1, 0, fade)
 
