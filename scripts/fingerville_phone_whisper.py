@@ -1,17 +1,18 @@
 """Fingerville soundboard: the voice on the other end of the phone.
-    python3 scripts/fingerville_phone_whisper.py [whisper|talk|talk-2]   (needs numpy, scipy, ffmpeg)
-    whisper: muffled breathy voice; talk: fast, squeaky cartoon phone voice; talk-2: shorter, higher, more panicked
+    python3 scripts/fingerville_phone_whisper.py [whisper|talk-1|talk-2|talk-3|panic]   (needs numpy, scipy, ffmpeg)
+    whisper: muffled breathy voice; talk-1/2/3: short lines of a fast, squeaky cartoon phone voice; panic: higher, more panicked
 Muffled phone-whisper chatter: breathy noise through moving vowel formants,
 syllable envelopes, a little pitched voice underneath, telephone band 300-3400 Hz."""
 import numpy as np
 from scipy.signal import lfilter, butter, sosfilt
 import sys
-MODE = sys.argv[1] if len(sys.argv) > 1 else "whisper"   # whisper | talk | talk-2
-TALK = MODE.startswith("talk")
-TWO = MODE == "talk-2"
+MODE = sys.argv[1] if len(sys.argv) > 1 else "whisper"   # whisper | talk-1 | talk-2 | talk-3 | panic
+TALK = MODE.startswith("talk") or MODE == "panic"
+TWO = MODE == "panic"
+SHORT = {"talk-1": 23, "talk-2": 31, "talk-3": 47}   # three short lines, same voice
 sr = 44100
-rng = np.random.default_rng(71 if TWO else 23 if TALK else 11)
-dur = 3.4 if TWO else 4.6 if TALK else 4.2
+rng = np.random.default_rng(71 if TWO else SHORT.get(MODE, 23) if TALK else 11)
+dur = 3.4 if TWO else 1.7 if MODE in SHORT else 4.2
 n = int(sr * dur)
 t = np.arange(n) / sr
 
@@ -24,7 +25,7 @@ while pos < dur - .3:
     L = rng.uniform(.05, .09) if fast else rng.uniform(.09, .24)
     sylls.append((pos, L, phrase))
     if rng.random() < .16:
-        pos += L + rng.uniform(.22, .5); phrase += 1   # breath between phrases
+        pos += L + (rng.uniform(.08, .15) if MODE in SHORT else rng.uniform(.22, .5)); phrase += 1
     else:
         pos += L + rng.uniform(.01, .05)
 VOWELS = [(730, 1090, 2440), (270, 2290, 3010), (300, 870, 2240), (530, 1840, 2480), (570, 840, 2410), (660, 1720, 2410)]
@@ -82,6 +83,6 @@ wav = f"/tmp/phone-{MODE}.wav"
 w = wave.open(wav, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
 w.writeframes((out * 32767).astype(np.int16).tobytes()); w.close()
 print("syllables", len(sylls))
-mp3 = os.path.join(os.path.dirname(__file__), "..", "public", "fingerville", "sounds", f"phone-{'talk-1' if MODE == 'talk' else MODE}.mp3")
+mp3 = os.path.join(os.path.dirname(__file__), "..", "public", "fingerville", "sounds", f"phone-{'talk-panic' if MODE == 'panic' else MODE}.mp3")
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", wav, "-codec:a", "libmp3lame", "-b:a", "128k", mp3], check=True)
 print("->", mp3)
