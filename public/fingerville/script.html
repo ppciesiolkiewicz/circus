@@ -256,7 +256,8 @@ document.querySelectorAll(".cue.snd").forEach((el) => {
   el.title = "Play " + el.textContent.trim();
   load(file).cues.push(el);
   el.addEventListener("click", () => toggle(file));
-  el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(file); } });
+  // Enter plays; Space is left alone so it scrolls the page.
+  el.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); toggle(file); } });
 });
 </script>
 </body>
