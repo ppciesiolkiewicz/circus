@@ -252,8 +252,8 @@ FW, FH, OH = 26, 78, 42
 BG_SCALE = 1.6                    # backgrounds: big, they set the scene
 # Only what the current episode needs, plus a few spares (by label, before the ":")
 KEEP_OUTFITS = {"Jill A", "Jill B", "Jill C", "Steve A", "Steve B", "Mike A", "Linda A", "Linda C",
-                "Doctor", "Brian A", "Jessica A", "Waitress"}
-KEEP_HEADGEAR = {"Top hat", "Cowboy hat", "Beret", "Baseball cap", "Fedora", "Party hat", "Crown",
+                "Doctor", "Brian A", "Jessica A", "Waitress", "Mark B", "Linda B"}
+KEEP_HEADGEAR = {"Top hat", "Cowboy hat", "Baseball cap", "Fedora", "Party hat", "Crown",
                  "Nurse cap", "Doctor head mirror", "Tiara", "Sun hat", "Head bandage"}
 SMALL = 0.8                      # hair + headgear scale, so all fits one A3 sheet
 RING_WING = 23                    # each wing; 26 + 2*23 = 72 mm round the finger          # finger width/height, outfit height
@@ -326,7 +326,7 @@ def chain(outfits, pool=None):
 
 
 def scaled(p, f):
-    return dict(w=p["w"] * f, h=p["h"] * f, svg=f'<g transform="scale({f})">{p["svg"]}</g>', label=p["label"])
+    return dict(p, w=p["w"] * f, h=p["h"] * f, svg=f'<g transform="scale({f})">{p["svg"]}</g>')
 
 
 def shape(w, h, svg, label, tab=0):
@@ -1146,7 +1146,12 @@ def render(groups, size, pw, ph):
         outs = [p for p in ps if p.get("kind") == "outfit"]
         rest = [p for p in ps if p.get("kind") != "outfit"]
         chains = [chain(outs[i:i + k], rest) for i in range(0, len(outs), k)]
-        new.append((title, chains + rest))
+        # a short last chain goes after the backgrounds, so it can sit in the space beside one
+        full = [c for c in chains if c["w"] >= chains[0]["w"] - 1]
+        short = [c for c in chains if c not in full]
+        scenes = [p for p in rest if p.get("kind") == "scene"]
+        others = [p for p in rest if p.get("kind") != "scene"]
+        new.append((title, full + scenes + short + others))
     groups = new
     pages = pack(groups, pw, ph, margin)
     out = []
