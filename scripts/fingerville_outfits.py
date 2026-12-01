@@ -694,6 +694,213 @@ def headgear_more():
     return out
 
 
+# ---------------------------------------------------------------- scenery
+def stand(w, h, svg, label):
+    """Standing set piece: fold the grey tab back so it stands up."""
+    tw = min(w * .6, 40)
+    base = (rect(w / 2 - tw / 2, h, tw, 8, "#e4e1dc", INK, .4) + text(w / 2, h + 5.2, "fold back to stand", 1.8, "#888")
+            + svg + fold(w / 2 - tw / 2, h, w / 2 + tw / 2, h))
+    return dict(w=w, h=h + 8, svg=base, label=label, kind="scene")
+
+
+def wood(c="#9a6a3a"):
+    return c
+
+
+# hospital
+def sc_hosp_bed():
+    s = (rect(4, 18, 62, 6, "#dfe6ee", INK, .4) + rect(4, 12, 62, 7, "#fff", INK, .4)            # frame + mattress
+         + path("M8,12 Q8,6 18,6 Q24,6 24,12 Z", "#fff", INK, .35)                                  # pillow
+         + path("M22,12 Q22,8 40,8 L66,8 L66,13 Z", "#8fc0d8", INK, .35)                             # blanket
+         + rect(0, 0, 5, 30, "#b8c4d0", INK, .4, 1) + rect(65, 6, 5, 24, "#b8c4d0", INK, .4, 1)     # head/foot boards
+         + rect(10, 24, 2, 6, "#888") + rect(58, 24, 2, 6, "#888") + circ(11, 30, 1.6, "#444") + circ(59, 30, 1.6, "#444"))
+    return stand(70, 32, s, "Hospital bed")
+
+
+def sc_hosp_monitor():
+    s = f'<g transform="scale(.6)">{heart_monitor()["svg"]}</g>' + rect(9, 12, 2, 26, "#888") + rect(3, 38, 14, 1.5, "#666")
+    return stand(21, 40, s, "Heart monitor")
+
+
+def sc_hosp_iv():
+    return stand(16, 35, iv_stand()["svg"], "IV drip")
+
+
+def sc_hosp_window():
+    s = (rect(0, 0, 40, 30, "#cfe6f8", INK, .5) + path("M20,0 L20,30 M0,15 L40,15", "none", "#fff", 1.4)
+         + rect(-3, 0, 6, 32, "#e8f0f0", INK, .3) + rect(37, 0, 6, 32, "#e8f0f0", INK, .3)
+         + text(20, 38, "FINGERVILLE GENERAL", 2.6, "#4a7a8a"))
+    return stand(46, 40, f'<g transform="translate(3,0)">{s}</g>', "Hospital window")
+
+
+# living room
+def sc_sofa():
+    s = (path("M4,10 Q4,0 14,0 L56,0 Q66,0 66,10 L66,16 L4,16 Z", "#b0405a", INK, .4)
+         + rect(0, 12, 10, 14, "#b0405a", INK, .4, 3) + rect(60, 12, 10, 14, "#b0405a", INK, .4, 3)
+         + rect(8, 16, 54, 9, "#c85a72", INK, .4, 2) + path("M35,16 L35,25", "none", INK, .3)
+         + rect(6, 26, 3, 4, "#5a3a1a") + rect(61, 26, 3, 4, "#5a3a1a")
+         + path("M14,4 Q18,1 22,5 Q18,9 14,4 Z", "#f0d68a", INK, .3))
+    return stand(70, 30, s, "Sofa")
+
+
+def sc_lamp():
+    s = path("M4,14 L8,0 L20,0 L24,14 Z", "#f0d68a", INK, .4) + rect(13, 14, 2, 22, "#555") + rect(7, 36, 14, 2.5, "#555", rx=1)
+    return stand(28, 39, s, "Floor lamp")
+
+
+def sc_tv():
+    s = (rect(0, 0, 36, 24, "#222", INK, .4, 2) + rect(2, 2, 32, 20, "#6a9ab8") + text(18, 11, "FINGERVILLE", 2.4, "#fff")
+         + text(18, 15.5, "♥ TONIGHT ♥", 2.2, "#ffd0d8") + rect(6, 24, 24, 12, "#9a6a3a", INK, .4) + rect(8, 27, 20, 6, "#7a5a2a"))
+    return stand(36, 36, s, "TV on a cabinet")
+
+
+def sc_window_curtain():
+    s = (rect(4, 2, 32, 32, "#bfe0f8", INK, .5) + path("M20,2 L20,34 M4,18 L36,18", "none", "#fff", 1.4)
+         + path("M0,0 L12,0 Q8,18 12,36 L0,36 Z", "#c8405a", INK, .4) + path("M40,0 L28,0 Q32,18 28,36 L40,36 Z", "#c8405a", INK, .4)
+         + rect(-1, -2, 42, 2.5, "#9a6a3a", INK, .3))
+    return stand(40, 36, f'<g transform="translate(0,2)">{s}</g>', "Window with curtains")
+
+
+def sc_portrait():
+    s = rect(0, 0, 26, 32, "#d9b45a", INK, .5) + rect(3, 3, 20, 26, "#e8dcc0") + circ(13, 13, 5, "#e8b48f") + path("M6,29 Q13,18 20,29 Z", "#7a2a4a") + path("M8,11 Q13,3 18,11", "none", "#e8e4e0", 3)
+    return stand(26, 32, s, "Grandma's portrait")
+
+
+# park
+def sc_tree():
+    s = (rect(15, 30, 8, 22, "#7a5a3a", INK, .4)
+         + "".join(circ(x, y, r, "#5a9a4a", INK, .4) for x, y, r in [(10, 22, 10), (28, 22, 10), (19, 12, 12), (19, 26, 9)])
+         + circ(19, 26, 8.6, "#5a9a4a") + circ(12, 15, 1.5, "#e0475a") + circ(26, 18, 1.5, "#e0475a"))
+    return stand(38, 52, s, "Tree")
+
+
+def sc_bench():
+    s = (rect(0, 0, 50, 4, "#b07a3a", INK, .35) + rect(0, 6, 50, 4, "#b07a3a", INK, .35) + rect(0, 13, 50, 4, "#b07a3a", INK, .35)
+         + rect(4, 17, 3, 9, "#444") + rect(43, 17, 3, 9, "#444") + rect(2, 10, 3, 4, "#444") + rect(45, 10, 3, 4, "#444"))
+    return stand(50, 26, s, "Park bench")
+
+
+def sc_lamppost():
+    s = rect(9, 10, 2.5, 38, "#333") + path("M4,10 L16,10 L14,2 L6,2 Z", "#ffe48a", INK, .4) + path("M5,2 L10,-1 L15,2", "#333", INK, .3) + rect(5, 48, 11, 2, "#333")
+    return stand(21, 50, f'<g transform="translate(0,1)">{s}</g>', "Lamp post")
+
+
+def sc_bush():
+    s = "".join(circ(x, y, r, "#4a8a3a", INK, .4) for x, y, r in [(8, 12, 8), (20, 9, 9), (32, 12, 8)]) + rect(2, 12, 36, 8, "#4a8a3a") + "".join(circ(x, y, 1.3, c) for x, y, c in [(10, 8, "#ffd23f"), (22, 5, "#f08ac0"), (30, 10, "#fff")])
+    return stand(40, 20, s, "Bush with flowers")
+
+
+def sc_fountain():
+    s = (path("M0,20 L40,20 L36,30 L4,30 Z", "#c8ccd4", INK, .4) + rect(17, 8, 6, 12, "#c8ccd4", INK, .4)
+         + path("M20,8 Q12,0 6,16 M20,8 Q28,0 34,16 M20,8 L20,0", "none", "#6ab0e0", .9) + rect(2, 19, 36, 3, "#8ac8e8"))
+    return stand(40, 30, s, "Fountain")
+
+
+# country club
+def sc_tea_table():
+    s = (path("M0,10 Q20,-2 40,10 Z", "#e0475a", INK, .4) + "".join(path(f"M{x},10 L20,1", "none", "#fff", .4) for x in (8, 16, 24, 32))
+         + rect(19, 10, 2, 16, "#888") + rect(4, 26, 32, 3, "#fff", INK, .4) + rect(18, 29, 4, 10, "#888") + rect(12, 39, 16, 2, "#888")
+         + path("M8,22 L16,22 Q16,26 12,26 Q8,26 8,22 Z", "#fff", INK, .3) + path("M24,26 L24,21 L30,21 L30,26", "#f6ecd0", INK, .3))
+    return stand(40, 41, s, "Tea table")
+
+
+def sc_club_sign():
+    s = rect(0, 0, 50, 16, "#2a6a4a", INK, .4, 1.5) + text(25, 7, "FINGERVILLE", 3, "#f6ecd0", weight="700", family="Newsreader, Georgia, serif") + text(25, 12.5, "COUNTRY CLUB", 2.6, "#d9b45a") + rect(10, 16, 2.5, 14, "#7a5a3a") + rect(37.5, 16, 2.5, 14, "#7a5a3a")
+    return stand(50, 30, s, "Club sign")
+
+
+# lake house
+def sc_lake_house():
+    s = (poly([(2, 16), (24, 0), (46, 16)], "#7a3a2a", INK, .4) + rect(6, 16, 36, 22, "#d8c8a0", INK, .4)
+         + rect(10, 21, 9, 8, "#bfe0f8", INK, .35) + rect(29, 21, 9, 8, "#bfe0f8", INK, .35) + rect(20, 26, 8, 12, "#7a5a3a", INK, .35)
+         + rect(33, 3, 5, 9, "#7a3a2a", INK, .35) + path("M35,2 q2,-3 0,-5", "none", "#aaa", .6))
+    return stand(48, 42, f'<g transform="translate(0,4)">{s}</g>', "The lake house")
+
+
+def sc_lake():
+    s = path("M0,6 Q15,0 30,6 Q45,12 60,6 L60,16 L0,16 Z", "#4a8ac0", INK, .4) + "".join(path(f"M{x},10 q2,-2 4,0 t4,0", "none", "#bfe0f8", .5) for x in (6, 22, 40))
+    s += path("M40,4 L52,4 L50,7 L42,7 Z", "#9a6a3a", INK, .3) + path("M46,4 L46,-6 L52,2 Z", "#fff", INK, .3)
+    return stand(60, 16, f'<g transform="translate(0,0)">{s}</g>', "Lake + boat")
+
+
+# wedding
+def sc_arch():
+    s = path("M2,50 L2,18 Q2,0 26,0 Q50,0 50,18 L50,50 L44,50 L44,18 Q44,6 26,6 Q8,6 8,18 L8,50 Z", "#fbfbff", INK, .4)
+    for x, y, c in [(5, 30, "#f08ac0"), (5, 20, "#fff"), (8, 10, "#e0475a"), (16, 4, "#f08ac0"), (26, 3, "#fff"), (36, 4, "#e0475a"), (44, 10, "#f08ac0"), (47, 20, "#fff"), (47, 30, "#e0475a"), (5, 40, "#e0475a"), (47, 40, "#f08ac0")]:
+        s += circ(x, y, 2.4, c, INK, .3)
+    return stand(52, 50, s, "Wedding arch")
+
+
+def sc_cake():
+    s = rect(4, 22, 24, 10, "#fff", INK, .4, 1) + rect(8, 13, 16, 9, "#fff", INK, .4, 1) + rect(11, 6, 10, 7, "#fff", INK, .4, 1) + rect(2, 32, 28, 2, "#d9b45a")
+    s += "".join(circ(x, 22, .9, "#f08ac0") for x in range(6, 28, 3)) + heart(16, 3, 2, "#e0475a")
+    return stand(32, 34, s, "Wedding cake")
+
+
+# diner
+def sc_diner():
+    s = (rect(0, 0, 60, 12, "#e0475a", INK, .4, 2) + text(30, 8.5, "MEL'S DINER", 5, "#fff", weight="700", family="Newsreader, Georgia, serif")
+         + rect(0, 16, 60, 8, "#7ac0c8", INK, .4) + rect(0, 24, 60, 4, "#ddd", INK, .3)
+         + "".join(rect(x, 28, 2, 6, "#888") + path(f"M{x-4},28 L{x+6},28 Q{x+6},25 {x+1},25 Q{x-4},25 {x-4},28 Z", "#e0475a", INK, .3) for x in (12, 30, 48)))
+    return stand(60, 34, s, "Diner counter")
+
+
+# office / mansion
+def sc_desk():
+    s = (rect(0, 16, 50, 4, "#7a4a2a", INK, .4) + rect(2, 20, 14, 14, "#7a4a2a", INK, .4) + rect(4, 24, 10, 2, "#5a3a1a") + rect(46, 20, 3, 14, "#7a4a2a", INK, .3)
+         + rect(26, 2, 18, 12, "#222", INK, .4, 1) + rect(27.5, 3.5, 15, 9, "#6a9ab8") + rect(33, 14, 4, 2, "#444")
+         + text(35, 9, "$$$", 2.6, "#fff") + path("M10,16 L10,10 L16,10 L16,16", "#f6ecd0", INK, .3))
+    return stand(50, 34, s, "Office desk")
+
+
+def sc_safe():
+    s = rect(0, 0, 26, 28, "#4a5a6a", INK, .5, 1.5) + circ(13, 13, 6, "#c8ccd4", INK, .4) + circ(13, 13, 1.5, "#333") + rect(21, 11, 2, 6, "#c8ccd4") + text(13, 25, "FAMILY $", 2.4, "#d9b45a")
+    return stand(26, 28, s, "The family safe")
+
+
+# bedroom
+def sc_bed():
+    s = (rect(0, 0, 8, 28, "#9a6a3a", INK, .4, 2) + rect(62, 10, 6, 18, "#9a6a3a", INK, .4, 1) + rect(6, 12, 58, 8, "#fff", INK, .4)
+         + path("M9,12 Q9,6 18,6 Q24,6 24,12 Z", "#fff", INK, .35) + path("M22,12 L22,9 Q40,5 64,9 L64,20 L22,20 Z", "#e86aa0", INK, .35)
+         + "".join(heart(x, 14, 1.3, "#fff") for x in (32, 42, 52)) + rect(6, 20, 58, 4, "#9a6a3a", INK, .3))
+    return stand(68, 28, s, "Double bed")
+
+
+def sc_nightstand():
+    s = rect(0, 14, 20, 16, "#9a6a3a", INK, .4) + rect(2, 18, 16, 4, "#7a5a2a") + rect(2, 24, 16, 4, "#7a5a2a") + path("M6,14 L8,6 L14,6 L16,14 Z", "#f0d68a", INK, .3)
+    s += rect(3, 9, 4, 5, "#222", INK, .2, .5)
+    return stand(20, 30, s, "Night stand")
+
+
+# graveyard (back from the dead)
+def sc_grave():
+    s = path("M2,36 L2,12 Q2,0 15,0 Q28,0 28,12 L28,36 Z", "#a8acb4", INK, .4) + text(15, 13, "R.I.P.", 3.4, "#555", weight="700") + text(15, 19, "STEVE?", 2.6, "#555") + rect(0, 34, 30, 3, "#4a8a3a", INK, .3)
+    return stand(30, 37, s, "Gravestone")
+
+
+# title card on a stand
+def sc_house_front():
+    s = (rect(4, 14, 52, 30, "#f0e8d8", INK, .4) + poly([(0, 14), (30, 0), (60, 14)], "#4a5a7a", INK, .4)
+         + "".join(rect(x, 20, 8, 8, "#bfe0f8", INK, .3) for x in (9, 43)) + rect(25, 26, 10, 18, "#b0405a", INK, .3) + circ(33, 35, .7, "#d9b45a")
+         + "".join(rect(x, 34, 2, 10, "#fff", INK, .2) for x in range(6, 22, 4)) + "".join(rect(x, 34, 2, 10, "#fff", INK, .2) for x in range(40, 56, 4)))
+    return stand(60, 44, s, "The house")
+
+
+def sceneries():
+    return [
+        ("Hospital", [sc_hosp_bed(), sc_hosp_monitor(), sc_hosp_iv(), sc_hosp_window()]),
+        ("Living room", [sc_sofa(), sc_tv(), sc_lamp(), sc_window_curtain(), sc_portrait()]),
+        ("Bedroom", [sc_bed(), sc_nightstand()]),
+        ("Park", [sc_tree(), sc_bench(), sc_lamppost(), sc_bush(), sc_fountain()]),
+        ("Country club", [sc_tea_table(), sc_club_sign()]),
+        ("Lake house", [sc_lake_house(), sc_lake()]),
+        ("Wedding", [sc_arch(), sc_cake()]),
+        ("Diner", [sc_diner()]),
+        ("Office", [sc_desk(), sc_safe()]),
+        ("Outside", [sc_house_front(), sc_grave()]),
+    ]
+
+
 # ---------------------------------------------------------------- the cast
 def cast():
     S = {"brian": "#f1c7a0", "jessica": "#e8b48f", "jill": "#f6d3b5", "linda": "#b9825a", "steve": "#e0a982", "mike": "#8d5a3b",
@@ -819,7 +1026,13 @@ def cast():
     for k in ("Hair", "Headgear"):
         sets[k].sort(key=lambda p: -p["h"])
     rest = sorted(sets["Hair"] + sets["Headgear"], key=lambda p: -p["h"])
-    return [("Outfits: wrap the wings round your finger, glue · Hair + headgear: glue on top", sets["Outfits"] + rest)]
+    scenes = []
+    for place, ps in sceneries():
+        for p in ps:
+            scenes.append(p)
+    scenes.sort(key=lambda p: -p["h"])
+    return [("Outfits: wrap the wings round your finger, glue · Hair + headgear: glue on top", sets["Outfits"] + rest),
+            ("Scenery: fold the grey tab back so it stands", scenes)]
 
 
 # ---------------------------------------------------------------- page layout
@@ -891,7 +1104,7 @@ def render(groups, size, pw, ph):
             else:
                 p = obj
                 g.append(f'<g transform="translate({x:.2f},{y:.2f})">{p["svg"]}</g>')
-                g.append(text(x, y + p["h"] + 2.1, p["label"].split(":")[0] if p.get("kind") != "outfit" else p["label"].split(":")[0], 1.7, "#6d6561", "start", "500"))
+                g.append(text(x, y + p["h"] + 2.1, p["label"] if p.get("kind") == "scene" else p["label"].split(":")[0], 1.7, "#6d6561", "start", "500"))
         header = (text(0, 6, "FINGERVILLE · paper outfits", 5.5, INK, "start", "400", "Newsreader, Georgia, serif")
                   + text(pw - 2 * margin, 6, f"{size} · page {i+1}/{len(pages)} · print at 100% (actual size)", 2.4, "#6d6561", "end", "500")
                   + rect(0, 8.5, 50, 2, INK) + text(52, 10.3, "← this bar is 50 mm", 2.2, "#6d6561", "start", "500")
