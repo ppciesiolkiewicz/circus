@@ -100,7 +100,7 @@ h2 {
   </div>
 
   <div class="script">
-    <p>Welcome to the fingerville <span class="cue snd">[intro sound]</span></p>
+    <p><span class="cue snd">[intro sound]</span></p>
     <p>Previously, in Fingerville <span class="cue snd">[start of new episode]</span></p>
     <p class="scene"><span class="cue">Scenery: Room (home)</span></p>
     <p><span class="who add" data-c style="--c:#c3243a">Jill</span>how could you sleep with Monica? I thought you loved me!</p>
@@ -151,6 +151,7 @@ fetch("/api/auth/me").then((r) => r.json()).then((m) => {
   if (m && m.admin) document.getElementById("ideas-link").hidden = false;
 }).catch(() => {});
 // Tap a sound cue to play it; tap again to fade it out (same as the soundboard).
+// All sounds load into memory on page open, so they start instantly.
 // Volume follows the soundboard's slider (pc-fingerville-volume).
 const CUE_SOUNDS = {
   "[start of new episode]": "angelic.mp3",
@@ -169,32 +170,40 @@ const CUE_SOUNDS = {
   "[laugh track]": "laugh-track.mp3",
 };
 const Ctx = window.AudioContext || window.webkitAudioContext;
-let ctx = null, master = null;
-const players = {};   // file -> { audio, filter, gain, stopTimer, cues: [] }
+const ctx = Ctx ? new Ctx() : null;
+const master = ctx ? ctx.createGain() : null;
+if (master) master.connect(ctx.destination);
+// iPhone: play even with the ring/silent switch on.
+try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+const players = {};   // file -> { buffer, ready, src, audio, filter, gain, stopTimer, cues: [] }
 
 function volume() {
   let v = 100;
   try { const x = localStorage.getItem("pc-fingerville-volume"); if (x !== null) v = Number(x); } catch (e) {}
   return Number.isFinite(v) ? Math.min(100, Math.max(0, v)) / 100 : 1;
 }
-function player(file) {
+const mark = (p, on) => p.cues.forEach((c) => c.classList.toggle("playing", on));
+// Every sound is fetched and decoded into memory when the page opens, so a tap starts it at once.
+function load(file) {
   if (players[file]) return players[file];
-  const audio = new Audio("/fingerville/sounds/" + file);
-  audio.preload = "auto";
-  const p = { audio, filter: null, gain: null, stopTimer: null, cues: [] };
-  if (Ctx) {
-    if (!ctx) { ctx = new Ctx(); master = ctx.createGain(); master.connect(ctx.destination); }
-    p.filter = ctx.createBiquadFilter(); p.filter.type = "lowpass"; p.filter.frequency.value = 20000;
-    p.gain = ctx.createGain();
-    ctx.createMediaElementSource(audio).connect(p.filter);
-    p.filter.connect(p.gain).connect(master);
+  const url = "/fingerville/sounds/" + file;
+  const p = players[file] = { buffer: null, ready: null, src: null, audio: null, filter: null, gain: null, stopTimer: null, cues: [] };
+  if (!ctx) {
+    p.audio = new Audio(url); p.audio.preload = "auto"; p.audio.load();
+    p.audio.addEventListener("ended", () => mark(p, false));
+    return p;
   }
-  const mark = (on) => p.cues.forEach((c) => c.classList.toggle("playing", on));
-  audio.addEventListener("play", () => mark(true));
-  audio.addEventListener("pause", () => mark(false));
-  audio.addEventListener("ended", () => mark(false));
-  return (players[file] = p);
+  p.filter = ctx.createBiquadFilter(); p.filter.type = "lowpass"; p.filter.frequency.value = 20000;
+  p.gain = ctx.createGain();
+  p.filter.connect(p.gain).connect(master);
+  p.ready = fetch(url)
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then((ab) => new Promise((res, rej) => { const d = ctx.decodeAudioData(ab, res, rej); if (d && d.then) d.then(res, rej); }))
+    .then((b) => { p.buffer = b; })
+    .catch(() => {});
+  return p;
 }
+const isPlaying = (p) => (ctx ? !!p.src : !p.audio.paused);
 function reset(p) {
   clearTimeout(p.stopTimer); p.stopTimer = null;
   if (!ctx) return;
@@ -202,25 +211,39 @@ function reset(p) {
   p.filter.frequency.cancelScheduledValues(now); p.filter.frequency.setValueAtTime(20000, now);
   p.gain.gain.cancelScheduledValues(now); p.gain.gain.setValueAtTime(1, now);
 }
+function stopNow(p) {
+  if (p.src) { const s = p.src; p.src = null; s.onended = null; try { s.stop(); } catch (e) {} }
+  mark(p, false);
+}
 function softStop(p) {
-  if (!ctx) { p.audio.pause(); p.audio.currentTime = 0; return; }
+  if (!ctx) { p.audio.pause(); p.audio.currentTime = 0; mark(p, false); return; }
   const now = ctx.currentTime, len = 0.45;
   p.filter.frequency.cancelScheduledValues(now); p.filter.frequency.setValueAtTime(20000, now);
   p.filter.frequency.exponentialRampToValueAtTime(250, now + len);
   p.gain.gain.cancelScheduledValues(now); p.gain.gain.setValueAtTime(p.gain.gain.value, now);
   p.gain.gain.linearRampToValueAtTime(0.0001, now + len);
-  p.stopTimer = setTimeout(() => { p.audio.pause(); p.audio.currentTime = 0; reset(p); }, len * 1000 + 30);
+  p.stopTimer = setTimeout(() => { stopNow(p); reset(p); }, len * 1000 + 30);
+}
+function start(p) {
+  if (!p.buffer || p.src) return;
+  reset(p);
+  const s = ctx.createBufferSource();
+  s.buffer = p.buffer;
+  s.connect(p.filter);
+  s.onended = () => { if (p.src === s) { p.src = null; mark(p, false); } };
+  p.src = s;
+  s.start();
+  mark(p, true);
 }
 function toggle(file) {
-  const p = player(file);
+  const p = load(file);
   if (ctx && ctx.state !== "running") ctx.resume();
   const g = volume() ** 2;
   if (master) master.gain.value = g; else p.audio.volume = g;
   if (p.stopTimer) return;
-  if (!p.audio.paused) { softStop(p); return; }
-  reset(p);
-  p.audio.currentTime = 0;
-  p.audio.play().catch(() => {});
+  if (isPlaying(p)) { softStop(p); return; }
+  if (!ctx) { p.audio.currentTime = 0; p.audio.play().then(() => mark(p, true)).catch(() => {}); return; }
+  if (p.buffer) start(p); else p.ready.then(() => start(p));   // still loading: play as soon as it's in
 }
 document.querySelectorAll(".cue.snd").forEach((el) => {
   const file = CUE_SOUNDS[el.textContent.trim()];
@@ -228,7 +251,7 @@ document.querySelectorAll(".cue.snd").forEach((el) => {
   el.setAttribute("role", "button");
   el.tabIndex = 0;
   el.title = "Play " + el.textContent.trim();
-  player(file).cues.push(el);
+  load(file).cues.push(el);
   el.addEventListener("click", () => toggle(file));
   el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(file); } });
 });
