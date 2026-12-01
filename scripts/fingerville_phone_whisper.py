@@ -12,7 +12,7 @@ TWO = MODE == "panic"
 SHORT = {"talk-1": 23, "talk-2": 31, "talk-3": 47}   # three short lines, same voice
 sr = 44100
 rng = np.random.default_rng(71 if TWO else SHORT.get(MODE, 23) if TALK else 11)
-dur = 3.4 if TWO else 1.7 if MODE in SHORT else 4.2
+dur = 3.4 if TWO else 1.7 if MODE == "talk-1" else 2.7 if MODE in SHORT else 4.2
 n = int(sr * dur)
 t = np.arange(n) / sr
 
