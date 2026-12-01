@@ -7,7 +7,7 @@
 <title>Fingerville</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
 <style>
 /* Fingerville script. Same faces and ember accent as the rest of the site.
    Gold = proposed by Claude, waiting for Pio. Red = stage cue. */
@@ -60,8 +60,8 @@ h2 {
 .bank { border-top: 1px solid var(--line); padding-top: 1rem; }
 .bank ul { margin: 0 0 1.2rem; padding-left: 1.2rem; line-height: 1.55; }
 .bank li { margin-bottom: .35rem; }
-.scene { margin: 1.4rem 0 1rem; padding: .35rem .7rem; border-left: 3px solid var(--ember); background: color-mix(in srgb, var(--ember) 8%, transparent); }
-.scene .cue { font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; }
+.scene { margin: 2.6rem 0 1.2rem; padding: .7rem 1rem; border-radius: 8px; background: var(--ember); }
+.scene .cue { display: block; color: var(--paper); font-family: var(--sans); font-weight: 800; font-size: 1.5rem; line-height: 1.15; letter-spacing: .04em; text-transform: uppercase; }
 .who.add { color: var(--gold); }
 .who[data-c]::before { content: ""; display: inline-block; width: .7em; height: .7em; border-radius: 50%; margin-right: .35em; vertical-align: -.05em; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
 .cast { border-top: 1px solid var(--line); padding-top: .8rem; margin: 0 0 1.4rem; }
@@ -109,7 +109,7 @@ h2 {
     <p><span class="cue snd">[door slam]</span></p>
     <p class="scene"><span class="cue">Scenery: Park</span></p>
     <p><span class="who add" data-c style="--c:#4a6a4a">Mike</span>You can never tell him but I&rsquo;m his father <span class="cue snd">[gasp sound]</span></p>
-    <p><span class="who add" data-c style="--c:#8fc8d8">Linda</span>What? How could you hide it all that time</p>
+    <p><span class="who add" data-c style="--c:#8fc8d8">Linda</span>What? How could you hide it from us all that time</p>
     <p><span class="who add" data-c style="--c:#4a6a4a">Mike</span>Some situations require special type of handling</p>
     <p><span class="cue snd">[start of new episode]</span></p>
     <p><span class="cue snd">[ring bell]</span></p>
