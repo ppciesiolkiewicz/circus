@@ -108,6 +108,7 @@ h2 {
     <p><span class="who add" data-c style="--c:#c3243a">Jill</span>I&rsquo;ve heard enough</p>
     <p><span class="cue snd">[door slam]</span></p>
     <p class="scene"><span class="cue">Scenery: Park</span></p>
+    <p class="add"><span class="cue snd">[scene: harp]</span></p>
     <p><span class="who add" data-c style="--c:#4a6a4a">Mike</span>You can never tell him but I&rsquo;m his father <span class="cue snd">[gasp sound]</span></p>
     <p><span class="who add" data-c style="--c:#8fc8d8">Linda</span>What? How could you hide it from us all that time</p>
     <p><span class="who add" data-c style="--c:#4a6a4a">Mike</span>Some situations require special type of handling <span class="cue snd">[tension]</span></p>
@@ -122,12 +123,14 @@ h2 {
     <p><span class="who add" data-c style="--c:#c3243a">Jill</span>What do you mean in the hospital?</p>
     <p><span class="who add" data-c style="--c:#c3243a">Jill</span>I&rsquo;ll be right there.</p>
     <p class="scene"><span class="cue">Scenery: Hospital</span></p>
+    <p class="add"><span class="cue snd">[scene: vibraphone]</span></p>
     <p><span class="cue snd">[hospital beep]</span></p>
     <p><span class="who" data-c style="--c:#ffffff">Doctor</span>We are afraid he is in a coma</p>
     <p><span class="who add" data-c style="--c:#c3243a">Jill</span>But how did that happen?</p>
     <p><span class="who" data-c style="--c:#ffffff">Doctor</span>We don&rsquo;t know if he will ever wake up <span class="cue snd">[gasp]</span></p>
     <p><span class="who add" data-c style="--c:#c3243a">Jill</span>What am I suppose to do?</p>
     <p class="scene"><span class="cue">Scenery: Room (home)</span></p>
+    <p class="add"><span class="cue snd">[scene: organ]</span></p>
     <p class="add"><span class="cue snd">[knock on the door]</span></p>
     <p class="add"><span class="who" data-c style="--c:#c3243a">Jill</span>Who is it?</p>
     <p class="add"><span class="who" data-c style="--c:#4a6a4a">Mike</span>It&rsquo;s me, Mike. I heard about Steve.</p>
@@ -172,6 +175,10 @@ const CUE_SOUNDS = {
   "[laugh track]": "laugh-track.mp3",
   "[knock on the door]": "knock.mp3",
   "[outro]": "outro.mp3",
+  "[scene: organ]": "scene-organ.mp3",
+  "[scene: harp]": "scene-harp.mp3",
+  "[scene: vibraphone]": "scene-vibraphone.mp3",
+  "[scene: pizzicato]": "scene-pizzicato.mp3",
 };
 const Ctx = window.AudioContext || window.webkitAudioContext;
 const ctx = Ctx ? new Ctx() : null;
