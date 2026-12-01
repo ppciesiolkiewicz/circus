@@ -1,68 +1,58 @@
 """Fingerville soundboard: a door slam, synthesised.
     python3 scripts/fingerville_door_slam.py   (needs numpy, scipy, ffmpeg)
-Heavy low boom of a big door + wall shake
-+ a short low frame rattle + a long, dark hallway reverb."""
+A solid, dead wooden thump, not a drum: an excitation pushed through many dense,
+fast-dying wood modes (so nothing rings hollow), a dull latch clack, a small
+bounce in the frame, and a modest room."""
 import os, subprocess, wave
 import numpy as np
-from scipy.signal import butter, sosfilt, fftconvolve
+from scipy.signal import butter, sosfilt, fftconvolve, lfilter
 sr = 44100
-rng = np.random.default_rng(5)
-dur = 3.4
+rng = np.random.default_rng(9)
+dur = 1.8
 n = int(sr * dur)
 t = np.arange(n) / sr
-dry = np.zeros(n)
 at = lambda sec: int(sec * sr)
 bp = lambda lo, hi, x, o=2: sosfilt(butter(o, [lo, hi], btype="band", fs=sr, output="sos"), x)
 lp = lambda f, x, o=2: sosfilt(butter(o, f, btype="low", fs=sr, output="sos"), x)
+dry = np.zeros(n)
 
-# 1. whoosh of the door swinging
-L = at(.3)
-dry[:L] += bp(120, 700, rng.standard_normal(L)) * np.linspace(0, 1, L) ** 3 * .35
+def wood_hit(start, amp, size=1.0):
+    """Dense bank of short wood resonances driven by a soft (low-passed) impulse."""
+    s = at(start); k = min(n - s, at(.35)); tt = t[:k]
+    exc = lp(1800 / size, rng.standard_normal(at(.012)), 2) * np.hanning(at(.012))
+    hit = np.zeros(k)
+    # ~60 modes, mostly 90-900 Hz, each dying in 30-90 ms: thick and dead, no ringing tone
+    for _ in range(60):
+        f = np.exp(rng.uniform(np.log(90), np.log(900))) / size
+        d = rng.uniform(25, 70) * (f / 300) ** .3
+        r = np.exp(-d / sr); th = 2 * np.pi * f / sr
+        y = lfilter([1 - r], [1, -2 * r * np.cos(th), r * r], np.r_[exc, np.zeros(k - len(exc))])
+        hit += y * rng.uniform(.4, 1) / (f / 200) ** .5
+    hit = hit / (np.max(np.abs(hit)) + 1e-9)
+    # body weight: a quick low push under it (very short, so it doesn't boom like a drum)
+    hit += np.sin(2 * np.pi * 75 * tt) * np.exp(-tt * 28) * .6
+    dry[s:s + k] += hit * amp
 
-hit = at(.3)
-m = n - hit
-tt = t[:m]
-# 2. the slam: a deep boom (big panel moving air), soft-edged, not a sharp click
-boom = np.sin(2 * np.pi * (48 + 30 * np.exp(-tt * 18)) * tt) * np.exp(-tt * 5.5) * 1.3
-boom += lp(220, rng.standard_normal(m), 4) * np.exp(-tt * 9) * 2.2
-body = sum(a * np.sin(2 * np.pi * f * tt + rng.uniform(0, 6.28)) * np.exp(-tt * d)
-           for f, d, a in [(86, 6, .7), (121, 7, .55), (167, 9, .45), (233, 11, .3), (318, 14, .2)])
-smack = lp(1400, rng.standard_normal(m)) * np.exp(-tt * 60) * .8          # wood contact, low-passed
-dry[hit:] += boom + body + smack
+# whoosh of the door swinging
+L = at(.25)
+dry[:L] += bp(150, 600, rng.standard_normal(L)) * np.linspace(0, 1, L) ** 3 * .12
 
-# 3. wall shake: low rumble that swells a little after the hit
-shake = lp(90, rng.standard_normal(m), 4) * (1 - np.exp(-tt * 20)) * np.exp(-tt * 3.5) * 2.5
-dry[hit:] += shake
+wood_hit(.25, 1.0)                        # the slam
+# latch clack: dull, mid, very short
+s = at(.252); k = at(.03)
+dry[s:s + k] += bp(700, 2200, rng.standard_normal(k)) * np.exp(-t[:k] * 220) * .35
+wood_hit(.315, .28, .8)                   # door bounces once in the frame
+wood_hit(.36, .1, .7)
 
-# 4. clatter: picture frames, dishes and junk rattling, then a few things falling
-def tap(start, f_lo, f_hi, amp, decay):
-    s = hit + at(start); k = n - s
-    if k <= 0: return
-    x = bp(f_lo, f_hi, rng.standard_normal(k)) * np.exp(-t[:k] * decay) * amp
-    # a little metallic ring on some taps
-    if False:
-        f = rng.uniform(1800, 4200)
-        x += np.sin(2 * np.pi * f * t[:k]) * np.exp(-t[:k] * rng.uniform(25, 60)) * amp * .35
-    dry[s:] += x
-for i in range(10):                       # short low rattle of the frame, right after the hit
-    st = .02 + rng.exponential(.06)
-    tap(st, 300, 1400, rng.uniform(.1, .25) * np.exp(-st * 6), rng.uniform(120, 240))
-
-
-# 5. hallway reverb: long, dark-ish tail with a little pre-delay
-irn = at(2.2)
-ir = rng.standard_normal(irn) * np.exp(-np.arange(irn) / sr * 2.6)
-ir = lp(1600, ir)
-ir[:at(.018)] = 0
-ir[0] = 1.0
-early = np.zeros(at(.09))
-for d, g in [(.011, .5), (.023, .35), (.037, .3), (.052, .22), (.071, .15)]:
-    early[at(d)] = g
-wet = fftconvolve(dry, ir)[:n] + fftconvolve(dry, early)[:n]
-wet /= np.max(np.abs(wet)) + 1e-9
-out = dry / np.max(np.abs(dry)) * .8 + wet * .55
-out = np.tanh(out / np.max(np.abs(out)) * 2.0) / np.tanh(2.0) * .95
-fade = at(.4); out[-fade:] *= np.linspace(1, 0, fade)
+# modest room: short, dark
+irn = at(.9)
+ir = lp(1500, rng.standard_normal(irn)) * np.exp(-np.arange(irn) / sr * 7)
+ir[:at(.012)] = 0
+wet = fftconvolve(dry, ir)[:n]
+out = dry / np.max(np.abs(dry)) + wet / (np.max(np.abs(wet)) + 1e-9) * .22
+out = lp(5000, out)
+out = np.tanh(out / np.max(np.abs(out)) * 1.6) / np.tanh(1.6) * .95
+fade = at(.3); out[-fade:] *= np.linspace(1, 0, fade)
 
 wav = "/tmp/door-slam.wav"
 w = wave.open(wav, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
