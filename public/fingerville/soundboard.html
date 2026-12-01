@@ -111,7 +111,7 @@ h1 {
   <div class="board" id="board"></div>
   <button class="stop" id="stop" type="button" aria-label="Stop all sounds" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2"/></svg></button>
   <p class="error" id="error" role="status"></p>
-  <p class="credit">Door slams: <a href="https://bigsoundbank.com/search?CatID=DOORWood">BigSoundBank</a> (Joseph Sardin), CC0.<br>Outro: &ldquo;Cool Intro&rdquo; by Kevin MacLeod, <a href="https://commons.wikimedia.org/wiki/File:Cool_Intro_(ISRC_USUAN1100504).mp3">Wikimedia Commons</a>, CC BY 3.0, faded.<br>Knock: &ldquo;Knock on door&rdquo; by Asud12, <a href="https://commons.wikimedia.org/wiki/File:Knock_on_door.wav">Wikimedia Commons</a>, CC0. Gasp: &ldquo;Crowd gasp&rdquo;, <a href="https://freesound.org/s/324895/">Freesound</a>, CC0.</p>
+  <p class="credit">Door slams: <a href="https://bigsoundbank.com/search?CatID=DOORWood">BigSoundBank</a> (Joseph Sardin), CC0.<br>Outro: &ldquo;Cool Intro&rdquo; by Kevin MacLeod, <a href="https://commons.wikimedia.org/wiki/File:Cool_Intro_(ISRC_USUAN1100504).mp3">Wikimedia Commons</a>, CC BY 3.0, faded.<br>Knock: &ldquo;Knock on door&rdquo; by Asud12, <a href="https://commons.wikimedia.org/wiki/File:Knock_on_door.wav">Wikimedia Commons</a>, CC0. Gasp: &ldquo;Crowd gasp&rdquo;, <a href="https://freesound.org/s/324895/">Freesound</a>, CC0.<br>Tension: &ldquo;tension sting&rdquo; by FartMuffin, <a href="https://freesound.org/s/506295/">Freesound</a>, CC0. Cello sting: by DeVern, <a href="https://freesound.org/s/405612/">Freesound</a>, CC0.</p>
 
 </div>
 
@@ -123,6 +123,8 @@ const SOUNDS = [
   { label: "Start of new episode", file: "angelic.mp3", icon: "halo" },
   { label: "Gasp", file: "gasp.mp3", icon: "gasp" },
   { label: "Dun dun DUNNN", file: "dun-dun-dun.mp3", icon: "bolt" },
+  { label: "Tension (subtle)", file: "tension.mp3", icon: "rise" },
+  { label: "Cello sting (subtle)", file: "cello-sting.mp3", icon: "note" },
   { label: "3 rings + pick up", file: "ring-3-pickup.mp3", icon: "phone" },
   { label: "Ring + pick up", file: "ring-pickup.mp3", icon: "phone" },
   { label: "Phone", file: "phone-ring.mp3", icon: "phone" },
@@ -155,6 +157,7 @@ const ICONS = {
   bolt: '<path d="M13 2L5 13h6l-1 9 8-12h-6l1-8z"/>',
   phone: '<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/><path d="M15 3a6 6 0 0 1 6 6M15 7a2 2 0 0 1 2 2"/>',
   whisper: '<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/><path d="M14 5c1-1 2 1 3 0s2 1 3 0M14 9c1-1 2 1 3 0"/>',
+  note: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   pulse: '<path d="M2 12h5l2-5 4 10 2-5h7"/>',
   talk: '<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/><path d="M13 3h8v6h-4l-3 2V9h-1z"/>',
   door: '<path d="M5 21V4a1 1 0 0 1 1-1h9v18"/><path d="M3 21h14"/><circle cx="12.5" cy="12" r=".8"/><path d="M18 7l3-1M18.5 11h3M18 15l3 1"/>',
