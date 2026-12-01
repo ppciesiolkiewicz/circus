@@ -63,6 +63,11 @@ h2 {
 .scene { margin: 1.4rem 0 1rem; padding: .35rem .7rem; border-left: 3px solid var(--ember); background: color-mix(in srgb, var(--ember) 8%, transparent); }
 .scene .cue { font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; }
 .who.add { color: var(--gold); }
+.cue.snd { white-space: nowrap; }
+.cue.snd::before {
+  content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .25em; vertical-align: -.12em;
+  background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 .empty { color: var(--muted); font-family: var(--mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; }
 </style>
 </head>
@@ -72,29 +77,29 @@ h2 {
   <h1>Fingerville</h1>
 
   <div class="script">
-    <p>Welcome to the fingerville <span class="cue">[intro sound]</span></p>
-    <p>In the last episode: <span class="cue">[angelic sound]</span></p>
+    <p>Welcome to the fingerville <span class="cue snd">[intro sound]</span></p>
+    <p>In the last episode: <span class="cue snd">[start of new episode]</span></p>
     <p class="scene"><span class="cue">Scenery: Room (home)</span></p>
     <p><span class="who add">Jill</span>how could you sleep with Monica? I thought you loved me!</p>
     <p><span class="who add">Steve</span>But honey, it&rsquo;s not what you think</p>
     <p><span class="who add">Jill</span>I&rsquo;ve heard enough</p>
-    <p><span class="cue">[door slam]</span></p>
+    <p><span class="cue snd">[door slam]</span></p>
     <p class="scene"><span class="cue">Scenery: Park</span></p>
-    <p><span class="who add">Mike</span>Dont tell him but I&rsquo;m his father <span class="cue">[gasp sound]</span></p>
+    <p><span class="who add">Mike</span>Dont tell him but I&rsquo;m his father <span class="cue snd">[gasp sound]</span></p>
     <p><span class="who add">Linda</span>What? How could you hide all that time?</p>
     <p><span class="who add">Mike</span>Some situations require special type of handling</p>
-    <p><span class="cue">[start of new episode]</span> <span class="cue">[angelic sound]</span></p>
-    <p><span class="cue">[ring bell]</span></p>
+    <p><span class="cue snd">[start of new episode]</span></p>
+    <p><span class="cue snd">[ring bell]</span></p>
     <p><span class="who add">Jill</span>Oh, who&rsquo;s this?</p>
-    <p><span class="cue">[phone talk 1]</span></p>
+    <p><span class="cue snd">[phone talk 1]</span></p>
     <p><span class="who add">Jill</span>Yes</p>
-    <p><span class="cue">[phone talk 2]</span></p>
+    <p><span class="cue snd">[phone talk 2]</span></p>
     <p><span class="who add">Jill</span>Yes?</p>
-    <p><span class="cue">[phone talk 1]</span></p>
+    <p><span class="cue snd">[phone talk 1]</span></p>
     <p><span class="who add">Jill</span>What do you mean in the hospital?</p>
     <p><span class="who add">Jill</span>I&rsquo;ll be right there.</p>
     <p class="scene"><span class="cue">Scenery: Hospital</span></p>
-    <p><span class="cue">[hospital beep]</span></p>
+    <p><span class="cue snd">[hospital beep]</span></p>
     <p><span class="who">Doctor</span>we are afraid he is In a coma</p>
   </div>
 
@@ -112,27 +117,27 @@ h2 {
     <p class="add"><span class="who">Steve</span><span class="cue">[weakly]</span> Where&hellip; am I? Who are you?</p>
     <p class="add"><span class="who">Jill</span>Steve, it&rsquo;s me! Jill! Your <em>wife</em>!</p>
     <p class="add"><span class="who">Steve</span>I don&rsquo;t have a wife. <span class="cue">[pause]</span> But I do have a feeling&hellip; I&rsquo;ve been in love with Linda all along.</p>
-    <p><span class="cue">[Jill drops tea cup]</span> <span class="cue">[gasp]</span> <span class="cue">[dun dun DUNNN]</span></p>
+    <p><span class="cue">[Jill drops tea cup]</span> <span class="cue snd">[gasp]</span> <span class="cue snd">[dun dun DUNNN]</span></p>
     <p class="add"><span class="who">Narrator</span>Will Jessica forgive Brian? What happened at the lake house? And why does Mike keep showing up in a different hat?</p>
     <p class="add"><span class="who">Mike</span><span class="cue">[pops up]</span> Because I&rsquo;m not Mike. I&rsquo;m his twin brother&hellip; <em>Mark</em>.</p>
     <p class="add"><span class="who">Narrator</span>Find out today, on&hellip; <em>Fingerville</em>.</p>
-    <p><span class="cue">[angelic sound]</span></p>
+    <p><span class="cue snd">[start of new episode]</span></p>
   </div>
 
   <h2>Opening</h2>
   <div class="script">
-    <p><span class="cue">[intro theme]</span></p>
+    <p><span class="cue snd">[intro theme]</span></p>
     <p class="add"><span class="who">Narrator</span>Fingerville. A town where every finger has a secret&hellip; and some have two.</p>
     <p><span class="who">Linda</span>you said that you never slept with Steve<br>But you lied</p>
     <p><span class="who">Jessica</span>that was as long ago and i <span class="add">&hellip; I was a different finger then!</span></p>
     <p class="add"><span class="who">Linda</span>It was <em>last Tuesday</em>, Jessica!</p>
-    <p><span class="cue">[gasp]</span></p>
+    <p><span class="cue snd">[gasp]</span></p>
     <p class="add"><span class="who">Jessica</span><span class="cue">[turns away]</span> Tuesday was a long time ago&hellip; emotionally.</p>
-    <p><span class="cue">[laugh track]</span></p>
+    <p><span class="cue snd">[laugh track]</span></p>
     <p class="add"><span class="who">Linda</span>Does Brian know?</p>
     <p class="add"><span class="who">Jessica</span>Brian doesn&rsquo;t know what day it is.</p>
     <p class="add"><span class="who">Brian</span><span class="cue">[pops up]</span> Is it Tuesday?</p>
-    <p><span class="cue">[dun dun DUNNN]</span></p>
+    <p><span class="cue snd">[dun dun DUNNN]</span></p>
   </div>
 
   <h2 id="outfits">Paper outfits</h2>
