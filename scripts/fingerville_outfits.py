@@ -249,6 +249,12 @@ def wrap_piece(h, base, inner, label):
 
 
 FW, FH, OH = 26, 78, 42
+BG_SCALE = 1.6                    # backgrounds: big, they set the scene
+# Only what the current episode needs, plus a few spares (by label, before the ":")
+KEEP_OUTFITS = {"Jill A", "Jill B", "Jill C", "Steve A", "Steve B", "Mike A", "Linda A", "Linda C",
+                "Doctor", "Brian A", "Jessica A", "Waitress"}
+KEEP_HEADGEAR = {"Top hat", "Cowboy hat", "Beret", "Baseball cap", "Fedora", "Party hat", "Crown",
+                 "Nurse cap", "Doctor head mirror", "Tiara", "Sun hat", "Head bandage"}
 SMALL = 0.8                      # hair + headgear scale, so all fits one A3 sheet
 RING_WING = 23                    # each wing; 26 + 2*23 = 72 mm round the finger          # finger width/height, outfit height
 SHIFT = CX - FW / 2               # art is drawn round CX; shift it onto the finger
@@ -945,7 +951,7 @@ def bg_park(W=86, H=56):
 
 
 def sceneries():
-    return [("", [scaled(b, .9) for b in (bg_hospital(), bg_room(), bg_park())])]
+    return [("", [scaled(b, BG_SCALE) for b in (bg_hospital(), bg_room(), bg_park())])]
 
 # ---------------------------------------------------------------- the cast
 def cast():
@@ -1063,11 +1069,13 @@ def cast():
             elif any(k in L for k in ("mustache", "tears", "eye patch")):
                 continue
             elif p.get("kind") == "outfit":
-                sets["Outfits"].append(p)
+                if p["label"].split(":")[0] in KEEP_OUTFITS:
+                    sets["Outfits"].append(p)
             elif p.get("kind") == "hair" or any(k in L for k in HAIR):
                 sets["Hair"].append(p)
             elif any(k in L for k in HEADGEAR):
-                sets["Headgear"].append(fit(p))
+                if p["label"].split(":")[0].split(" (")[0] in KEEP_HEADGEAR:
+                    sets["Headgear"].append(fit(p))
             # everything else (props, accessories) is left out
     for k in ("Hair", "Headgear"):
         sets[k].sort(key=lambda p: -p["h"])
