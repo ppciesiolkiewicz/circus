@@ -128,7 +128,7 @@ h2 {
     <p><span class="who" data-c style="--c:#ffffff">Doctor</span>We don&rsquo;t know if he will ever wake up <span class="cue snd">[gasp]</span></p>
     <p><span class="who add" data-c style="--c:#c3243a">Jill</span>What am I suppose to do?</p>
     <p class="scene"><span class="cue">Scenery: Room (home)</span></p>
-    <p class="add"><span class="cue">[knock on the door]</span></p>
+    <p class="add"><span class="cue snd">[knock on the door]</span></p>
     <p class="add"><span class="who" data-c style="--c:#c3243a">Jill</span>Who is it?</p>
     <p class="add"><span class="who" data-c style="--c:#4a6a4a">Mike</span>It&rsquo;s me, Mike. I heard about Steve.</p>
     <p class="add"><span class="who" data-c style="--c:#c3243a">Jill</span>Why would you even care?</p>
@@ -142,6 +142,7 @@ h2 {
     <p class="add"><span class="who">Narrator</span>Can Jill and Steve find their way back to each other?</p>
     <p class="add"><span class="who">Narrator</span>Stay tuned to find out&hellip;</p>
     <p class="add"><span class="who">Narrator</span><em>Fingerville.</em></p>
+    <p><span class="cue snd">[outro]</span></p>
   </div>
 
 </div>
@@ -168,6 +169,8 @@ const CUE_SOUNDS = {
   "[phone panic]": "phone-talk-panic.mp3",
   "[hospital beep]": "hospital-beep.mp3",
   "[laugh track]": "laugh-track.mp3",
+  "[knock on the door]": "knock.mp3",
+  "[outro]": "outro.mp3",
 };
 const Ctx = window.AudioContext || window.webkitAudioContext;
 const ctx = Ctx ? new Ctx() : null;
