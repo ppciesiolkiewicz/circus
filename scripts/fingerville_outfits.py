@@ -697,10 +697,18 @@ def headgear_more():
 # ---------------------------------------------------------------- scenery
 def stand(w, h, svg, label):
     """Standing set piece: fold the grey tab back so it stands up."""
-    tw = min(w * .6, 40)
-    base = (rect(w / 2 - tw / 2, h, tw, 8, "#e4e1dc", INK, .4) + text(w / 2, h + 5.2, "fold back to stand", 1.8, "#888")
-            + svg + fold(w / 2 - tw / 2, h, w / 2 + tw / 2, h))
-    return dict(w=w, h=h + 8, svg=base, label=label, kind="scene")
+    return dict(w=w, h=h, svg=svg, label=label, kind="scene")
+
+
+def scene(label, w, h, parts):
+    """One cut-to-shape piece per place: parts = [(piece, x, y, scale)], laid out
+    so the main object touches the right edge, where the character stands."""
+    def place(p, x, y, f):
+        if f < 0:   # mirrored: pillow / headboard ends up on the right
+            return f'<g transform="translate({x + p["w"] * -f},{y}) scale({f},{-f})">{p["svg"]}</g>'
+        return f'<g transform="translate({x},{y}) scale({f})">{p["svg"]}</g>'
+    svg = "".join(place(*part) for part in parts)
+    return dict(w=w, h=h, svg=svg, label=label, kind="scene")
 
 
 def wood(c="#9a6a3a"):
@@ -887,19 +895,33 @@ def sc_house_front():
 
 
 def sceneries():
-    return [
-        ("Hospital", [sc_hosp_bed(), sc_hosp_monitor(), sc_hosp_iv(), sc_hosp_window()]),
-        ("Living room", [sc_sofa(), sc_tv(), sc_lamp(), sc_window_curtain(), sc_portrait()]),
-        ("Bedroom", [sc_bed(), sc_nightstand()]),
-        ("Park", [sc_tree(), sc_bench(), sc_lamppost(), sc_bush(), sc_fountain()]),
-        ("Country club", [sc_tea_table(), sc_club_sign()]),
-        ("Lake house", [sc_lake_house(), sc_lake()]),
-        ("Wedding", [sc_arch(), sc_cake()]),
-        ("Diner", [sc_diner()]),
-        ("Office", [sc_desk(), sc_safe()]),
-        ("Outside", [sc_house_front(), sc_grave()]),
-    ]
-
+    """One piece per place. The character stands at the right edge."""
+    return [("", [
+        # hospital: IV + monitor behind, bed with the pillow end at the right edge (finger is the patient)
+        scene("Hospital", 66, 40, [(sc_hosp_iv(), 0, 4, 1), (sc_hosp_monitor(), 10, 0, .9), (sc_hosp_bed(), 21, 12, -.64)]),
+        # living room: lamp, sofa to the edge
+        scene("Living room", 60, 40, [(sc_lamp(), 0, 6, .85), (sc_window_curtain(), 14, 0, .6), (sc_sofa(), 15, 18, .64)]),
+        # bedroom: night stand, bed to the edge
+        scene("Bedroom", 58, 30, [(sc_nightstand(), 0, 6, .8), (sc_bed(), 14, 4, -.64)]),
+        # park: tree, lamp post, bench to the edge
+        scene("Park", 62, 44, [(sc_tree(), 0, 0, .82), (sc_lamppost(), 26, 4, .78), (sc_bench(), 30, 24, .64)]),
+        # country club: sign, tea table at the edge
+        scene("Country club", 58, 38, [(sc_club_sign(), 0, 14, .6), (sc_tea_table(), 28, 0, .74)]),
+        # lake house: house and lake, the jetty end at the edge
+        scene("Lake house", 62, 42, [(sc_lake_house(), 0, 0, .74), (sc_lake(), 6, 26, .93)]),
+        # wedding: cake, arch at the edge (stand under it)
+        scene("Wedding", 56, 44, [(sc_cake(), 0, 20, .7), (sc_arch(), 20, 0, .7)]),
+        # diner: counter running to the edge
+        scene("Diner", 56, 32, [(sc_diner(), 0, 0, .93)]),
+        # office: safe, desk at the edge
+        scene("Office", 54, 30, [(sc_safe(), 0, 6, .82), (sc_desk(), 22, 6, .64)]),
+        # outside the house
+        scene("The house", 46, 34, [(sc_house_front(), 0, 0, .76)]),
+        # graveyard: tree, gravestone at the edge (rise from the dead behind it)
+        scene("Graveyard", 46, 40, [(sc_tree(), 0, 0, .7), (sc_grave(), 24, 10, .8)]),
+        # fountain in the park
+        scene("Fountain", 34, 26, [(sc_bush(), 0, 14, .5), (sc_fountain(), 8, 4, .64)]),
+    ])]
 
 # ---------------------------------------------------------------- the cast
 def cast():
@@ -1027,12 +1049,12 @@ def cast():
         sets[k].sort(key=lambda p: -p["h"])
     rest = sorted(sets["Hair"] + sets["Headgear"], key=lambda p: -p["h"])
     scenes = []
-    for place, ps in sceneries():
+    for _, ps in sceneries():
         for p in ps:
             scenes.append(p)
     scenes.sort(key=lambda p: -p["h"])
     return [("Outfits: wrap the wings round your finger, glue · Hair + headgear: glue on top", sets["Outfits"] + rest),
-            ("Scenery: fold the grey tab back so it stands", scenes)]
+            ("Scenery: one piece per place, cut round the shape · the character stands at the right edge", scenes)]
 
 
 # ---------------------------------------------------------------- page layout
