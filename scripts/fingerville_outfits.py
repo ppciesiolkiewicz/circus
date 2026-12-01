@@ -1111,10 +1111,17 @@ def render(groups, size, pw, ph):
                   + text(pw - 2 * margin, 10.3, "solid = cut · dashed = fold · grey = glue", 2.2, "#6d6561", "end", "500"))
         out.append(f'<section class="page"><svg xmlns="http://www.w3.org/2000/svg" width="{pw}mm" height="{ph}mm" viewBox="{-margin} {-margin} {pw} {ph}">'
                    f'{header}<g transform="translate(0,12)">{"".join(g)}</g></svg></section>')
-    doc = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>Fingerville paper outfits {size}</title>
+    other = "a4" if size == "A3" else "a3"
+    bar = (f'<div class="bar"><a href="/fingerville/">&larr; Fingerville</a>'
+           f'<a href="fingerville-outfits-{size.lower()}.pdf">PDF for printing ({size})</a>'
+           f'<a href="outfits-{other}.html">{other.upper()} version</a></div>')
+    doc = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Fingerville paper outfits {size}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400&display=swap">
-<style>@page {{ size: {size}; margin: 0 }} html,body {{ margin:0 }} .page {{ width:{pw}mm; height:{ph}mm; page-break-after: always; overflow:hidden }} svg {{ display:block }}</style>
-</head><body>{"".join(out)}</body></html>"""
+<style>@page {{ size: {size}; margin: 0 }} html,body {{ margin:0 }} .page {{ width:{pw}mm; height:{ph}mm; page-break-after: always; overflow:hidden }} svg {{ display:block }}
+@media screen {{ body {{ background:#e8e3dc; font-family: Archivo, Arial, sans-serif }} .page {{ width:auto; height:auto; max-width:{pw}mm; margin:0 auto 12px; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.15) }} .page svg {{ width:100%; height:auto }}
+  .bar {{ position:sticky; top:0; z-index:1; display:flex; flex-wrap:wrap; gap:6px 16px; padding:10px 14px; margin-bottom:12px; background:#1c1917 }} .bar a {{ color:#f2eee9; font-size:14px; text-decoration:none }} .bar a:nth-child(2) {{ color:#e2703a; font-weight:600 }} }}
+@media print {{ .bar {{ display:none }} }}</style>
+</head><body>{bar}{"".join(out)}</body></html>"""
     return doc, len(pages)
 
 
@@ -1130,7 +1137,6 @@ def main():
         subprocess.run([chrome, "--headless", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
                         f"--print-to-pdf={os.path.abspath(pdf)}", "file://" + os.path.abspath(hp)],
                        check=True, capture_output=True)
-        os.remove(hp)
         print(size, n, "pages ->", pdf)
 
 
