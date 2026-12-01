@@ -92,6 +92,8 @@ h1 {
 .stop:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .stop { transition: none; } }
 .wrap { padding-bottom: 7rem; }
+.credit { font-family: var(--mono); font-size: .65rem; color: var(--muted); margin: 2rem 0 0; }
+.credit a { color: inherit; }
 .error { color: var(--ember); font-family: var(--mono); font-size: .8rem; margin: 1rem 0 0; min-height: 1.2em; }
 </style>
 </head>
@@ -109,6 +111,7 @@ h1 {
   <div class="board" id="board"></div>
   <button class="stop" id="stop" type="button" aria-label="Stop all sounds" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2"/></svg></button>
   <p class="error" id="error" role="status"></p>
+  <p class="credit">Door slam: &ldquo;Slam closet door&rdquo; by Gravity Sound, <a href="https://commons.wikimedia.org/wiki/File:Slam_closet_door_(Gravity_Sound).wav">Wikimedia Commons</a>, CC BY 4.0, trimmed.</p>
 
 </div>
 
