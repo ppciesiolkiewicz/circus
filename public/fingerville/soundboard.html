@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
 <style>
 /* Fingerville soundboard. Big buttons, read in the dark at the side of the
-   stage. Tap plays; tap again while playing stops. Sounds live in sounds/. */
+   stage. Tap plays; tap again fades it out through a closing low-pass.
+   Sounds live in sounds/. */
 :root {
   --paper:   #F2EEE9;
   --card:    #FBF8F4;
@@ -49,12 +50,21 @@ h1 {
 }
 .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .8rem; }
 .pad {
-  min-height: 7rem; padding: 1rem;
-  background: var(--card); color: var(--ink);
+  min-height: 7rem; padding: .9rem 1rem 1rem;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: .6rem;
+  background: var(--card); color: var(--ink); text-align: left;
   border: 1px solid var(--line); border-radius: 12px;
-  font-family: var(--display); font-size: 1.6rem;
+  font-family: var(--display); font-size: 1.45rem; line-height: 1.05;
   cursor: pointer; touch-action: manipulation;
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease;
 }
+.pad svg {
+  width: 2rem; height: 2rem; flex: none;
+  fill: none; stroke: var(--ember); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+.pad.playing svg { stroke: var(--paper); }
+.pad.stopping { opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .pad { transition: none; } }
 .pad:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
 .volume {
   display: flex; align-items: center; gap: .8rem; margin: 0 0 1.2rem;
@@ -83,23 +93,44 @@ h1 {
 
 <script>
 // Sounds: add a line here and drop the mp3 in fingerville/sounds/.
+// icon: a key of ICONS below (24 x 24 line drawings).
 const SOUNDS = [
-  { label: "Intro", file: "intro.mp3" },
-  { label: "Angelic", file: "angelic.mp3" },
-  { label: "Gasp", file: "gasp.mp3" },
-  { label: "Dun dun DUNNN", file: "dun-dun-dun.mp3" },
-  { label: "Phone", file: "phone-ring.mp3" },
-  { label: "Hospital beep", file: "hospital-beep.mp3" },
-  { label: "Laugh track", file: "laugh-track.mp3" },
-  { label: "Record scratch", file: "record-scratch.mp3" },
-  { label: "Suspense", file: "suspense-riser.mp3" },
-  { label: "Drumroll", file: "drumroll.mp3" },
-  { label: "Slap", file: "cymbal-crash.mp3" },
-  { label: "Faint", file: "slide-whistle-boing.mp3" },
-  { label: "Sad", file: "sad-deflate.mp3" },
-  { label: "Liar buzzer", file: "wrong-answer-buzzer.mp3" },
-  { label: "Applause", file: "big-applause.mp3" },
+  { label: "Intro", file: "intro.mp3", icon: "tv" },
+  { label: "Angelic", file: "angelic.mp3", icon: "halo" },
+  { label: "Gasp", file: "gasp.mp3", icon: "gasp" },
+  { label: "Dun dun DUNNN", file: "dun-dun-dun.mp3", icon: "bolt" },
+  { label: "Phone", file: "phone-ring.mp3", icon: "phone" },
+  { label: "Phone whisper", file: "phone-whisper.mp3", icon: "whisper" },
+  { label: "Hospital beep", file: "hospital-beep.mp3", icon: "pulse" },
+  { label: "Laugh track", file: "laugh-track.mp3", icon: "laugh" },
+  { label: "Record scratch", file: "record-scratch.mp3", icon: "record" },
+  { label: "Suspense", file: "suspense-riser.mp3", icon: "rise" },
+  { label: "Drumroll", file: "drumroll.mp3", icon: "drum" },
+  { label: "Slap", file: "cymbal-crash.mp3", icon: "slap" },
+  { label: "Faint", file: "slide-whistle-boing.mp3", icon: "spiral" },
+  { label: "Sad", file: "sad-deflate.mp3", icon: "tear" },
+  { label: "Liar buzzer", file: "wrong-answer-buzzer.mp3", icon: "cross" },
+  { label: "Applause", file: "big-applause.mp3", icon: "clap" },
 ];
+
+const ICONS = {
+  tv: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4"/><path d="M7 11h6M7 15h4"/><circle cx="17.5" cy="13.5" r="1.5"/>',
+  halo: '<ellipse cx="12" cy="3.8" rx="4.5" ry="1.6"/><circle cx="12" cy="9.5" r="2.6"/><path d="M9 21l1.5-8.5h3L15 21z"/><path d="M10 14C7 11 4 11 2.5 14c2 1.5 4.5 1.5 7.5.5M14 14c3-3 6-3 7.5 0-2 1.5-4.5 1.5-7.5.5"/>',
+  gasp: '<circle cx="12" cy="12" r="9"/><path d="M8 8.5h.01M16 8.5h.01"/><path d="M7 6l2 1M17 6l-2 1"/><ellipse cx="12" cy="15.5" rx="2" ry="2.6"/>',
+  bolt: '<path d="M13 2L5 13h6l-1 9 8-12h-6l1-8z"/>',
+  phone: '<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/><path d="M15 3a6 6 0 0 1 6 6M15 7a2 2 0 0 1 2 2"/>',
+  whisper: '<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/><path d="M14 5c1-1 2 1 3 0s2 1 3 0M14 9c1-1 2 1 3 0"/>',
+  pulse: '<path d="M2 12h5l2-5 4 10 2-5h7"/>',
+  laugh: '<circle cx="12" cy="12" r="9"/><path d="M7.5 9.5l2-1-2-1M16.5 9.5l-2-1 2-1"/><path d="M7 13h10a5 5 0 0 1-10 0z"/>',
+  record: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5"/><path d="M4 20l5-6"/>',
+  rise: '<path d="M3 19c4 0 5-3 7-6s4-7 11-9"/><path d="M16 3h5v5"/>',
+  drum: '<ellipse cx="12" cy="13" rx="8" ry="3"/><path d="M4 13v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5"/><path d="M5 3l6 8M19 3l-6 8"/>',
+  slap: '<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 10V3.5a1.5 1.5 0 0 1 3 0V10M14 10V5a1.5 1.5 0 0 1 3 0v7"/><path d="M17 9a1.5 1.5 0 0 1 3 0v4a8 8 0 0 1-8 8h-1a6 6 0 0 1-5-3l-2.5-4a1.5 1.5 0 0 1 2.5-1.6L8 14"/>',
+  spiral: '<path d="M12 12a1 1 0 1 1 1-1 3 3 0 0 1-3 3 4 4 0 0 1-4-4 6 6 0 0 1 6-6 8 8 0 0 1 8 8 9 9 0 0 1-9 9"/>',
+  tear: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/>',
+  cross: '<circle cx="12" cy="12" r="9"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>',
+  clap: '<path d="M7 11l4-4a1.4 1.4 0 0 1 2 2l-1 1 3-3a1.4 1.4 0 0 1 2 2l-3 3 2-2a1.4 1.4 0 0 1 2 2l-5 5a6 6 0 0 1-8.5-8.5L8 7a1.4 1.4 0 0 1 2 2"/><path d="M15 2l-.5 2M19 3l-1.5 1.5M21 7l-2 .5"/>',
+};
 
 const board = document.getElementById("board");
 const error = document.getElementById("error");
@@ -128,18 +159,53 @@ for (const sound of SOUNDS) {
   const audio = new Audio("sounds/" + sound.file);
   audio.preload = "auto";
   players.push(audio);
-  if (ctx) ctx.createMediaElementSource(audio).connect(master);
+  // Each pad: source -> low-pass -> gain -> master. Stopping sweeps the
+  // low-pass down and fades the gain, so a sound stops softly, not with a click.
+  let filter = null, gain = null;
+  if (ctx) {
+    filter = ctx.createBiquadFilter();
+    filter.type = "lowpass"; filter.frequency.value = 20000; filter.Q.value = 0.7;
+    gain = ctx.createGain();
+    ctx.createMediaElementSource(audio).connect(filter);
+    filter.connect(gain).connect(master);
+  }
+  let stopTimer = null;
   const pad = document.createElement("button");
   pad.className = "pad";
   pad.type = "button";
-  pad.textContent = sound.label;
+  pad.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[sound.icon] || "") + "</svg>";
+  pad.appendChild(document.createElement("span")).textContent = sound.label;
+
+  function reset() {
+    clearTimeout(stopTimer); stopTimer = null;
+    pad.classList.remove("stopping");
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    filter.frequency.cancelScheduledValues(now); filter.frequency.setValueAtTime(20000, now);
+    gain.gain.cancelScheduledValues(now); gain.gain.setValueAtTime(1, now);
+  }
+  function softStop() {
+    if (!ctx) { audio.pause(); audio.currentTime = 0; return; }
+    const now = ctx.currentTime, len = 0.45;
+    pad.classList.add("stopping");
+    filter.frequency.cancelScheduledValues(now);
+    filter.frequency.setValueAtTime(Math.min(filter.frequency.value, 20000), now);
+    filter.frequency.exponentialRampToValueAtTime(250, now + len);
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(gain.gain.value, now);
+    gain.gain.linearRampToValueAtTime(0.0001, now + len);
+    stopTimer = setTimeout(() => { audio.pause(); audio.currentTime = 0; reset(); }, len * 1000 + 30);
+  }
+
   audio.addEventListener("ended", () => pad.classList.remove("playing"));
   audio.addEventListener("pause", () => pad.classList.remove("playing"));
   audio.addEventListener("play", () => pad.classList.add("playing"));
   pad.addEventListener("click", () => {
     error.textContent = "";
     if (ctx && ctx.state !== "running") ctx.resume();
-    if (!audio.paused) { audio.pause(); audio.currentTime = 0; return; }
+    if (stopTimer) return;                       // already fading out
+    if (!audio.paused) { softStop(); return; }
+    reset();
     audio.currentTime = 0;
     audio.play().catch(() => {
       error.textContent = "Can't play " + sound.label + ": sounds/" + sound.file + " is missing or won't load.";
