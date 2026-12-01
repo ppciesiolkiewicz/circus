@@ -249,6 +249,7 @@ def wrap_piece(h, base, inner, label):
 
 
 FW, FH, OH = 26, 78, 42
+SMALL = 0.8                      # hair + headgear scale, so all fits one A3 sheet
 RING_WING = 23                    # each wing; 26 + 2*23 = 72 mm round the finger          # finger width/height, outfit height
 SHIFT = CX - FW / 2               # art is drawn round CX; shift it onto the finger
 
@@ -894,34 +895,57 @@ def sc_house_front():
     return stand(60, 44, s, "The house")
 
 
+def backdrop(label, W, H, bg, obj, nw, oh):
+    """Square-ish background with one edge cut: the top-right corner is cut away
+    (nw wide, down to oh from the bottom) so the character stands there, just above
+    the main object, which sits along the bottom right."""
+    d = f"M0,0 L{W-nw},0 L{W-nw},{H-oh} L{W},{H-oh} L{W},{H} L0,{H} Z"
+    cid = uid()
+    svg = (f'<clipPath id="{cid}"><path d="{d}"/></clipPath><g clip-path="url(#{cid})">{bg}{obj}</g>'
+           + path(d, "none", INK, .5))
+    return dict(w=W, h=H, svg=svg, label=label, kind="scene")
+
+
+def _g(p, x, y, f):
+    if f < 0:
+        return f'<g transform="translate({x + p["w"] * -f},{y}) scale({f},{-f})">{p["svg"]}</g>'
+    return f'<g transform="translate({x},{y}) scale({f})">{p["svg"]}</g>'
+
+
+def bg_hospital(W=86, H=56):
+    floor = H - 12
+    bg = (rect(0, 0, W, floor, "#d8ece6") + rect(0, floor, W, 12, "#c8ccd4")
+          + "".join(f'<line x1="{x}" y1="{floor}" x2="{x-6}" y2="{H}" stroke="#aab" stroke-width=".3"/>' for x in range(6, W + 8, 8))
+          + rect(0, floor - 2, W, 2, "#9ab8b0")
+          + _g(sc_hosp_window(), 4, 4, .62) + _g(sc_hosp_iv(), 36, floor - 34, .98) + _g(sc_hosp_monitor(), 46, floor - 37, .9)
+          + rect(4, 34, 12, 6, "#fff", INK, .3) + text(10, 38.2, "NO VISITORS", 1.3, "#c33"))
+    obj = _g(sc_hosp_bed(), W - 46, H - 23, -.66)
+    return backdrop("Hospital", W, H, bg, obj, 26, 22)
+
+
+def bg_room(W=86, H=56):
+    floor = H - 11
+    bg = (rect(0, 0, W, floor, "#f3e4c8") + "".join(rect(x, 0, 3, floor, "#ead2a8") for x in range(2, W, 8))
+          + rect(0, floor, W, 11, "#a8784a") + "".join(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}" stroke="#8a5a32" stroke-width=".3"/>' for y in (floor + 4, floor + 8))
+          + rect(0, floor - 2, W, 2, "#fff", INK, .2)
+          + _g(sc_window_curtain(), 4, 4, .7) + _g(sc_portrait(), 38, 6, .55) + _g(sc_tv(), 4, floor - 27, .75) + _g(sc_lamp(), 32, floor - 33, .85))
+    obj = _g(sc_sofa(), W - 50, H - 24, -.72)
+    return backdrop("Room", W, H, bg, obj, 26, 22)
+
+
+def bg_park(W=86, H=56):
+    ground = H - 14
+    bg = (rect(0, 0, W, ground, "#bfe0f8") + circ(70, 9, 6, "#ffe48a")
+          + path(f"M4,12 q3,-4 7,-1 q3,-3 6,0 q3,0 2,3 l-15,0 Z", "#fff") + path(f"M40,8 q3,-4 7,-1 q3,-3 6,0 q3,0 2,3 l-15,0 Z", "#fff")
+          + path(f"M0,{ground} Q20,{ground-6} 40,{ground-2} Q60,{ground+2} {W},{ground-4} L{W},{H} L0,{H} Z", "#7ab85a")
+          + _g(sc_tree(), 0, 4, .9) + _g(sc_lamppost(), 34, ground - 38, .8) + _g(sc_fountain(), 42, ground - 18, .55)
+          + "".join(circ(x, H - 4, .9, c) for x, c in [(8, "#ffd23f"), (16, "#fff"), (26, "#f08ac0"), (52, "#ffd23f")]))
+    obj = _g(sc_bench(), W - 50, H - 22, .72)
+    return backdrop("Park", W, H, bg, obj, 26, 20)
+
+
 def sceneries():
-    """One piece per place. The character stands at the right edge."""
-    return [("", [
-        # hospital: IV + monitor behind, bed with the pillow end at the right edge (finger is the patient)
-        scene("Hospital", 66, 40, [(sc_hosp_iv(), 0, 4, 1), (sc_hosp_monitor(), 10, 0, .9), (sc_hosp_bed(), 21, 12, -.64)]),
-        # living room: lamp, sofa to the edge
-        scene("Living room", 60, 40, [(sc_lamp(), 0, 6, .85), (sc_window_curtain(), 14, 0, .6), (sc_sofa(), 15, 18, .64)]),
-        # bedroom: night stand, bed to the edge
-        scene("Bedroom", 58, 30, [(sc_nightstand(), 0, 6, .8), (sc_bed(), 14, 4, -.64)]),
-        # park: tree, lamp post, bench to the edge
-        scene("Park", 62, 44, [(sc_tree(), 0, 0, .82), (sc_lamppost(), 26, 4, .78), (sc_bench(), 30, 24, .64)]),
-        # country club: sign, tea table at the edge
-        scene("Country club", 58, 38, [(sc_club_sign(), 0, 14, .6), (sc_tea_table(), 28, 0, .74)]),
-        # lake house: house and lake, the jetty end at the edge
-        scene("Lake house", 62, 42, [(sc_lake_house(), 0, 0, .74), (sc_lake(), 6, 26, .93)]),
-        # wedding: cake, arch at the edge (stand under it)
-        scene("Wedding", 56, 44, [(sc_cake(), 0, 20, .7), (sc_arch(), 20, 0, .7)]),
-        # diner: counter running to the edge
-        scene("Diner", 56, 32, [(sc_diner(), 0, 0, .93)]),
-        # office: safe, desk at the edge
-        scene("Office", 54, 30, [(sc_safe(), 0, 6, .82), (sc_desk(), 22, 6, .64)]),
-        # outside the house
-        scene("The house", 46, 34, [(sc_house_front(), 0, 0, .76)]),
-        # graveyard: tree, gravestone at the edge (rise from the dead behind it)
-        scene("Graveyard", 46, 40, [(sc_tree(), 0, 0, .7), (sc_grave(), 24, 10, .8)]),
-        # fountain in the park
-        scene("Fountain", 34, 26, [(sc_bush(), 0, 14, .5), (sc_fountain(), 8, 4, .64)]),
-    ])]
+    return [("", [scaled(b, .9) for b in (bg_hospital(), bg_room(), bg_park())])]
 
 # ---------------------------------------------------------------- the cast
 def cast():
@@ -1053,8 +1077,9 @@ def cast():
         for p in ps:
             scenes.append(p)
     scenes.sort(key=lambda p: -p["h"])
-    return [("Outfits: wrap the wings round your finger, glue · Hair + headgear: glue on top", sets["Outfits"] + rest),
-            ("Scenery: one piece per place, cut round the shape · the character stands at the right edge", scenes)]
+    rest = [scaled(p, SMALL) for p in rest]
+    return [("Outfits: wrap the wings round your finger, glue · Hair + headgear: glue on top · Backgrounds: stand in the cut-out corner",
+             sets["Outfits"] + scenes + rest)]
 
 
 # ---------------------------------------------------------------- page layout
