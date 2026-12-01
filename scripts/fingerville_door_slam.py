@@ -1,7 +1,7 @@
 """Fingerville soundboard: a door slam, synthesised.
     python3 scripts/fingerville_door_slam.py   (needs numpy, scipy, ffmpeg)
-Heavy low boom of a big door + wall shake + things rattling and clattering
-(picture frames, dishes) + a long hallway reverb."""
+Heavy low boom of a big door + wall shake
++ a short low frame rattle + a long, dark hallway reverb."""
 import os, subprocess, wave
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
@@ -40,22 +40,19 @@ def tap(start, f_lo, f_hi, amp, decay):
     if k <= 0: return
     x = bp(f_lo, f_hi, rng.standard_normal(k)) * np.exp(-t[:k] * decay) * amp
     # a little metallic ring on some taps
-    if rng.random() < .5:
+    if False:
         f = rng.uniform(1800, 4200)
         x += np.sin(2 * np.pi * f * t[:k]) * np.exp(-t[:k] * rng.uniform(25, 60)) * amp * .35
     dry[s:] += x
-for i in range(26):                       # rattle, densest right after the hit
-    st = .02 + rng.exponential(.12)
-    tap(st, 700, 3500, rng.uniform(.15, .45) * np.exp(-st * 2.5), rng.uniform(90, 220))
-for st, amp in [(.42, .7), (.55, .45), (.71, .55), (.78, .3)]:   # something falls off a shelf
-    tap(st, 300, 2500, amp, rng.uniform(25, 45))
-    for j in range(3):
-        tap(st + .03 + j * rng.uniform(.03, .07), 900, 4000, amp * .4 / (j + 1), 140)
+for i in range(10):                       # short low rattle of the frame, right after the hit
+    st = .02 + rng.exponential(.06)
+    tap(st, 300, 1400, rng.uniform(.1, .25) * np.exp(-st * 6), rng.uniform(120, 240))
+
 
 # 5. hallway reverb: long, dark-ish tail with a little pre-delay
 irn = at(2.2)
 ir = rng.standard_normal(irn) * np.exp(-np.arange(irn) / sr * 2.6)
-ir = lp(2800, ir)
+ir = lp(1600, ir)
 ir[:at(.018)] = 0
 ir[0] = 1.0
 early = np.zeros(at(.09))
