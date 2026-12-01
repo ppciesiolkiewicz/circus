@@ -1,16 +1,17 @@
 """Fingerville soundboard: the voice on the other end of the phone.
-    python3 scripts/fingerville_phone_whisper.py [whisper|talk]   (needs numpy, scipy, ffmpeg)
-    whisper: muffled breathy voice; talk: fast, squeaky cartoon phone voice
+    python3 scripts/fingerville_phone_whisper.py [whisper|talk|talk-2]   (needs numpy, scipy, ffmpeg)
+    whisper: muffled breathy voice; talk: fast, squeaky cartoon phone voice; talk-2: shorter, higher, more panicked
 Muffled phone-whisper chatter: breathy noise through moving vowel formants,
 syllable envelopes, a little pitched voice underneath, telephone band 300-3400 Hz."""
 import numpy as np
 from scipy.signal import lfilter, butter, sosfilt
 import sys
-MODE = sys.argv[1] if len(sys.argv) > 1 else "whisper"   # whisper | talk
-TALK = MODE == "talk"
+MODE = sys.argv[1] if len(sys.argv) > 1 else "whisper"   # whisper | talk | talk-2
+TALK = MODE.startswith("talk")
+TWO = MODE == "talk-2"
 sr = 44100
-rng = np.random.default_rng(23 if TALK else 11)
-dur = 4.6 if TALK else 4.2
+rng = np.random.default_rng(71 if TWO else 23 if TALK else 11)
+dur = 3.4 if TWO else 4.6 if TALK else 4.2
 n = int(sr * dur)
 t = np.arange(n) / sr
 
@@ -36,7 +37,7 @@ for i, (s, L, ph) in enumerate(sylls):
     env[a:b] = np.maximum(env[a:b], np.sin(np.pi * k) ** .6 * loud[i])
     # intonation: each syllable glides; last one of a phrase swoops up (a question) or drops
     last = i + 1 == len(sylls) or sylls[i + 1][2] != ph
-    start = rng.uniform(*((230, 380) if TALK else (280, 420))) * (1.2 if loud[i] == 1.0 else 1)
+    start = rng.uniform(*((300, 470) if TWO else (230, 380) if TALK else (280, 420))) * (1.2 if loud[i] == 1.0 else 1)
     end = start * (rng.choice([1.6, .65]) if last else rng.uniform(*((.75, 1.35) if TALK else (.85, 1.2))))
     f0[a:b] = np.linspace(start, end, b - a)
     v = VOWELS[rng.integers(len(VOWELS))]
@@ -81,6 +82,6 @@ wav = f"/tmp/phone-{MODE}.wav"
 w = wave.open(wav, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
 w.writeframes((out * 32767).astype(np.int16).tobytes()); w.close()
 print("syllables", len(sylls))
-mp3 = os.path.join(os.path.dirname(__file__), "..", "public", "fingerville", "sounds", f"phone-{MODE}.mp3")
+mp3 = os.path.join(os.path.dirname(__file__), "..", "public", "fingerville", "sounds", f"phone-{'talk-1' if MODE == 'talk' else MODE}.mp3")
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", wav, "-codec:a", "libmp3lame", "-b:a", "128k", mp3], check=True)
 print("->", mp3)
