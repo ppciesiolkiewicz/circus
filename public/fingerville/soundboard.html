@@ -63,6 +63,9 @@ h1 {
   fill: none; stroke: var(--ember); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
 }
 .pad.playing svg { stroke: var(--paper); }
+.pad .ico-stop { display: none; fill: var(--paper); stroke: none; }
+.pad.playing .ico-play { display: none; }
+.pad.playing .ico-stop { display: block; }
 .pad.stopping { opacity: .7; }
 @media (prefers-reduced-motion: reduce) { .pad { transition: none; } }
 .pad:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
@@ -73,6 +76,22 @@ h1 {
 .volume input { flex: 1; accent-color: var(--ember); height: 2.2rem; }
 .volume output { min-width: 3.2em; text-align: right; color: var(--ink); }
 .pad.playing { background: var(--ember); border-color: var(--ember); color: var(--paper); }
+.loading { font-family: var(--mono); font-size: .75rem; color: var(--muted); margin: -.4rem 0 1rem; min-height: 1.2em; }
+.stop {
+  position: fixed; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 2;
+  transform: translate(-50%, 150%); opacity: 0;
+  display: grid; place-items: center;
+  width: 4.5rem; height: 4.5rem; padding: 0; border: 0; border-radius: 50%;
+  background: var(--ember); color: var(--paper);
+  cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .25);
+  transition: transform .2s ease, opacity .2s ease;
+}
+.stop.show { transform: translate(-50%, 0); opacity: 1; }
+.stop svg { width: 1.6rem; height: 1.6rem; fill: currentColor; }
+.stop:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .stop { transition: none; } }
+.wrap { padding-bottom: 7rem; }
 .error { color: var(--ember); font-family: var(--mono); font-size: .8rem; margin: 1rem 0 0; min-height: 1.2em; }
 </style>
 </head>
@@ -86,7 +105,9 @@ h1 {
     <output id="volume-out" for="volume">100%</output>
   </label>
 
+  <p class="loading" id="loading" role="status"></p>
   <div class="board" id="board"></div>
+  <button class="stop" id="stop" type="button" aria-label="Stop all sounds" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2"/></svg></button>
   <p class="error" id="error" role="status"></p>
 
 </div>
@@ -155,9 +176,31 @@ function setVolume(v) {
 }
 slider.addEventListener("input", () => setVolume(Number(slider.value)));
 
+const loading = document.getElementById("loading");
+const stopBtn = document.getElementById("stop");
+const pads = [];          // { audio, softStop } for the Stop button
+let loaded = 0;
+function showLoaded() {
+  loading.textContent = loaded < SOUNDS.length ? "Loading sounds " + loaded + " / " + SOUNDS.length : "";
+}
+showLoaded();
+function updateStop() {
+  const any = pads.some((p) => !p.audio.paused);
+  stopBtn.classList.toggle("show", any);
+  stopBtn.setAttribute("aria-hidden", any ? "false" : "true");
+  stopBtn.tabIndex = any ? 0 : -1;
+}
+stopBtn.addEventListener("click", () => pads.forEach((p) => { if (!p.audio.paused) p.softStop(); }));
+
 for (const sound of SOUNDS) {
-  const audio = new Audio("sounds/" + sound.file);
+  const audio = new Audio();
   audio.preload = "auto";
+  // Preload the whole file into memory, then play from there.
+  fetch("sounds/" + sound.file)
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    .then((b) => { audio.src = URL.createObjectURL(b); audio.load(); })
+    .catch(() => { audio.src = "sounds/" + sound.file; })
+    .finally(() => { loaded++; showLoaded(); });
   players.push(audio);
   // Each pad: source -> low-pass -> gain -> master. Stopping sweeps the
   // low-pass down and fades the gain, so a sound stops softly, not with a click.
@@ -173,7 +216,8 @@ for (const sound of SOUNDS) {
   const pad = document.createElement("button");
   pad.className = "pad";
   pad.type = "button";
-  pad.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[sound.icon] || "") + "</svg>";
+  pad.innerHTML = '<svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[sound.icon] || "") + "</svg>"
+    + '<svg class="ico-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>';
   pad.appendChild(document.createElement("span")).textContent = sound.label;
 
   function reset() {
@@ -197,9 +241,10 @@ for (const sound of SOUNDS) {
     stopTimer = setTimeout(() => { audio.pause(); audio.currentTime = 0; reset(); }, len * 1000 + 30);
   }
 
-  audio.addEventListener("ended", () => pad.classList.remove("playing"));
-  audio.addEventListener("pause", () => pad.classList.remove("playing"));
-  audio.addEventListener("play", () => pad.classList.add("playing"));
+  audio.addEventListener("ended", () => { pad.classList.remove("playing"); updateStop(); });
+  audio.addEventListener("pause", () => { pad.classList.remove("playing"); updateStop(); });
+  audio.addEventListener("play", () => { pad.classList.add("playing"); updateStop(); });
+  pads.push({ audio, softStop: () => { if (!stopTimer) softStop(); } });
   pad.addEventListener("click", () => {
     error.textContent = "";
     if (ctx && ctx.state !== "running") ctx.resume();
