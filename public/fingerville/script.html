@@ -63,7 +63,10 @@ h2 {
 .scene { margin: 1.4rem 0 1rem; padding: .35rem .7rem; border-left: 3px solid var(--ember); background: color-mix(in srgb, var(--ember) 8%, transparent); }
 .scene .cue { font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; }
 .who.add { color: var(--gold); }
-.cue.snd { white-space: nowrap; }
+.cue.snd { white-space: nowrap; cursor: pointer; border-radius: 6px; padding: .05em .25em; margin: 0 -.25em; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.cue.snd:hover { background: color-mix(in srgb, var(--ember) 10%, transparent); }
+.cue.snd:focus-visible { outline: 2px solid var(--ember); outline-offset: 1px; }
+.cue.snd.playing { background: var(--ember); color: var(--paper); }
 .cue.snd::before {
   content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .25em; vertical-align: -.12em;
   background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E") center / contain no-repeat;
@@ -229,5 +232,87 @@ h2 {
     </ul>
   </div>
 </div>
+<script>
+// Tap a sound cue to play it; tap again to fade it out (same as the soundboard).
+// Volume follows the soundboard's slider (pc-fingerville-volume).
+const CUE_SOUNDS = {
+  "[start of new episode]": "angelic.mp3",
+  "[intro sound]": "intro.mp3",
+  "[intro theme]": "intro.mp3",
+  "[gasp]": "gasp.mp3",
+  "[gasp sound]": "gasp.mp3",
+  "[dun dun DUNNN]": "dun-dun-dun.mp3",
+  "[door slam]": "door-slam.mp3",
+  "[ring bell]": "phone-ring.mp3",
+  "[phone talk 1]": "phone-talk-1.mp3",
+  "[phone talk 2]": "phone-talk-2.mp3",
+  "[hospital beep]": "hospital-beep.mp3",
+  "[laugh track]": "laugh-track.mp3",
+};
+const Ctx = window.AudioContext || window.webkitAudioContext;
+let ctx = null, master = null;
+const players = {};   // file -> { audio, filter, gain, stopTimer, cues: [] }
+
+function volume() {
+  let v = 100;
+  try { const x = localStorage.getItem("pc-fingerville-volume"); if (x !== null) v = Number(x); } catch (e) {}
+  return Number.isFinite(v) ? Math.min(100, Math.max(0, v)) / 100 : 1;
+}
+function player(file) {
+  if (players[file]) return players[file];
+  const audio = new Audio("/fingerville/sounds/" + file);
+  audio.preload = "auto";
+  const p = { audio, filter: null, gain: null, stopTimer: null, cues: [] };
+  if (Ctx) {
+    if (!ctx) { ctx = new Ctx(); master = ctx.createGain(); master.connect(ctx.destination); }
+    p.filter = ctx.createBiquadFilter(); p.filter.type = "lowpass"; p.filter.frequency.value = 20000;
+    p.gain = ctx.createGain();
+    ctx.createMediaElementSource(audio).connect(p.filter);
+    p.filter.connect(p.gain).connect(master);
+  }
+  const mark = (on) => p.cues.forEach((c) => c.classList.toggle("playing", on));
+  audio.addEventListener("play", () => mark(true));
+  audio.addEventListener("pause", () => mark(false));
+  audio.addEventListener("ended", () => mark(false));
+  return (players[file] = p);
+}
+function reset(p) {
+  clearTimeout(p.stopTimer); p.stopTimer = null;
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  p.filter.frequency.cancelScheduledValues(now); p.filter.frequency.setValueAtTime(20000, now);
+  p.gain.gain.cancelScheduledValues(now); p.gain.gain.setValueAtTime(1, now);
+}
+function softStop(p) {
+  if (!ctx) { p.audio.pause(); p.audio.currentTime = 0; return; }
+  const now = ctx.currentTime, len = 0.45;
+  p.filter.frequency.cancelScheduledValues(now); p.filter.frequency.setValueAtTime(20000, now);
+  p.filter.frequency.exponentialRampToValueAtTime(250, now + len);
+  p.gain.gain.cancelScheduledValues(now); p.gain.gain.setValueAtTime(p.gain.gain.value, now);
+  p.gain.gain.linearRampToValueAtTime(0.0001, now + len);
+  p.stopTimer = setTimeout(() => { p.audio.pause(); p.audio.currentTime = 0; reset(p); }, len * 1000 + 30);
+}
+function toggle(file) {
+  const p = player(file);
+  if (ctx && ctx.state !== "running") ctx.resume();
+  const g = volume() ** 2;
+  if (master) master.gain.value = g; else p.audio.volume = g;
+  if (p.stopTimer) return;
+  if (!p.audio.paused) { softStop(p); return; }
+  reset(p);
+  p.audio.currentTime = 0;
+  p.audio.play().catch(() => {});
+}
+document.querySelectorAll(".cue.snd").forEach((el) => {
+  const file = CUE_SOUNDS[el.textContent.trim()];
+  if (!file) return;
+  el.setAttribute("role", "button");
+  el.tabIndex = 0;
+  el.title = "Play " + el.textContent.trim();
+  player(file).cues.push(el);
+  el.addEventListener("click", () => toggle(file));
+  el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(file); } });
+});
+</script>
 </body>
 </html>
