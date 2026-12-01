@@ -9,8 +9,7 @@ import { SESSION_COOKIE, sessionFromCookie } from './lib/auth';
  * then a session cookie. Signed out → /login, which comes back to /book.
  * Signed in but not an admin (ADMIN_EMAILS) → 403.
  *
- * The landing page and the song page are untouched: the book is the only
- * locked path in the matcher below.
+ * Locked paths are in LOCKED below: the book and the Fingerville ideas page.
  */
 
 export const config = {
@@ -53,22 +52,30 @@ function isDevelopment() {
   return process.env.NODE_ENV === 'development' || process.env.VERCEL_ENV === 'development';
 }
 
+// Admin-only pages → where /login sends you back to.
+const LOCKED = {
+  '/book': '/book',
+  '/book.html': '/book',
+  '/fingerville/ideas.html': '/fingerville/ideas.html',
+};
+
 export default async function proxy(request) {
   const { pathname } = new URL(request.url);
   const host = playerHost();
   if (host && request.headers.get('host') === host) return playerDomain(request, pathname);
   if (FOLDERS.includes(pathname)) return Response.redirect(new URL(pathname + '/', request.url), 308);
-  if (pathname !== '/book' && pathname !== '/book.html') return;
+  const locked = LOCKED[pathname];
+  if (!locked) return;
   if (isDevelopment()) return;
 
   const session = await sessionFromCookie(request.cookies.get(SESSION_COOKIE)?.value);
   if (!session) {
     const login = new URL('/login', request.url);
-    login.searchParams.set('next', '/book');
+    login.searchParams.set('next', locked);
     return Response.redirect(login, 307);
   }
   if (!session.admin) {
-    return new Response(`Signed in as ${session.email}. Only the ringmaster can read the book.\n`, {
+    return new Response(`Signed in as ${session.email}. Only the ringmaster can open this page.\n`, {
       status: 403,
       headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
     });
