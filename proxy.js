@@ -42,7 +42,7 @@ function playerDomain(request, pathname) {
 
 // Folder pages (public/<folder>/index.html) load their CSS and JS by relative
 // path, so they need the trailing slash. next.config.ts rewrites /creature/.
-const FOLDERS = ['/creature', '/dev', '/looper', '/fingerville'];
+const FOLDERS = ['/creature', '/dev', '/looper', '/fingerville', '/led-staff'];
 
 /**
  * No sign-in in development (`next dev`, `vercel dev`). Not by hostname: under

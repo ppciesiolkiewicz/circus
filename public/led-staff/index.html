@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LED contact staff — build</title>
+<meta name="description" content="Parts, diagrams and AliExpress links for a POV LED contact staff that draws shapes as it spins.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
+<style>
+/* Build notes for the LED staff. Same faces as the rest of the site; the
+   accent is LED cyan. Dark-first, read on a phone at the workbench. */
+:root {
+  --night:   #0F1114;
+  --card:    #171A1F;
+  --ink:     #ECEFF2;
+  --muted:   #8C949E;
+  --accent:  #3FD0E0;
+  --warm:    #E2703A;
+  --line:    #2A2F36;
+  --display: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans:    "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono:    "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --night:  #F1F3F5;
+    --card:   #FFFFFF;
+    --ink:    #1A1D21;
+    --muted:  #5F6770;
+    --accent: #0B8796;
+    --warm:   #B14A1E;
+    --line:   #D7DCE1;
+    color-scheme: light;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--night); color: var(--ink);
+  font-family: var(--sans); line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 44rem; margin: 0 auto; padding: 2.5rem 16px 4rem; }
+.eyebrow {
+  font-family: var(--mono); font-size: .66rem; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--muted); margin: 0 0 .6rem;
+}
+.eyebrow a { color: inherit; }
+h1 {
+  font-family: var(--display); font-weight: 400;
+  font-size: clamp(2.3rem, 9vw, 3.4rem); line-height: 1.02;
+  letter-spacing: -.02em; margin: 0;
+}
+h1 em { font-style: italic; color: var(--accent); }
+.standfirst {
+  font-family: var(--display); font-size: 1.08rem; color: var(--muted);
+  margin: .9rem 0 0;
+}
+nav.toc { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.6rem 0 0; }
+nav.toc a {
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .1em;
+  text-transform: uppercase; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); border-radius: 99px; padding: .35rem .7rem;
+}
+nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
+h2 {
+  font-family: var(--display); font-weight: 400; font-size: 1.75rem;
+  margin: 2.8rem 0 .3rem; scroll-margin-top: 1rem;
+}
+h2 .n { font-family: var(--mono); font-size: .8rem; color: var(--accent); vertical-align: middle; margin-right: .5rem; }
+h3 { font-size: 1rem; font-weight: 600; margin: 1.6rem 0 .3rem; }
+p, li { font-size: .95rem; }
+.muted { color: var(--muted); }
+.fig {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px; margin: 1rem 0;
+}
+.fig svg { width: 100%; height: auto; display: block; }
+/* Detailed diagrams keep a readable size on phones: swipe sideways. */
+.fig.wide { overflow-x: auto; }
+.fig.wide svg { min-width: 620px; }
+.fig.wide .swipe { display: none; font-family: var(--mono); font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 .4rem; }
+@media (max-width: 660px) { .fig.wide .swipe { display: block; } }
+.fig figcaption { font-size: .82rem; color: var(--muted); margin-top: .6rem; }
+svg text { font-family: var(--sans); fill: var(--ink); }
+svg .mono { font-family: var(--mono); }
+svg .mut { fill: var(--muted); }
+svg .acc { fill: var(--accent); }
+svg .wrm { fill: var(--warm); }
+.parts { list-style: none; padding: 0; margin: 1rem 0; display: flex; flex-direction: column; gap: .6rem; }
+.part {
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: .85rem 1rem;
+}
+.part .top { display: flex; justify-content: space-between; gap: .8rem; align-items: baseline; }
+.part b { font-weight: 600; }
+.part .qty { font-family: var(--mono); font-size: .72rem; color: var(--accent); white-space: nowrap; }
+.part p { margin: .3rem 0 0; font-size: .86rem; color: var(--muted); }
+.part .links { margin-top: .45rem; display: flex; flex-wrap: wrap; gap: .4rem .9rem; }
+.part .links a { font-family: var(--mono); font-size: .74rem; color: var(--accent); }
+.note {
+  border-left: 3px solid var(--warm); padding: .5rem .9rem; margin: 1rem 0;
+  background: var(--card); border-radius: 0 8px 8px 0; font-size: .9rem;
+}
+table.pins { width: 100%; border-collapse: collapse; font-size: .85rem; margin: .8rem 0; }
+table.pins th, table.pins td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--line); }
+table.pins th { font-family: var(--mono); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+table.pins td:first-child { font-family: var(--mono); color: var(--accent); }
+.foot {
+  margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line);
+  font-family: var(--mono); font-size: .64rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow"><a href="/">Paradise Circus</a> &middot; Build</p>
+  <h1>LED contact staff that <em>draws</em></h1>
+  <p class="standfirst">A POV (persistence of vision) staff: fast LEDs and a gyroscope, so shapes hang in the air while it spins.</p>
+
+  <nav class="toc">
+    <a href="#how">How it draws</a>
+    <a href="#inside">Inside</a>
+    <a href="#wiring">Wiring</a>
+    <a href="#buy">AliExpress list</a>
+    <a href="#local">Buy in Thailand</a>
+    <a href="#safety">Safety</a>
+  </nav>
+
+  <!-- 1. HOW IT DRAWS -->
+  <h2 id="how"><span class="n">01</span>How it draws</h2>
+  <p>The staff spins around its middle, so each half sweeps the same circle. The gyro tells the chip the staff's angle at every moment. Each LED sits at a fixed distance from the centre. So for every LED the chip asks: <i>what colour is the picture at this distance and this angle?</i>, then lights it. That happens hundreds of times per turn, and your eye blends the flashes into one picture.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 640 380" role="img" aria-label="Spinning staff sweeps a disc; each LED reads the picture at its radius and the current angle">
+      <!-- disc -->
+      <circle cx="200" cy="190" r="160" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 6"/>
+      <!-- star picture (ghost) -->
+      <polygon points="200,60 230,150 325,150 248,205 277,295 200,240 123,295 152,205 75,150 170,150"
+        fill="var(--accent)" fill-opacity=".16" stroke="var(--accent)" stroke-opacity=".55" stroke-width="2"/>
+      <!-- staff at an angle -->
+      <g transform="rotate(-28 200 190)">
+        <rect x="38" y="183" width="324" height="14" rx="7" fill="var(--card)" stroke="var(--muted)" stroke-width="1.5"/>
+        <!-- LEDs: lit where they cross the star -->
+        <g>
+          <circle cx="52" cy="190" r="4" fill="var(--line)"/>
+          <circle cx="68" cy="190" r="4" fill="var(--line)"/>
+          <circle cx="84" cy="190" r="4" fill="var(--line)"/>
+          <circle cx="100" cy="190" r="4" fill="var(--line)"/>
+          <circle cx="116" cy="190" r="4" fill="var(--line)"/>
+          <circle cx="132" cy="190" r="4" fill="var(--accent)"/>
+          <circle cx="148" cy="190" r="4" fill="var(--accent)"/>
+          <circle cx="164" cy="190" r="4" fill="var(--accent)"/>
+          <circle cx="180" cy="190" r="4" fill="var(--accent)"/>
+          <circle cx="220" cy="190" r="4" fill="var(--accent)"/>
+          <circle cx="236" cy="190" r="4" fill="var(--accent)"/>
+          <circle cx="252" cy="190" r="4" fill="var(--accent)"/>
+          <circle cx="268" cy="190" r="4" fill="var(--accent)"/>
+          <circle cx="284" cy="190" r="4" fill="var(--line)"/>
+          <circle cx="300" cy="190" r="4" fill="var(--line)"/>
+          <circle cx="316" cy="190" r="4" fill="var(--line)"/>
+          <circle cx="332" cy="190" r="4" fill="var(--line)"/>
+          <circle cx="348" cy="190" r="4" fill="var(--line)"/>
+        </g>
+      </g>
+      <circle cx="200" cy="190" r="5" fill="var(--warm)"/>
+      <!-- rotation arrow -->
+      <path d="M 330 70 A 175 175 0 0 1 372 160" fill="none" stroke="var(--warm)" stroke-width="2.5"/>
+      <polygon points="372,160 362,146 379,148" fill="var(--warm)"/>
+      <!-- angle arc -->
+      <line x1="200" y1="190" x2="330" y2="190" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 4"/>
+      <path d="M 260 190 A 60 60 0 0 0 253 162" fill="none" stroke="var(--warm)" stroke-width="2"/>
+      <text x="268" y="178" class="wrm mono" font-size="15">θ</text>
+      <!-- radius label -->
+      <text x="276" y="128" class="acc mono" font-size="13" transform="rotate(-28 276 128)">r</text>
+
+      <!-- explanation column -->
+      <g transform="translate(410 70)">
+        <text x="0" y="0" font-size="15" font-weight="600">1 · Gyro → angle θ</text>
+        <text x="0" y="20" font-size="12.5" class="mut">Where the staff points right now</text>
+        <text x="0" y="66" font-size="15" font-weight="600">2 · LED number → r</text>
+        <text x="0" y="86" font-size="12.5" class="mut">How far that LED is from the centre</text>
+        <text x="0" y="132" font-size="15" font-weight="600">3 · Colour = picture(r, θ)</text>
+        <text x="0" y="152" font-size="12.5" class="mut">Lit where the shape is, off elsewhere</text>
+        <text x="0" y="198" font-size="15" font-weight="600">4 · Repeat ~1000×/sec</text>
+        <text x="0" y="218" font-size="12.5" class="mut">Your eye joins the flashes</text>
+      </g>
+    </svg>
+    <figcaption>Each half of the staff passes over the shape twice per turn. That's why bold, high-contrast shapes on black work best: stars, rings, spirals, flowers, text round the edge.</figcaption>
+  </figure>
+
+  <p class="muted">Without the gyro the picture would stretch when you spin faster and squash when you slow down. With it, the shape stays put. Fast, steady spins show images best; slow contact rolls break them into fragments, so mix patterns and images.</p>
+
+  <!-- 2. INSIDE -->
+  <h2 id="inside"><span class="n">02</span>Inside the staff</h2>
+  <p>Put the heavy parts at the ends, one battery at each end, so the staff balances in the middle and rolls evenly. The LEDs run the full length on a stiff core bar, which takes the knocks so the strips don't bend.</p>
+
+  <figure class="fig wide">
+    <p class="swipe">Swipe sideways &rarr;</p>
+    <svg viewBox="0 0 680 300" role="img" aria-label="Side view of the staff layout and a cross-section">
+      <!-- tube -->
+      <rect x="40" y="60" width="600" height="60" rx="10" fill="none" stroke="var(--muted)" stroke-width="2"/>
+      <!-- end caps -->
+      <rect x="22" y="54" width="26" height="72" rx="10" fill="var(--warm)" fill-opacity=".85"/>
+      <rect x="632" y="54" width="26" height="72" rx="10" fill="var(--warm)" fill-opacity=".85"/>
+      <!-- core bar -->
+      <rect x="150" y="87" width="380" height="6" fill="var(--muted)"/>
+      <!-- strips -->
+      <rect x="150" y="76" width="380" height="10" rx="2" fill="var(--accent)" fill-opacity=".85"/>
+      <rect x="150" y="94" width="380" height="10" rx="2" fill="var(--accent)" fill-opacity=".85"/>
+      <!-- left end electronics -->
+      <rect x="54" y="70" width="44" height="40" rx="4" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+      <text x="76" y="94" text-anchor="middle" font-size="10" class="mono">18650</text>
+      <rect x="102" y="72" width="22" height="36" rx="3" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/>
+      <rect x="127" y="74" width="20" height="32" rx="3" fill="var(--card)" stroke="var(--accent)" stroke-width="1.5"/>
+      <!-- right end -->
+      <rect x="536" y="74" width="40" height="32" rx="3" fill="var(--card)" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <rect x="582" y="70" width="44" height="40" rx="4" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+      <text x="604" y="94" text-anchor="middle" font-size="10" class="mono">18650</text>
+      <!-- centre mark -->
+      <line x1="340" y1="40" x2="340" y2="140" stroke="var(--warm)" stroke-dasharray="3 4"/>
+      <text x="340" y="34" text-anchor="middle" font-size="11" class="wrm mono">balance point</text>
+
+      <!-- labels -->
+      <g font-size="11.5">
+        <line x1="35" y1="130" x2="35" y2="160" stroke="var(--muted)"/>
+        <text x="20" y="175">Rubber end cap</text>
+        <line x1="76" y1="112" x2="76" y2="196" stroke="var(--muted)"/>
+        <text x="60" y="212">Battery 1</text>
+        <line x1="113" y1="108" x2="113" y2="226" stroke="var(--muted)"/>
+        <text x="96" y="242">Charger + 5V boost</text>
+        <text x="96" y="256" class="mut" font-size="10.5">(USB-C through end cap)</text>
+        <line x1="137" y1="106" x2="150" y2="168" stroke="var(--muted)"/>
+        <text x="150" y="182">XIAO ESP32-S3 + gyro + level shifter</text>
+        <line x1="340" y1="104" x2="340" y2="200" stroke="var(--muted)"/>
+        <text x="330" y="214">2 LED strips, back to back</text>
+        <text x="330" y="228" class="mut" font-size="10.5">on an aluminium core bar</text>
+        <line x1="556" y1="106" x2="556" y2="160" stroke="var(--muted)"/>
+        <text x="500" y="175">Weights (trim balance)</text>
+        <line x1="604" y1="112" x2="604" y2="196" stroke="var(--muted)"/>
+        <text x="560" y="212">Battery 2</text>
+        <text x="340" y="282" text-anchor="middle" class="mut">Polycarbonate tube · 120–140 cm long · 30–32 mm wide</text>
+      </g>
+    </svg>
+  </figure>
+
+  <figure class="fig">
+    <svg viewBox="0 0 640 200" role="img" aria-label="Cross-section of the tube">
+      <circle cx="120" cy="100" r="80" fill="none" stroke="var(--muted)" stroke-width="10"/>
+      <circle cx="120" cy="100" r="68" fill="var(--night)" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/>
+      <rect x="85" y="96" width="70" height="8" fill="var(--muted)"/>
+      <rect x="82" y="82" width="76" height="13" rx="2" fill="var(--accent)" fill-opacity=".85"/>
+      <rect x="82" y="105" width="76" height="13" rx="2" fill="var(--accent)" fill-opacity=".85"/>
+      <circle cx="94" cy="88.5" r="3" fill="var(--ink)"/><circle cx="120" cy="88.5" r="3" fill="var(--ink)"/><circle cx="146" cy="88.5" r="3" fill="var(--ink)"/>
+      <circle cx="94" cy="111.5" r="3" fill="var(--ink)"/><circle cx="120" cy="111.5" r="3" fill="var(--ink)"/><circle cx="146" cy="111.5" r="3" fill="var(--ink)"/>
+      <!-- light rays -->
+      <g stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity=".7">
+        <line x1="120" y1="76" x2="120" y2="40"/><line x1="105" y1="78" x2="92" y2="46"/><line x1="135" y1="78" x2="148" y2="46"/>
+        <line x1="120" y1="124" x2="120" y2="160"/><line x1="105" y1="122" x2="92" y2="154"/><line x1="135" y1="122" x2="148" y2="154"/>
+      </g>
+      <g font-size="12.5">
+        <text x="250" y="48" font-weight="600">Cross-section</text>
+        <text x="250" y="76"><tspan class="acc">■</tspan> LED strip, facing out (both sides)</text>
+        <text x="250" y="100"><tspan class="mut">■</tspan> Aluminium flat bar ~12 × 2 mm</text>
+        <text x="250" y="124">○ Polycarbonate tube, ~2 mm wall</text>
+        <text x="250" y="148" class="mut">Pad gaps with thin foam so nothing rattles.</text>
+        <text x="250" y="168" class="mut">Clear or lightly frosted tube: sharper images.</text>
+      </g>
+    </svg>
+  </figure>
+
+  <!-- 3. WIRING -->
+  <h2 id="wiring"><span class="n">03</span>Wiring</h2>
+  <p>Both strips get the same signal, wired in parallel, so both sides show the same picture. Power goes into the strips at <b>both ends</b> so the far end isn't dimmer.</p>
+
+  <figure class="fig wide">
+    <p class="swipe">Swipe sideways &rarr;</p>
+    <svg viewBox="0 0 680 460" role="img" aria-label="Wiring diagram">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/>
+        </marker>
+      </defs>
+      <g font-size="12">
+        <!-- batteries -->
+        <rect x="20" y="30" width="130" height="80" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="85" y="56" text-anchor="middle" font-weight="600">2 × 18650</text>
+        <text x="85" y="74" text-anchor="middle" class="mut" font-size="11">in parallel (1 per end)</text>
+        <text x="85" y="94" text-anchor="middle" class="mono mut" font-size="11">3.0–4.2 V</text>
+
+        <!-- charger -->
+        <rect x="220" y="30" width="170" height="80" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="305" y="56" text-anchor="middle" font-weight="600">Charger + boost</text>
+        <text x="305" y="74" text-anchor="middle" class="mut" font-size="11">Type-C 15W module</text>
+        <text x="232" y="98" class="mono" font-size="10.5">B+ B−</text>
+        <text x="378" y="98" text-anchor="end" class="mono" font-size="10.5">OUT 5V</text>
+        <rect x="270" y="6" width="70" height="18" rx="4" fill="none" stroke="var(--muted)"/>
+        <text x="305" y="19" text-anchor="middle" class="mono mut" font-size="10">USB-C in</text>
+        <line x1="305" y1="24" x2="305" y2="30" stroke="var(--muted)"/>
+
+        <line x1="150" y1="70" x2="218" y2="70" stroke="var(--warm)" stroke-width="2.5" marker-end="url(#ar)"/>
+
+        <!-- 5V rail -->
+        <line x1="390" y1="70" x2="640" y2="70" stroke="var(--warm)" stroke-width="3"/>
+        <text x="645" y="74" class="wrm mono" font-size="11">5V</text>
+        <line x1="20" y1="440" x2="640" y2="440" stroke="var(--muted)" stroke-width="3"/>
+        <text x="645" y="444" class="mut mono" font-size="11">GND</text>
+        <text x="200" y="432" class="mut" font-size="10.5">All grounds joined together</text>
+
+        <!-- capacitor -->
+        <line x1="430" y1="70" x2="430" y2="110" stroke="var(--warm)" stroke-width="2"/>
+        <line x1="416" y1="110" x2="444" y2="110" stroke="var(--ink)" stroke-width="2.5"/>
+        <path d="M416 120 Q430 114 444 120" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+        <line x1="430" y1="118" x2="430" y2="440" stroke="var(--muted)" stroke-width="1.5"/>
+        <text x="450" y="118" font-size="11">1000 µF</text>
+
+        <!-- XIAO -->
+        <rect x="20" y="170" width="170" height="160" rx="8" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+        <text x="105" y="194" text-anchor="middle" font-weight="600">XIAO ESP32-S3</text>
+        <g class="mono" font-size="11">
+          <text x="30" y="222">5V</text>
+          <text x="30" y="246">D10 MOSI</text>
+          <text x="30" y="270">D8  SCK</text>
+          <text x="30" y="294">D4  SDA</text>
+          <text x="30" y="318">D5  SCL</text>
+          <text x="180" y="318" text-anchor="end">3V3</text>
+        </g>
+        <path d="M 52 218 L 52 140 L 400 140 L 400 70" fill="none" stroke="var(--warm)" stroke-width="2"/>
+
+        <!-- level shifter -->
+        <rect x="260" y="200" width="150" height="110" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="335" y="222" text-anchor="middle" font-weight="600">74AHCT125</text>
+        <text x="335" y="238" text-anchor="middle" class="mut" font-size="10.5">3.3 V → 5 V signal</text>
+        <text x="335" y="298" text-anchor="middle" class="mut mono" font-size="10">VCC 5V · OE pins → GND</text>
+        <line x1="190" y1="242" x2="258" y2="258" stroke="var(--accent)" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="190" y1="266" x2="258" y2="278" stroke="var(--accent)" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="380" y1="200" x2="380" y2="140" stroke="var(--warm)" stroke-width="2"/>
+
+        <!-- strips -->
+        <rect x="490" y="170" width="170" height="70" rx="8" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+        <text x="575" y="194" text-anchor="middle" font-weight="600">LED strip A</text>
+        <text x="575" y="212" text-anchor="middle" class="mono mut" font-size="10.5">5V · CLK · DATA · GND</text>
+        <text x="575" y="228" text-anchor="middle" class="mut" font-size="10.5">APA102 144/m</text>
+        <rect x="490" y="260" width="170" height="70" rx="8" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+        <text x="575" y="284" text-anchor="middle" font-weight="600">LED strip B</text>
+        <text x="575" y="302" text-anchor="middle" class="mono mut" font-size="10.5">same 4 wires</text>
+        <text x="575" y="318" text-anchor="middle" class="mut" font-size="10.5">back of the core bar</text>
+        <line x1="410" y1="258" x2="488" y2="214" stroke="var(--accent)" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="410" y1="268" x2="488" y2="292" stroke="var(--accent)" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="440" y="250" class="acc mono" font-size="10">CLK+DATA</text>
+        <line x1="600" y1="70" x2="600" y2="168" stroke="var(--warm)" stroke-width="2"/>
+        <line x1="640" y1="70" x2="640" y2="258" stroke="var(--warm)" stroke-width="2"/>
+        <text x="606" y="150" class="wrm" font-size="10">+ far end</text>
+
+        <!-- IMU -->
+        <rect x="20" y="360" width="170" height="56" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+        <text x="105" y="384" text-anchor="middle" font-weight="600">Gyro (BMI160)</text>
+        <text x="105" y="402" text-anchor="middle" class="mono mut" font-size="10.5">VIN 3V3 · SDA · SCL</text>
+        <line x1="120" y1="330" x2="120" y2="358" stroke="var(--accent)" stroke-width="2"/>
+        <line x1="150" y1="330" x2="150" y2="358" stroke="var(--accent)" stroke-width="2"/>
+      </g>
+    </svg>
+    <figcaption>Thick orange = 5V power (use 22 AWG). Cyan = signals (26 AWG). Every block also connects to GND. A JST plug on the battery wire works as the on/off switch: unplug it to turn off.</figcaption>
+  </figure>
+
+  <table class="pins">
+    <tr><th>XIAO pin</th><th>Goes to</th></tr>
+    <tr><td>5V</td><td>Boost module OUT+ (5V rail)</td></tr>
+    <tr><td>GND</td><td>Common ground</td></tr>
+    <tr><td>D10 (MOSI)</td><td>74AHCT125 input 1 → output → DATA on both strips</td></tr>
+    <tr><td>D8 (SCK)</td><td>74AHCT125 input 2 → output → CLK on both strips</td></tr>
+    <tr><td>D4 (SDA)</td><td>Gyro SDA</td></tr>
+    <tr><td>D5 (SCL)</td><td>Gyro SCL</td></tr>
+    <tr><td>3V3</td><td>Gyro VIN</td></tr>
+  </table>
+
+  <!-- 4. BUY -->
+  <h2 id="buy"><span class="n">04</span>AliExpress list</h2>
+  <p class="muted">Prices were seen on 13 Dec 2026 on the US store, in US$. They change by option, length and sale, and Thai prices will differ. Always pick the option named here.</p>
+
+  <ul class="parts">
+    <li class="part">
+      <div class="top"><b>APA102 / SK9822 LED strip</b><span class="qty">3 m</span></div>
+      <p>Pick <b>144 LEDs/m, IP30</b> (no silicone), 5V. Two strips of ~1.2 m, one per side. Not WS2812: too slow for drawing.</p>
+      <div class="links">
+        <a href="https://www.aliexpress.com/item/33026336855.html" target="_blank" rel="noopener">Option 1 ↗</a>
+        <a href="https://www.aliexpress.com/item/4001201679511.html" target="_blank" rel="noopener">Option 2 ↗</a>
+      </div>
+    </li>
+    <li class="part">
+      <div class="top"><b>Seeed XIAO ESP32-S3</b><span class="qty">1 (+1 spare)</span></div>
+      <p>The brain. Tiny enough to fit in the tube, fast, with Wi-Fi for uploading images. ~US$18.60 listed.</p>
+      <div class="links">
+        <a href="https://www.aliexpress.com/item/3256806801590776.html" target="_blank" rel="noopener">XIAO ESP32S3 ↗</a>
+        <a href="https://www.aliexpress.com/item/3256808047100037.html" target="_blank" rel="noopener">Alt store (pick S3) ↗</a>
+      </div>
+    </li>
+    <li class="part">
+      <div class="top"><b>Gyro: BMI160 module</b><span class="qty">2</span></div>
+      <p>Tracks the spin angle. ~US$2.31. It measures up to about 5½ turns per second; faster than that it maxes out. LSM6DS3 is the alternative, same limit.</p>
+      <div class="links">
+        <a href="https://www.aliexpress.com/item/3256807344115373.html" target="_blank" rel="noopener">BMI160 ↗</a>
+        <a href="https://www.aliexpress.com/item/3256812103363430.html" target="_blank" rel="noopener">LSM6DS3 ↗</a>
+      </div>
+    </li>
+    <li class="part">
+      <div class="top"><b>Charger + 5V boost, Type-C 15W 3A</b><span class="qty">2</span></div>
+      <p>Charges the cells over USB-C and makes 5V. ~US$1.33. Check its width fits inside your tube.</p>
+      <div class="links">
+        <a href="https://www.aliexpress.com/item/3256806674713599.html" target="_blank" rel="noopener">Module ↗</a>
+      </div>
+    </li>
+    <li class="part">
+      <div class="top"><b>18650 holder, single cell</b><span class="qty">2</span></div>
+      <p>Pick the <b>1X</b> option: one at each end. ~21 mm wide, so it needs a tube with ≥ 26 mm inside.</p>
+      <div class="links">
+        <a href="https://www.aliexpress.com/item/3256805509228026.html" target="_blank" rel="noopener">Holder ↗</a>
+      </div>
+    </li>
+    <li class="part">
+      <div class="top"><b>74AHCT125 level shifter</b><span class="qty">2</span></div>
+      <p>Lifts the 3.3V signal to 5V so the strips read it reliably. Buy the DIP chip.</p>
+      <div class="links">
+        <a href="https://www.aliexpress.com/w/wholesale-74ahct125.html" target="_blank" rel="noopener">Search ↗</a>
+      </div>
+    </li>
+    <li class="part">
+      <div class="top"><b>Capacitor 1000 µF, 10V+</b><span class="qty">2</span></div>
+      <p>Across 5V and GND near the strips. Smooths power spikes. ~US$1.67 a pack.</p>
+      <div class="links">
+        <a href="https://www.aliexpress.com/item/3256808435523380.html" target="_blank" rel="noopener">Capacitors ↗</a>
+      </div>
+    </li>
+    <li class="part">
+      <div class="top"><b>JST SM connectors</b><span class="qty">1 pack</span></div>
+      <p>2-pin for the battery (doubles as on/off), 4-pin for the strips.</p>
+      <div class="links">
+        <a href="https://www.aliexpress.com/item/3256801976502473.html" target="_blank" rel="noopener">JST SM 2–6 pin ↗</a>
+      </div>
+    </li>
+    <li class="part">
+      <div class="top"><b>Silicone wire</b><span class="qty">22 + 26 AWG</span></div>
+      <p>Soft, survives bending. 22 AWG for power, 26 AWG for signals.</p>
+      <div class="links">
+        <a href="https://www.aliexpress.com/item/3256809462652060.html" target="_blank" rel="noopener">Wire ↗</a>
+      </div>
+    </li>
+    <li class="part">
+      <div class="top"><b>Heat shrink kit</b><span class="qty">1</span></div>
+      <p>Cover every solder joint. ~US$1.33.</p>
+      <div class="links">
+        <a href="https://www.aliexpress.com/item/3256813079494213.html" target="_blank" rel="noopener">Heat shrink ↗</a>
+      </div>
+    </li>
+    <li class="part">
+      <div class="top"><b>Rubber end tips</b><span class="qty">2 (+spares)</span></div>
+      <p>Round chair-leg caps that slide over the tube end. Pick the size that matches your tube's outside width. Drill a slot in one for USB-C.</p>
+      <div class="links">
+        <a href="https://www.aliexpress.com/item/3256810038020723.html" target="_blank" rel="noopener">End caps ↗</a>
+      </div>
+    </li>
+  </ul>
+
+  <!-- 5. LOCAL -->
+  <h2 id="local"><span class="n">05</span>Buy in Thailand</h2>
+  <ul>
+    <li><b>Polycarbonate tube</b>, 120–140 cm, 30–32 mm outside, ~2 mm wall, clear or lightly frosted. From a plastics shop. Not acrylic: it shatters. Long tubes ship badly from China.</li>
+    <li><b>2 × protected 18650 cells</b>, same brand and batch, from a trusted Lazada/Shopee seller or Ban Mo market. Lithium often gets stuck in international shipping.</li>
+    <li><b>Aluminium flat bar</b>, ~12 × 2 mm, same length as the LED run. Hardware store.</li>
+    <li><b>Thin foam</b> and <b>steel washers</b> for padding and balancing.</li>
+    <li>Tools if you don't have them: soldering iron, solder, multimeter.</li>
+  </ul>
+
+  <!-- 6. SAFETY -->
+  <h2 id="safety"><span class="n">06</span>Safety</h2>
+  <div class="note"><b>Charge both cells to the same voltage before you connect them in parallel.</b> Two cells at different voltages dump current into each other. Check with a multimeter; within 0.05 V is fine.</div>
+  <ul>
+    <li>Cap brightness in the firmware (about ⅛). Full white on 288 LEDs would draw far more than the 3A module gives, and POV looks better dim anyway.</li>
+    <li>Pad and tape everything. Each catch and roll is an impact; loose cells or joints will break.</li>
+    <li>Don't charge it while it's closed up and unattended.</li>
+  </ul>
+
+  <p class="foot">Next step: the firmware (ESP32-S3 + APA102 + gyro, shapes, image upload over Wi-Fi)</p>
+</div>
+</body>
+</html>
