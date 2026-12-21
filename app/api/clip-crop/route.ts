@@ -12,9 +12,11 @@ import path from "node:path";
  *
  * Body: { file, ratio: "4x5" | "3x4" | "1x1" | "9x16" | "full", x, y, w, h (crop box as
  * fractions of the upright picture), start, end (seconds, optional),
- * overlays: [{ png: "data:image/png;base64,…", until?: seconds }] (optional) }.
+ * overlays: [{ png: "data:image/png;base64,…", until?: seconds, fps?, in?: [png…], out?: [png…] }] (optional) }.
  * The overlays (frame, hook text) are drawn by the page at the output size and
- * burned in on top; `until` shows one only for the first seconds of the cut.
+ * burned in on top. Without `until` one stays for the whole cut. With it, the overlay
+ * is its `in` frames, then `png` held, then its `out` frames (at `fps`), gone at `until`
+ * seconds: that is how the hook text animates in and out.
  */
 
 export const dynamic = "force-dynamic";
@@ -34,7 +36,8 @@ function run(cmd: string, args: string[]): Promise<string> {
   });
 }
 
-type Overlay = { png: string; until?: number };
+type Overlay = { png: string; until?: number; fps?: number; in?: string[]; out?: string[] };
+const isPng = (p: unknown) => typeof p === "string" && p.startsWith("data:image/png;base64,");
 
 export async function POST(req: Request) {
   if (process.env.NODE_ENV !== "development") return new Response("Not found", { status: 404 });
@@ -44,7 +47,8 @@ export async function POST(req: Request) {
   // Only a file that is in the folder, by its exact name: no paths.
   if (!b || typeof b.file !== "string" || !readdirSync(DIR).includes(b.file) ||
       !(b.ratio in RATIOS || b.ratio === "full") || nums.some((n) => !(n >= 0 && n <= 1)) ||
-      overlays.length > 4 || overlays.some((o) => typeof o?.png !== "string" || !o.png.startsWith("data:image/png;base64,")))
+      overlays.length > 4 || overlays.some((o) => !isPng(o?.png) ||
+        [o.in ?? [], o.out ?? []].some((q) => !Array.isArray(q) || q.length > 120 || !q.every(isPng))))
     return Response.json({ error: "Bad request" }, { status: 400 });
   const [x, y, w, h] = nums;
 
@@ -72,17 +76,38 @@ export async function POST(req: Request) {
   // HLG reference white (75 %), or the text would glare at full HDR peak.
   const tmp = mkdtempSync(path.join(os.tmpdir(), "clip-fx-"));
   const inputs: string[] = [];
+  const put = (file: string, png: string) => writeFileSync(path.join(tmp, file), Buffer.from(png.slice(png.indexOf(",") + 1), "base64"));
   let graph = `[0:v]crop=${cw}:${ch}:${cx}:${cy},scale=${outW}:${outH}:flags=lanczos,format=${hdr ? "yuv420p10le" : "yuv420p"}[b0]`;
+  let nIn = 1, nb = 0;
   overlays.forEach((o, i) => {
-    const f = path.join(tmp, `o${i}.png`);
-    writeFileSync(f, Buffer.from(o.png.slice(o.png.indexOf(",") + 1), "base64"));
-    inputs.push("-i", f);
-    const until = Number(o.until) > 0 ? `:enable='lt(t,${Number(o.until)})'` : "";
-    graph += `;[${i + 1}:v]scale=${outW}:${outH},format=rgba` + (hdr ? ",colorchannelmixer=rr=.75:gg=.75:bb=.75" : "") +
+    const until = Number(o.until) || 0, fps = Math.min(Math.max(Number(o.fps) || 30, 1), 60);
+    const pin = o.in ?? [], pout = o.out ?? [];
+    put(`o${i}.png`, o.png);
+    // Its parts, one input each: in frames, the still, out frames. Strung together below.
+    const parts: string[] = [];
+    const add = (args: string[]) => { inputs.push(...args); parts.push(`[${nIn++}:v]`); };
+    const seq = (pngs: string[], tag: string) => {
+      if (!pngs.length) return;
+      pngs.forEach((p, n) => put(`o${i}${tag}${String(n).padStart(3, "0")}.png`, p));
+      add(["-framerate", String(fps), "-i", path.join(tmp, `o${i}${tag}%03d.png`)]);
+    };
+    if (until > 0) {
+      seq(pin, "i");
+      const hold = until - (pin.length + pout.length) / fps;
+      if (hold > .001) add(["-loop", "1", "-framerate", String(fps), "-t", hold.toFixed(3), "-i", path.join(tmp, `o${i}.png`)]);
+      seq(pout, "o");
+    } else add(["-i", path.join(tmp, `o${i}.png`)]);
+    if (!parts.length) return;
+    const src = parts.length > 1
+      ? parts.map((p, k) => `${p}format=rgba,setsar=1[p${i}_${k}]`).join(";") + ";" +
+        parts.map((_, k) => `[p${i}_${k}]`).join("") + `concat=n=${parts.length}:v=1:a=0,`
+      : parts[0];
+    graph += `;${src}scale=${outW}:${outH},format=rgba` + (hdr ? ",colorchannelmixer=rr=.75:gg=.75:bb=.75" : "") +
       `,scale=out_color_matrix=${hdr ? "bt2020" : "bt709"}:out_range=tv,format=${hdr ? "yuva420p10le" : "yuva420p"}[o${i}]` +
-      `;[b${i}][o${i}]overlay=0:0:format=${hdr ? "yuv420p10" : "yuv420"}${until}[b${i + 1}]`;
+      `;[b${nb}][o${i}]overlay=0:0:format=${hdr ? "yuv420p10" : "yuv420"}${until > 0 ? ":eof_action=pass" : ""}[b${nb + 1}]`;
+    nb++;
   });
-  graph += `;[b${overlays.length}]format=${hdr ? "p010le" : "yuv420p"}[v]`;
+  graph += `;[b${nb}]format=${hdr ? "p010le" : "yuv420p"}[v]`;
 
   const start = Math.max(0, Number(b.start) || 0), end = Number(b.end) || 0;
   const edits = path.join(DIR, "edits");

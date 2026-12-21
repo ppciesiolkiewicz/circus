@@ -436,7 +436,7 @@ const CLIP_DIR = "/sober-performance-vid/";
   }
   list.classList.toggle("off", !here);
   note.textContent = here
-    ? "Tap a square to play it. In the big view, crop opens the editor: Instagram shape (4:5, 3:4, 1:1, 9:16 or full), trim (drag the orange ends), hook text and frame; Export saves it to edits/. ✕ marks a clip to delete (saved in this browser). Only on this laptop: not pushed, not on the live site."
+    ? "Tap a square to play it. In the big view, edit opens the editor: Instagram shape (4:5, 3:4, 1:1, 9:16 or full), trim (drag the orange ends), hook text with how long it stays and how it comes in and goes out, and frame; Export saves it to edits/. ✕ marks a clip to delete (saved in this browser). Only on this laptop: not pushed, not on the live site."
     : "The videos are only on Pio’s laptop (sober-performance-vid/, not pushed). Open this page from npm run dev to watch them.";
   list.innerHTML = groups.map(g => {
     const cs = g.files.map(f => byFile[f] || { file: f });
@@ -525,25 +525,24 @@ const CLIP_DIR = "/sober-performance-vid/";
     else if (e.key === "f" || e.key === "F") toggleFs();
     else if (e.key === "c" || e.key === "C") toggleCrop();
     else if (cropOn && e.key === " ") cv.paused ? cv.play() : cv.pause();
-    else if (cropOn && (e.key === "i" || e.key === "I")) cropCmd("in");
-    else if (cropOn && (e.key === "o" || e.key === "O")) cropCmd("out");
     else if (cropOn && (e.key === "," || e.key === ".")) cropCmd(e.key === "," ? "back" : "fwd");
     else return;
     e.preventDefault(); e.stopPropagation();
   }, true);  // capture: the video's own controls can't swallow the keys
 
-  // Crop: an Instagram frame over the clip. Drag it, zoom, pick in and out, Export.
-  // Export asks the dev server (app/api/clip-crop) to run ffmpeg: the file lands in
-  // sober-performance-vid/edits/. Each clip's frame is saved in localStorage pc-social-crops.
-  const box = cin.querySelector(".box"), cbar = cin.querySelector(".cropbar"), zoom = cbar.querySelector(".zoom"),
-        ctm = cbar.querySelector(".tm"), cst = cbar.querySelector(".st"),
-        cplay = cbar.querySelector('[data-c="play"]'), cropBtn = cin.querySelector('[data-a="crop"]');
+  // Editor: an Instagram frame over the clip, trim, hook text and frame. Export asks the dev
+  // server (app/api/clip-crop) to run ffmpeg: the file lands in sober-performance-vid/edits/.
+  // Each clip's frame, trim and text are saved in localStorage pc-social-crops.
+  const box = cin.querySelector(".box"), panel = cin.querySelector(".panel"), zoom = panel.querySelector(".zoom"),
+        ctm = cin.querySelector(".transport .tm"), cst = panel.querySelector(".st"),
+        cplay = cin.querySelector('[data-c="play"]'), cropBtn = cin.querySelector('[data-a="crop"]');
   const RATIO = { "4x5": 4 / 5, "3x4": 3 / 4, "1x1": 1, "9x16": 9 / 16 };  // "full": the picture's own shape
   const crops = JSON.parse(localStorage.getItem("pc-social-crops") || "{}");
   const saveCrops = () => localStorage.setItem("pc-social-crops", JSON.stringify(crops));
   let cropOn = false;
   const crop = () => crops[order[at].f] ||= { ratio: "4x5", zoom: 1, cx: .5, cy: .5, start: 0, end: 0 };
   const sec = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+  const cutLen = c => Math.max(0, (c.end || cv.duration || 0) - c.start);
   // The frame as fractions of the picture, kept inside it (its centre moves back in if needed).
   const frame = c => {
     const W = cv.videoWidth, H = cv.videoHeight; if (!W) return null;
@@ -559,12 +558,11 @@ const CLIP_DIR = "/sober-performance-vid/";
   };
   function drawCrop() {
     cin.classList.toggle("cropping", cropOn); cropBtn.classList.toggle("on", cropOn);
+    cv.controls = !cropOn;  // the editor has its own transport and trim bar
     if (!cropOn || at < 0) return;
     const c = crop(), f = frame(c);
-    cbar.querySelectorAll("[data-r]").forEach(b => b.classList.toggle("on", b.dataset.r === c.ratio));
+    panel.querySelectorAll(".shape [data-r]").forEach(b => b.classList.toggle("on", b.dataset.r === c.ratio));
     zoom.value = c.zoom;
-    const end = c.end || cv.duration || 0;
-    ctm.textContent = `${sec(c.start)} → ${sec(end)} · ${(end - c.start).toFixed(1)} s`;
     box.style.visibility = f ? "" : "hidden"; if (!f) return;
     const p = pic();
     Object.assign(box.style, { left: p.left + f.x * p.w + "px", top: p.top + f.y * p.h + "px", width: f.w * p.w + "px", height: f.h * p.h + "px" });
@@ -572,14 +570,9 @@ const CLIP_DIR = "/sober-performance-vid/";
   }
   function toggleCrop() { cropOn = !cropOn; drawCrop(); if (cropOn) showLook(); }
   function cropCmd(a) {
-    const c = crop(), t = Math.round(cv.currentTime * 10) / 10;
     if (a === "play") cv.paused ? cv.play() : cv.pause();
-    if (a === "back" || a === "fwd") { cv.pause(); cv.currentTime = Math.max(0, cv.currentTime + (a === "back" ? -1 : 1) / 30); return; }
-    if (a === "in") { c.start = t; if (c.end && c.end <= t) c.end = 0; }
-    if (a === "out") { if (t > c.start) c.end = t; }
-    if (a === "all") { c.start = 0; c.end = 0; }
-    if (a === "export") return exportCrop();
-    saveCrops(); drawCrop();
+    if (a === "back" || a === "fwd") { cv.pause(); cv.currentTime = Math.max(0, cv.currentTime + (a === "back" ? -1 : 1) / 30); }
+    if (a === "export") exportCrop();
   }
   async function exportCrop() {
     const f = order[at].f, c = crop(), fr = frame(c); if (!fr) return;
@@ -593,11 +586,7 @@ const CLIP_DIR = "/sober-performance-vid/";
                              : `Failed: ${esc(j.error || "")}`;
     } catch (e) { cst.textContent = "Failed: is npm run dev running?"; }
   }
-  cbar.addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.r) { crop().ratio = b.dataset.r; saveCrops(); drawCrop(); }
-    if (b.dataset.c) cropCmd(b.dataset.c);
-  });
+  cin.querySelector(".transport").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (b) cropCmd(b.dataset.c); });
   zoom.addEventListener("input", () => { crop().zoom = +zoom.value; drawCrop(); });
   zoom.addEventListener("change", saveCrops);
   box.addEventListener("wheel", e => {
@@ -611,13 +600,24 @@ const CLIP_DIR = "/sober-performance-vid/";
     const up = () => { box.removeEventListener("pointermove", move); box.removeEventListener("pointerup", up); saveCrops(); };
     box.addEventListener("pointermove", move); box.addEventListener("pointerup", up);
   });
+  box.addEventListener("click", () => { if (!moved) cropCmd("play"); });
+  let moved = false;
+  box.addEventListener("pointerdown", e => { const x = e.clientX, y = e.clientY; moved = false;
+    const m = ev => { if (Math.abs(ev.clientX - x) + Math.abs(ev.clientY - y) > 4) moved = true; };
+    box.addEventListener("pointermove", m); box.addEventListener("pointerup", () => box.removeEventListener("pointermove", m), { once: true }); });
   cv.addEventListener("loadedmetadata", () => { if (cropOn && crop().start) cv.currentTime = crop().start; drawCrop(); });
-  // Playhead, and loop in → out while editing.
+  // Every frame while editing: playhead, time, loop the cut, and the hook text as it is at
+  // this moment of the cut (timing and animation), the same drawing the export uses.
+  let txKey = "", tmTxt = "";
   function tick() {
     if (cropOn && !cin.hidden && cv.duration) {
-      const c = crop();
-      if (!cv.paused && !dragging && c.end && cv.currentTime >= c.end) cv.currentTime = c.start;
+      const c = crop(), end = c.end || cv.duration;
+      if (!cv.paused && !dragging && (cv.currentTime >= end - .01 || cv.currentTime < c.start - .05)) cv.currentTime = c.start;
       ph.style.left = cv.currentTime / cv.duration * 100 + "%";
+      const tm = `${sec(cv.currentTime)}   cut ${sec(c.start)} → ${sec(end)} · ${(end - c.start).toFixed(1)} s`;
+      if (tm !== tmTxt) ctm.textContent = tmTxt = tm;
+      const st = (c.text || "").trim() ? textAt(c, cv.currentTime - c.start) : null, key = fxKey + JSON.stringify(st);
+      if (key !== txKey) { txKey = key; paintText(tx.getContext("2d"), tx.width, tx.height, c, st); }
     }
     requestAnimationFrame(tick);
   }
@@ -625,6 +625,7 @@ const CLIP_DIR = "/sober-performance-vid/";
 
   // Trim: drag the orange ends; tap or drag elsewhere on the bar to move the playhead.
   const trim = cin.querySelector(".trim"), tsel = trim.querySelector(".sel"), ph = trim.querySelector(".ph"),
+        ttxt = trim.querySelector(".txt"),
         hIn = trim.querySelector('[data-h="start"]'), hOut = trim.querySelector('[data-h="end"]');
   let dragging = false;
   function drawTrim() {
@@ -632,6 +633,10 @@ const CLIP_DIR = "/sober-performance-vid/";
     const c = crop(), a = c.start / d * 100, b = (c.end || d) / d * 100;
     Object.assign(tsel.style, { left: a + "%", width: b - a + "%" });
     hIn.style.left = a + "%"; hOut.style.left = b + "%";
+    const T = textTime(c), w = T.u / d * 100, fi = T.nin / FPS / T.u * 100, fo = 100 - T.nout / FPS / T.u * 100;
+    ttxt.hidden = !(c.text || "").trim() || !T.u;
+    Object.assign(ttxt.style, { left: a + "%", width: w + "%",
+      background: `linear-gradient(90deg, transparent, var(--gold) ${fi}%, var(--gold) ${fo}%, transparent)` });
   }
   trim.addEventListener("pointerdown", e => {
     const d = cv.duration; if (!d) return;
@@ -668,15 +673,17 @@ const CLIP_DIR = "/sober-performance-vid/";
     { id: "marker", name: "Permanent Marker", w: 400, fam: '"PC Marker"', ls: 0 },
   ];
   const COLS = ["#fff3e2", "#ffffff", "#f2c46d", "#ff8a3d", "#111111"];
-  const look = Object.assign({ font: "avenir", size: 96, color: COLS[0], eff: "glow", until: 0, frame: "ticks" },
+  const ANIMS = [["none", "none"], ["fade", "fade"], ["rise", "rise"], ["pop", "pop"], ["blur", "blur"], ["type", "type on"], ["flicker", "fire flicker"]];
+  const look = Object.assign({ font: "avenir", size: 96, color: COLS[0], eff: "glow", until: 0, frame: "ticks", ain: "fade", aout: "fade", adur: .6 },
                              JSON.parse(localStorage.getItem("pc-social-look") || "{}"));
   const saveLook = () => localStorage.setItem("pc-social-look", JSON.stringify(look));
-  const fx = box.querySelector("canvas.fx"), fxbar = cin.querySelector(".fxbar"), hook = fxbar.querySelector(".hook"),
-        fFont = fxbar.querySelector(".font"), fSize = fxbar.querySelector(".size"), fTy = fxbar.querySelector(".ty"),
-        fCols = fxbar.querySelector(".cols"), fEff = fxbar.querySelector(".eff"), fUntil = fxbar.querySelector(".until"),
-        fFrm = fxbar.querySelector(".frm");
+  const fx = box.querySelector("canvas.fx"), tx = box.querySelector("canvas.tx"), hook = panel.querySelector(".hook"),
+        fFont = panel.querySelector(".font"), fSize = panel.querySelector(".size"), fTy = panel.querySelector(".ty"),
+        fCols = panel.querySelector(".cols"), fFrm = panel.querySelector(".frm"),
+        fIn = panel.querySelector(".ain"), fOut = panel.querySelector(".aout");
   fFont.innerHTML = FONTS.map(f => `<option value="${f.id}">${f.name}</option>`).join("");
   fCols.innerHTML = COLS.map(c => `<button data-col="${c}" style="background:${c}" title="${c}"></button>`).join("");
+  fIn.innerHTML = fOut.innerHTML = ANIMS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
   const font = () => FONTS.find(f => f.id === look.font) || FONTS[0];
   const css = (F, px) => `${F.it ? "italic " : ""}${F.w} ${px}px ${F.fam}, sans-serif`;
   const even = n => Math.max(2, Math.round(n / 2) * 2);
@@ -708,8 +715,11 @@ const CLIP_DIR = "/sober-performance-vid/";
     if (kind === "border") { g.globalAlpha = .75; g.lineWidth = 2 * k; const i = 28 * k; g.strokeRect(i, i, W - 2 * i, H - 2 * i); }
     g.restore();
   }
-  function drawText(g, W, H, text, ty) {
-    const lines = text.split("\n").map(l => l.trim()).filter(Boolean); if (!lines.length) return;
+  const hookLines = text => text.split("\n").map(l => l.trim()).filter(Boolean);
+  // The text; `chars` limits how many letters show (type on). Lines are placed as if whole,
+  // so typing never shifts them.
+  function drawText(g, W, H, text, ty, chars = Infinity) {
+    const lines = hookLines(text); if (!lines.length) return;
     const F = font();
     let px = look.size * Math.min(W, H) / 1080;
     const set = () => { g.font = css(F, px); g.letterSpacing = F.ls * px + "px"; };
@@ -717,16 +727,20 @@ const CLIP_DIR = "/sober-performance-vid/";
     const widest = Math.max(...lines.map(l => g.measureText(l).width));
     if (widest > W * .86) { px *= W * .86 / widest; set(); }  // too long: shrink to fit
     const lh = px * 1.12, y0 = ty * H - lh * (lines.length - 1) / 2, k = px / 96;
-    g.save(); g.textAlign = "center"; g.textBaseline = "middle";
+    const shown = [];
+    for (const l of lines) { const n = Math.max(0, Math.min(l.length, chars)); chars -= l.length; shown.push(l.slice(0, n)); }
+    const left = lines.map(l => W / 2 - g.measureText(l).width / 2);
+    g.save(); g.textAlign = "left"; g.textBaseline = "middle";
     if (look.eff === "box") {
       g.fillStyle = look.color === "#111111" ? "rgba(255,248,240,.85)" : "rgba(12,9,9,.58)";
-      lines.forEach((l, i) => {
-        const w = g.measureText(l).width + px * .6;
-        g.beginPath(); g.roundRect(W / 2 - w / 2, y0 + i * lh - lh / 2, w, lh, px * .18); g.fill();
+      shown.forEach((l, i) => {
+        if (!l) return;
+        const w = g.measureText(l).width;
+        g.beginPath(); g.roundRect(left[i] - px * .3, y0 + i * lh - lh / 2, w + px * .6, lh, px * .18); g.fill();
       });
     }
     g.fillStyle = look.color;
-    const put = () => lines.forEach((l, i) => g.fillText(l, W / 2, y0 + i * lh));
+    const put = () => shown.forEach((l, i) => l && g.fillText(l, left[i], y0 + i * lh));
     if (look.eff === "glow") {  // as on the post 1 cover: soft fire around the letters
       g.shadowColor = "rgba(255,110,20,.9)"; g.shadowBlur = 34 * k; put(); put();
       g.shadowColor = "rgba(255,190,110,.8)"; g.shadowBlur = 10 * k; put();
@@ -735,44 +749,108 @@ const CLIP_DIR = "/sober-performance-vid/";
     } else put();
     g.restore();
   }
+  // Text timing, in whole frames at 30 fps from the start of the cut: the in animation, the
+  // text held still, the out animation, gone at `u` seconds. Preview and export both use this.
+  const FPS = 30;
+  function textTime(c) {
+    const L = cutLen(c), u = Math.min(+look.until > 0 ? +look.until : L, L);
+    let din = look.ain === "none" ? 0 : +look.adur, dout = look.aout === "none" ? 0 : +look.adur;
+    if (din + dout > u) { const k = u / (din + dout || 1); din *= k; dout *= k; }
+    return { u, nin: Math.round(din * FPS), nout: Math.round(dout * FPS) };
+  }
+  // How the text looks at one point of an animation: p goes 0 → 1, n is the frame number.
+  // a = opacity, dy = shift (part of the height), s = scale, blur (px at 1080), show = part of the letters.
+  const SOLID = { a: 1, dy: 0, s: 1, blur: 0, show: 1 };
+  const rnd = n => { const x = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };
+  function anim(kind, dir, p, n) {
+    const into = dir === "in", v = into ? 1 - (1 - p) ** 3 : 1 - p ** 3, sg = into ? 1 : -1;
+    const backOut = q => 1 + 2.7 * (q - 1) ** 3 + 1.7 * (q - 1) ** 2;
+    const st = {
+      fade: { a: v },
+      rise: { a: v, dy: (1 - v) * .07 * sg },
+      pop: into ? { a: Math.min(1, p * 2.5), s: .55 + .45 * backOut(p) } : { a: v, s: 1 + (1 - v) * .3 },
+      blur: { a: v, blur: (1 - v) * 30 },
+      type: { show: into ? p : 1 - p },
+      flicker: (() => { const q = into ? p : 1 - p; return { a: rnd(n) < q * 1.3 ? .5 + .5 * rnd(n + 99) : .08 * rnd(n + 7) }; })(),
+    }[kind];
+    return { ...SOLID, ...st };
+  }
+  function textAt(c, t) {
+    const T = textTime(c);
+    if (t < 0 || t >= T.u - 1e-3) return null;
+    const n = Math.floor(t * FPS + 1e-6), o = n - (Math.round(T.u * FPS) - T.nout);
+    if (n < T.nin) return anim(look.ain, "in", n / T.nin, n);
+    if (T.nout && o >= 0) return anim(look.aout, "out", o / T.nout, o);
+    return SOLID;
+  }
+  // The still text is drawn once into its own canvas; an animation frame moves, scales,
+  // blurs and fades that picture (type on draws the letters itself).
+  let still = null, stillKey = "";
+  function paintText(g, W, H, c, st) {
+    g.clearRect(0, 0, W, H); if (!st || !st.a) return;
+    const ty = c.ty ?? .32;
+    if (st.show < 1) { drawText(g, W, H, c.text, ty, Math.floor(st.show * hookLines(c.text).join("").length)); return; }
+    const key = JSON.stringify([W, H, c.text, ty, look.font, look.size, look.color, look.eff]);
+    if (key !== stillKey) {
+      still ||= document.createElement("canvas"); still.width = W; still.height = H;
+      drawText(still.getContext("2d"), W, H, c.text, ty); stillKey = key;
+    }
+    const k = Math.min(W, H) / 1080, cy = ty * H;
+    g.save(); g.globalAlpha = st.a;
+    if (st.blur > .2) g.filter = `blur(${(st.blur * k).toFixed(1)}px)`;
+    g.translate(W / 2, cy + st.dy * H); g.scale(st.s, st.s); g.translate(-W / 2, -cy);
+    g.drawImage(still, 0, 0); g.restore();
+  }
   let fxKey = "";
   const fontReady = () => document.fonts.load(css(font(), 100), "Ag·");
   function drawFx() {
     if (!cropOn || at < 0) return;
     const c = crop(), f = frame(c); if (!f) return;
-    const [W, H] = outSize(c, f), key = JSON.stringify([W, H, c.text, c.ty, look]);
+    const [W, H] = outSize(c, f), key = JSON.stringify([W, H, c.text, c.ty, look, c.start, c.end]);
     if (key === fxKey) return; fxKey = key;  // dragging the box changes nothing drawn
-    if (fx.width !== W || fx.height !== H) { fx.width = W; fx.height = H; }
+    for (const k of [fx, tx]) if (k.width !== W || k.height !== H) { k.width = W; k.height = H; }
     const g = fx.getContext("2d"); g.clearRect(0, 0, W, H);
-    drawFrame(g, W, H); drawText(g, W, H, c.text || "", c.ty ?? .32);
+    drawFrame(g, W, H); stillKey = "";  // tick() repaints the text
     box.classList.toggle("fxon", look.frame !== "none" || !!(c.text || "").trim());
+    drawTrim();
   }
-  // The PNGs for the export: frame for the whole cut, text for its first seconds if asked.
+  // The PNGs for the export: the frame for the whole cut; the text as its in frames, one
+  // still held, and its out frames (app/api/clip-crop strings them together at 30 fps).
   async function overlays(c, f) {
     await fontReady();
     const [W, H] = outSize(c, f), out = [];
-    const layer = (draw, until) => {
-      const cv2 = document.createElement("canvas"); cv2.width = W; cv2.height = H;
-      draw(cv2.getContext("2d")); out.push({ png: cv2.toDataURL("image/png"), until });
-    };
-    if (look.frame !== "none") layer(g => drawFrame(g, W, H), 0);
-    if ((c.text || "").trim()) layer(g => drawText(g, W, H, c.text, c.ty ?? .32), +look.until || 0);
+    const png = draw => { const k = document.createElement("canvas"); k.width = W; k.height = H; draw(k.getContext("2d")); return k.toDataURL("image/png"); };
+    if (look.frame !== "none") out.push({ png: png(g => drawFrame(g, W, H)) });
+    if ((c.text || "").trim()) {
+      const T = textTime(c), seq = (kind, dir, N) => Array.from({ length: N }, (_, i) => png(g => paintText(g, W, H, c, anim(kind, dir, i / N, i))));
+      out.push({ png: png(g => paintText(g, W, H, c, SOLID)), until: T.u, fps: FPS,
+                 in: seq(look.ain, "in", T.nin), out: seq(look.aout, "out", T.nout) });
+    }
     return out;
   }
   function showLook() {
     const c = at >= 0 ? crop() : {};
     if (document.activeElement !== hook) hook.value = c.text || "";
     fTy.value = c.ty ?? .32;
-    fFont.value = look.font; fSize.value = look.size; fEff.value = look.eff; fUntil.value = look.until; fFrm.value = look.frame;
+    fFont.value = look.font; fSize.value = look.size; fFrm.value = look.frame; fIn.value = look.ain; fOut.value = look.aout;
     fCols.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.col === look.color));
+    for (const k of ["eff", "until", "adur"])
+      panel.querySelectorAll(`.seg.${k} button`).forEach(b => b.classList.toggle("on", b.dataset.v == look[k]));
     fontReady().then(() => { fxKey = ""; drawFx(); });
   }
   hook.addEventListener("input", () => { crop().text = hook.value; saveCrops(); drawFx(); });
   fTy.addEventListener("input", () => { crop().ty = +fTy.value; saveCrops(); drawFx(); });
   fSize.addEventListener("input", () => { look.size = +fSize.value; saveLook(); drawFx(); });
-  for (const [el, key] of [[fFont, "font"], [fEff, "eff"], [fUntil, "until"], [fFrm, "frame"]])
-    el.addEventListener("change", () => { look[key] = key === "until" ? +el.value : el.value; saveLook(); showLook(); });
-  fCols.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; look.color = b.dataset.col; saveLook(); showLook(); });
+  for (const [el, key] of [[fFont, "font"], [fFrm, "frame"], [fIn, "ain"], [fOut, "aout"]])
+    el.addEventListener("change", () => { look[key] = el.value; saveLook(); showLook(); });
+  panel.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.r) { crop().ratio = b.dataset.r; saveCrops(); drawCrop(); }
+    if (b.dataset.c) cropCmd(b.dataset.c);
+    if (b.dataset.col) { look.color = b.dataset.col; saveLook(); showLook(); }
+    const seg = b.closest(".seg")?.classList[1];
+    if (seg && seg !== "shape") { look[seg] = seg === "eff" ? b.dataset.v : +b.dataset.v; saveLook(); showLook(); }
+  });
   cv.addEventListener("play", () => cplay.textContent = "❚❚");
   cv.addEventListener("pause", () => cplay.textContent = "▶");
   addEventListener("resize", drawCrop);
