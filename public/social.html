@@ -255,7 +255,7 @@ How many drops do you think it took? 😅
   <div class="trim" title="Drag the orange ends to trim · tap to jump"><div class="sel"></div><div class="h" data-h="start"></div><div class="h" data-h="end"></div><div class="ph"></div></div>
   <div class="cropbar"><button data-r="4x5" title="Feed post, 1080×1350">4:5</button><button data-r="3x4" title="Profile grid, 1080×1440">3:4</button><button data-r="1x1" title="Square, 1080×1080">1:1</button><button data-r="9x16" title="Reel, 1080×1920">9:16</button><button data-r="full" title="No crop: the whole picture">full</button>
   <label>zoom <input type="range" class="zoom" min="1" max="4" step="0.05"></label>
-  <button data-c="play" title="Play / pause (space)">▶</button>
+  <button data-c="back" title="One frame back (,)">‹ frame</button><button data-c="play" title="Play / pause (space)">▶</button><button data-c="fwd" title="One frame on (.)">frame ›</button>
   <button data-c="in" title="Start here (I)">in</button><button data-c="out" title="End here (O)">out</button><button data-c="all" title="Whole clip">whole</button><span class="tm"></span>
   <button data-c="export" class="go" title="Save to sober-performance-vid/edits/">Export</button><span class="st"></span></div>
   <div class="fxbar"><textarea class="hook" rows="1" placeholder="Hook text (Enter = new line)" title="Burned into the export. Empty = no text."></textarea>
@@ -493,7 +493,7 @@ const CLIP_DIR = "/sober-performance-vid/";
     else if (cropOn && e.key === " ") cv.paused ? cv.play() : cv.pause();
     else if (cropOn && (e.key === "i" || e.key === "I")) cropCmd("in");
     else if (cropOn && (e.key === "o" || e.key === "O")) cropCmd("out");
-    else if (cropOn && (e.key === "," || e.key === ".")) { cv.pause(); cv.currentTime = Math.max(0, cv.currentTime + (e.key === "," ? -1 : 1) / 30); }
+    else if (cropOn && (e.key === "," || e.key === ".")) cropCmd(e.key === "," ? "back" : "fwd");
     else return;
     e.preventDefault(); e.stopPropagation();
   }, true);  // capture: the video's own controls can't swallow the keys
@@ -540,6 +540,7 @@ const CLIP_DIR = "/sober-performance-vid/";
   function cropCmd(a) {
     const c = crop(), t = Math.round(cv.currentTime * 10) / 10;
     if (a === "play") cv.paused ? cv.play() : cv.pause();
+    if (a === "back" || a === "fwd") { cv.pause(); cv.currentTime = Math.max(0, cv.currentTime + (a === "back" ? -1 : 1) / 30); return; }
     if (a === "in") { c.start = t; if (c.end && c.end <= t) c.end = 0; }
     if (a === "out") { if (t > c.start) c.end = t; }
     if (a === "all") { c.start = 0; c.end = 0; }
