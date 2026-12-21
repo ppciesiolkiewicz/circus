@@ -55,17 +55,31 @@ h2, h3, .post { scroll-margin-top: 56px; }
 .steps { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 12px; }
 .steps button { font: .75rem var(--mono); background: none; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; cursor: pointer; }
 .steps button.done { background: var(--ember); border-color: var(--ember); color: var(--night); }
+.post .card { background: var(--night); }
+.post ol { padding-left: 22px; }
+/* Two pages: Plan (calendar) and Research. Nav shows the tabs and the open page's sections. */
+nav.top .tab { flex: none; font: 500 .8rem var(--mono); background: none; color: var(--ink); border: 1px solid var(--line); border-radius: 99px; padding: 4px 11px; cursor: pointer; }
+nav.top .tab.on { border-color: var(--ember); color: var(--ember); }
+nav.top .sep { flex: none; width: 1px; background: var(--line); margin: 3px 4px; }
+.page { display: none; }
+body[data-page="plan"] .page[data-page="plan"], body[data-page="research"] .page[data-page="research"] { display: block; }
+body[data-page="plan"] nav.top a[data-page="research"], body[data-page="research"] nav.top a[data-page="plan"] { display: none; }
+.page > h2:first-child { margin-top: 18px; }
 </style>
 </head>
-<body>
+<body data-page="plan">
 <nav class="top"><div>
-  <a href="#plan">Plan</a><a href="#post-1">Post 1</a><a href="#post-2">Post 2</a><a href="#edit">Edit</a><a href="#captions">Captions</a><a href="#account">Account</a><a href="#others">Others</a><a href="#ideas">Ideas</a><a href="#rules">Rules</a><a class="book" href="/book.html">Book</a>
+  <button class="tab" data-page="plan">Plan</button><button class="tab" data-page="research">Research</button><span class="sep"></span>
+  <a data-page="plan" href="#plan">Calendar</a><a data-page="plan" href="#post-1">Post 1</a><a data-page="plan" href="#post-2">Post 2</a><a data-page="plan" href="#ideas">Ideas</a><a data-page="plan" href="#rules">Rules</a>
+  <a data-page="research" href="#research">Account</a><a data-page="research" href="#others">Others</a><a data-page="research" href="#takeaways">Takeaways</a>
+  <a class="book" href="/book.html">Book</a>
 </div></nav>
 <main>
 <h1>@pio.flow on Instagram</h1>
-<p class="muted">Checked 21 Dec 2026. Reels from Instagram search and the last reels of @pio.flow. No follower counts. <span class="add">Gold</span> text is proposed: rewrite or delete it.</p>
+<p class="muted"><span class="add">Gold</span> text is proposed: rewrite or delete it.</p>
 
-<h2 id="plan">Plan</h2>
+<section class="page" data-page="plan">
+<h2 id="plan">Calendar</h2>
 <p class="muted">Two posts first. Tap the steps to track them (saved in this browser). Post between 18:00 and 20:00.</p>
 
 <div class="post" id="post-1">
@@ -82,7 +96,41 @@ h2, h3, .post { scroll-margin-top: 56px; }
   </table>
   <span class="lbl">Sound</span>Real show sound: <i>Sober</i> + the crowd. Add <i>Sober</i> from the Instagram music at volume 0–low, for the song label.
   <span class="lbl">Cover</span>Dragon staff frame, <span class="add">“SOBER · fire”</span> in the middle square.
-  <span class="lbl">Caption</span>Pick one from <a href="#captions">Captions</a>. Edit steps in <a href="#edit">Edit</a>.
+  <span class="lbl" id="captions">Caption: pick one</span>
+<div class="card"><span class="tag">short</span> Closest to how you write now.
+<pre class="add">Last night at @paradise.circus. Dragon staff, contact staff 🔥
+🎵 Sober – Earl St. Clair
+Thursday and Sunday, 8:30pm, Pai.
+
+#dragonstaff #contactstaff #fireperformer #paithailand</pre></div>
+<div class="card"><span class="tag">question</span> Gets comments.
+<pre class="add">Dragon staff or contact staff: which one should I do more of?
+Listen to the crowd at the end 🔥
+
+🎵 Sober – Earl St. Clair
+Paradise Circus, Pai 🎪
+#dragonstaff #contactstaff #flowarts #firespinning</pre></div>
+<div class="card"><span class="tag">honest</span> Behind the scenes, sounds most like a person.
+<pre class="add">Six months ago I could not roll a contact staff. Last night, on fire, in front of people, and they screamed.
+Still drop sometimes. Not in this video 😅
+
+🎵 Sober – Earl St. Clair
+#contactstaff #dragonstaff #fireperformer #pai</pre>
+<small>Only if it's true. Change the months.</small></div>
+<p>I'd start with the <b>question</b> one: comments help, and people in flow arts like to name tricks.</p>
+  <span class="lbl" id="edit">Edit: post it or edit it?</span>
+<p>Post it with a light edit (about 10 minutes in the Instagram editor). Don't do a big edit. In this niche the biggest reels are raw clips: <a href="https://www.instagram.com/reel/Dg1gWkYRlGm/">a fire train, 95k plays</a>, 35 seconds, with only hashtags as the caption.</p>
+<ol>
+  <li><b>Start on the best second.</b> Cut the lighting up, walking in and the first slow spins. The first frame must already show fire moving.</li>
+  <li><b>Trim to 15–35 seconds.</b> End just after your best trick, or on a clean stop, so it loops well.</li>
+  <li><b>Vertical 9:16.</b> Crop so you and both props are in the middle, with space at top and bottom for text and buttons.</li>
+  <li><b>Keep it dark.</b> Don't make it brighter: black around the fire is what looks good. Use a little more contrast if anything.</li>
+  <li><b>Sound: keep the real sound from the show.</b> The crowd reacts strongly, and that is proof on the clip that the act works: <i>Sober</i> (Earl St. Clair) plus people shouting. Don't put another track on top. Also add <i>Sober</i> from the Instagram music and set its start to match the act, then open the volume controls: original sound up, music low or at 0. The reel then shows “Sober · Earl St. Clair” under your name, which credits him and links to the song, and the crowd stays. Name the song in the caption too.</li>
+  <li><b>One line of text on screen</b> in the first 2 seconds, e.g. <span class="add">“dragon staff → contact staff”</span> or <span class="add">“last night at Paradise Circus”</span> or <span class="add">“wait for the crowd”</span>. Optional: the fire is the hook.</li>
+  <li><b>Tag people:</b> the venue (@paradise.circus, @paradise.spotlight), whoever filmed it, and Earl St. Clair for <i>Sober</i>. Send a <b>Collab</b> invite to @paradise.circus, so the reel shows on their page too.</li>
+  <li><b>Cover: yes, but light.</b> A real frame with the biggest fire shape (dragon staff open wide is best), plus 2–3 words in one font, e.g. <span class="add">“SOBER · fire”</span>. Keep the text in the middle square: the grid cuts the top and bottom. No heavy design: in the feed the video plays, so the cover mostly matters on your profile. Use the same style on every cover and your grid looks like one show.</li>
+  <li><b>Collab, not Trial Reel.</b> A Trial Reel (shown to non-followers first) can’t be a Collab, so you choose one. Here the Collab with @paradise.circus is worth more. Keep Trial Reels for posts without a partner, like the looper.</li>
+</ol>
   <div class="steps" data-post="1"></div>
 </div>
 
@@ -114,80 +162,8 @@ How many drops do you think it took? 😅
   <div class="steps" data-post="2"></div>
 </div>
 
-<h2 id="edit">Post 1: post it or edit it?</h2>
-<p>Post it with a light edit (about 10 minutes in the Instagram editor). Don't do a big edit. In this niche the biggest reels are raw clips: <a href="https://www.instagram.com/reel/Dg1gWkYRlGm/">a fire train, 95k plays</a>, 35 seconds, with only hashtags as the caption.</p>
-<ol>
-  <li><b>Start on the best second.</b> Cut the lighting up, walking in and the first slow spins. The first frame must already show fire moving.</li>
-  <li><b>Trim to 15–35 seconds.</b> End just after your best trick, or on a clean stop, so it loops well.</li>
-  <li><b>Vertical 9:16.</b> Crop so you and both props are in the middle, with space at top and bottom for text and buttons.</li>
-  <li><b>Keep it dark.</b> Don't make it brighter: black around the fire is what looks good. Use a little more contrast if anything.</li>
-  <li><b>Sound: keep the real sound from the show.</b> The crowd reacts strongly, and that is proof on the clip that the act works: <i>Sober</i> (Earl St. Clair) plus people shouting. Don't put another track on top. Also add <i>Sober</i> from the Instagram music and set its start to match the act, then open the volume controls: original sound up, music low or at 0. The reel then shows “Sober · Earl St. Clair” under your name, which credits him and links to the song, and the crowd stays. Name the song in the caption too.</li>
-  <li><b>One line of text on screen</b> in the first 2 seconds, e.g. <span class="add">“dragon staff → contact staff”</span> or <span class="add">“last night at Paradise Circus”</span> or <span class="add">“wait for the crowd”</span>. Optional: the fire is the hook.</li>
-  <li><b>Tag people:</b> the venue (@paradise.circus, @paradise.spotlight), whoever filmed it, and Earl St. Clair for <i>Sober</i>. Send a <b>Collab</b> invite to @paradise.circus, so the reel shows on their page too.</li>
-  <li><b>Cover: yes, but light.</b> A real frame with the biggest fire shape (dragon staff open wide is best), plus 2–3 words in one font, e.g. <span class="add">“SOBER · fire”</span>. Keep the text in the middle square: the grid cuts the top and bottom. No heavy design: in the feed the video plays, so the cover mostly matters on your profile. Use the same style on every cover and your grid looks like one show.</li>
-  <li><b>Collab, not Trial Reel.</b> A Trial Reel (shown to non-followers first) can’t be a Collab, so you choose one. Here the Collab with @paradise.circus is worth more. Keep Trial Reels for posts without a partner, like the looper.</li>
-</ol>
-
-<h3 id="captions">Captions for post 1</h3>
-<p class="muted">Dragon staff and contact staff, to <i>Sober</i> by Earl St. Clair.</p>
-<div class="card"><span class="tag">short</span> Closest to how you write now.
-<pre class="add">Last night at @paradise.circus. Dragon staff, contact staff 🔥
-🎵 Sober – Earl St. Clair
-Thursday and Sunday, 8:30pm, Pai.
-
-#dragonstaff #contactstaff #fireperformer #paithailand</pre></div>
-<div class="card"><span class="tag">question</span> Gets comments.
-<pre class="add">Dragon staff or contact staff: which one should I do more of?
-Listen to the crowd at the end 🔥
-
-🎵 Sober – Earl St. Clair
-Paradise Circus, Pai 🎪
-#dragonstaff #contactstaff #flowarts #firespinning</pre></div>
-<div class="card"><span class="tag">honest</span> Behind the scenes, sounds most like a person.
-<pre class="add">Six months ago I could not roll a contact staff. Last night, on fire, in front of people, and they screamed.
-Still drop sometimes. Not in this video 😅
-
-🎵 Sober – Earl St. Clair
-#contactstaff #dragonstaff #fireperformer #pai</pre>
-<small>Only if it's true. Change the months.</small></div>
-<p>I'd start with the <b>question</b> one: comments help, and people in flow arts like to name tricks.</p>
-
-<h2 id="account">Your account now</h2>
-<table>
-<tr><th>Reel</th><th>Date</th><th>Plays</th><th>Likes</th><th>Caption</th></tr>
-<tr><td><a href="https://www.instagram.com/reel/De_BZOwSJR6/">De_BZOwSJR6</a></td><td>27 Oct</td><td class="n">2,216</td><td class="n">44</td><td>Hashtags and music credit (@andrew_schur)</td></tr>
-<tr><td><a href="https://www.instagram.com/reel/DfqmMpjy9iw/">DfqmMpjy9iw</a></td><td>13 Nov</td><td class="n">503</td><td class="n">16</td><td>“Another day in @dreamscape.pai” + hashtags</td></tr>
-<tr><td><a href="https://www.instagram.com/reel/De8ibw9S7Zw/">De8ibw9S7Zw</a></td><td>26 Oct</td><td class="n">252</td><td class="n">4</td><td>none</td></tr>
-<tr><td><a href="https://www.instagram.com/reel/DeyhyFwSpbw/">DeyhyFwSpbw</a></td><td>22 Oct</td><td class="n">107</td><td class="n">1</td><td>none</td></tr>
-</table>
-<p>Four reels in five weeks, nothing since 13 Nov. The best one tagged the musician. The two without a caption did worst. A caption gives Instagram words to show the reel in search, and the tag puts it in front of other people.</p>
-
-<h2 id="others">What works for others</h2>
-<table>
-<tr><th>Account</th><th>What</th><th>Plays</th><th>Length</th></tr>
-<tr><td><a href="https://www.instagram.com/reel/DguzDsxzzPs/">@drexfactor</a></td><td>“Learning spiral wraps? Your intuition on how to exit them is probably off.” Teaches a mistake.</td><td class="n">690k</td><td class="n">90s</td></tr>
-<tr><td><a href="https://www.instagram.com/reel/DdQ97S2Ir0W/">@annadellart</a></td><td>“Backstage with #poigirl”: short behind the scenes</td><td class="n">149k</td><td class="n">18s</td></tr>
-<tr><td><a href="https://www.instagram.com/reel/Dg1gWkYRlGm/">@tabithaerial.fire</a></td><td>Fire train, raw clip, tags the venue</td><td class="n">95k</td><td class="n">35s</td></tr>
-<tr><td><a href="https://www.instagram.com/reel/DRzxqWDAPYE/">@abby.wild.fire</a></td><td>Why flow, levels and full-body movement matter</td><td class="n">12k</td><td class="n">56s</td></tr>
-<tr><td><a href="https://www.instagram.com/reel/DFvh8j7SM2c/">@iampowersurge</a></td><td>“EASY Double Staff tutorial”: series, 5–12k each</td><td class="n">12k</td><td class="n">89s</td></tr>
-<tr><td><a href="https://www.instagram.com/reel/DHRmn2RyGXn/">@madiefirefly</a></td><td>“Not to worry, no hair was harmed this burn”: a joke caption on a show clip</td><td class="n">8.4k</td><td class="n">33s</td></tr>
-<tr><td><a href="https://www.instagram.com/reel/DXohoqGCDol/">@manzil.fireperformer</a></td><td>“The part no one sees after a fire act… dripping with sweat”</td><td class="n">4.7k</td><td class="n">12s</td></tr>
-<tr><td><a href="https://www.instagram.com/reel/DgzhePRi53Y/">@paradise.spotlight</a></td><td>Features one performer, filmed by @paradisecircus.studio</td><td class="n">1.6k</td><td class="n">18s</td></tr>
-<tr><td><a href="https://www.instagram.com/reel/C5r4hnhvZtq/">@paradise_pai</a></td><td>Cabaret show promo</td><td class="n">2.0k</td><td class="n">54s</td></tr>
-</table>
-<p class="muted">Most “fire dancer” reels from hotels and parties get 100–3k plays. Search shows the reels Instagram ranks highest, not a full sample.</p>
-
-<h3>What I take from it</h3>
-<ul>
-  <li><b>Raw show clips can work</b> if the first second is already the trick. Short is fine.</li>
-  <li><b>Teaching travels furthest</b> (690k, 12k, the tutorial series). A spinner sends it to a spinner friend. Contact staff is a good topic for that: many people want to learn it.</li>
-  <li><b>Behind the scenes and jokes</b> get big numbers from little filming: sweat after the act, a near-miss, the setup.</li>
-  <li><b>Tags do the work at your size:</b> the venue, the filmer, the musician. @paradise.spotlight already features performers: ask them to film you or repost you.</li>
-  <li><b>Pai is a small audience.</b> Tag the place for locals, but flow-arts hashtags and tricks reach the people who will follow.</li>
-</ul>
-
-<h2 id="ideas">More ideas</h2>
-<p class="muted">Ideas from the patterns above. Hook = the text on screen in the first 2 seconds.</p>
+<h2 id="ideas">Ideas for later posts</h2>
+<p class="muted">From the patterns in <a href="#research">Research</a>. Hook = the text on screen in the first 2 seconds.</p>
 
 <div class="card"><h3>1. The trick, slowed down</h3>
 <p>Same video as last night: the best 3 seconds at full speed, then the same 3 seconds at half speed, then full speed again.</p>
@@ -233,6 +209,44 @@ Paradise Circus, Pai, Thursday and Sunday 8:30pm.
   <li>One question or one “save this” per caption, not both.</li>
   <li>Ask someone to film every show from the same spot. Then you always have a clip.</li>
 </ul>
+</section>
+
+<section class="page" data-page="research">
+<h2 id="research">Your account now</h2>
+<p class="muted">Checked 21 Dec 2026. Reels from Instagram search and the last reels of @pio.flow. No follower counts.</p>
+<table>
+<tr><th>Reel</th><th>Date</th><th>Plays</th><th>Likes</th><th>Caption</th></tr>
+<tr><td><a href="https://www.instagram.com/reel/De_BZOwSJR6/">De_BZOwSJR6</a></td><td>27 Oct</td><td class="n">2,216</td><td class="n">44</td><td>Hashtags and music credit (@andrew_schur)</td></tr>
+<tr><td><a href="https://www.instagram.com/reel/DfqmMpjy9iw/">DfqmMpjy9iw</a></td><td>13 Nov</td><td class="n">503</td><td class="n">16</td><td>“Another day in @dreamscape.pai” + hashtags</td></tr>
+<tr><td><a href="https://www.instagram.com/reel/De8ibw9S7Zw/">De8ibw9S7Zw</a></td><td>26 Oct</td><td class="n">252</td><td class="n">4</td><td>none</td></tr>
+<tr><td><a href="https://www.instagram.com/reel/DeyhyFwSpbw/">DeyhyFwSpbw</a></td><td>22 Oct</td><td class="n">107</td><td class="n">1</td><td>none</td></tr>
+</table>
+<p>Four reels in five weeks, nothing since 13 Nov. The best one tagged the musician. The two without a caption did worst. A caption gives Instagram words to show the reel in search, and the tag puts it in front of other people.</p>
+
+<h2 id="others">What works for others</h2>
+<table>
+<tr><th>Account</th><th>What</th><th>Plays</th><th>Length</th></tr>
+<tr><td><a href="https://www.instagram.com/reel/DguzDsxzzPs/">@drexfactor</a></td><td>“Learning spiral wraps? Your intuition on how to exit them is probably off.” Teaches a mistake.</td><td class="n">690k</td><td class="n">90s</td></tr>
+<tr><td><a href="https://www.instagram.com/reel/DdQ97S2Ir0W/">@annadellart</a></td><td>“Backstage with #poigirl”: short behind the scenes</td><td class="n">149k</td><td class="n">18s</td></tr>
+<tr><td><a href="https://www.instagram.com/reel/Dg1gWkYRlGm/">@tabithaerial.fire</a></td><td>Fire train, raw clip, tags the venue</td><td class="n">95k</td><td class="n">35s</td></tr>
+<tr><td><a href="https://www.instagram.com/reel/DRzxqWDAPYE/">@abby.wild.fire</a></td><td>Why flow, levels and full-body movement matter</td><td class="n">12k</td><td class="n">56s</td></tr>
+<tr><td><a href="https://www.instagram.com/reel/DFvh8j7SM2c/">@iampowersurge</a></td><td>“EASY Double Staff tutorial”: series, 5–12k each</td><td class="n">12k</td><td class="n">89s</td></tr>
+<tr><td><a href="https://www.instagram.com/reel/DHRmn2RyGXn/">@madiefirefly</a></td><td>“Not to worry, no hair was harmed this burn”: a joke caption on a show clip</td><td class="n">8.4k</td><td class="n">33s</td></tr>
+<tr><td><a href="https://www.instagram.com/reel/DXohoqGCDol/">@manzil.fireperformer</a></td><td>“The part no one sees after a fire act… dripping with sweat”</td><td class="n">4.7k</td><td class="n">12s</td></tr>
+<tr><td><a href="https://www.instagram.com/reel/DgzhePRi53Y/">@paradise.spotlight</a></td><td>Features one performer, filmed by @paradisecircus.studio</td><td class="n">1.6k</td><td class="n">18s</td></tr>
+<tr><td><a href="https://www.instagram.com/reel/C5r4hnhvZtq/">@paradise_pai</a></td><td>Cabaret show promo</td><td class="n">2.0k</td><td class="n">54s</td></tr>
+</table>
+<p class="muted">Most “fire dancer” reels from hotels and parties get 100–3k plays. Search shows the reels Instagram ranks highest, not a full sample.</p>
+
+<h3 id="takeaways">What I take from it</h3>
+<ul>
+  <li><b>Raw show clips can work</b> if the first second is already the trick. Short is fine.</li>
+  <li><b>Teaching travels furthest</b> (690k, 12k, the tutorial series). A spinner sends it to a spinner friend. Contact staff is a good topic for that: many people want to learn it.</li>
+  <li><b>Behind the scenes and jokes</b> get big numbers from little filming: sweat after the act, a near-miss, the setup.</li>
+  <li><b>Tags do the work at your size:</b> the venue, the filmer, the musician. @paradise.spotlight already features performers: ask them to film you or repost you.</li>
+  <li><b>Pai is a small audience.</b> Tag the place for locals, but flow-arts hashtags and tricks reach the people who will follow.</li>
+</ul>
+</section>
 </main>
 <script>
 // Progress per post, saved in localStorage pc-social. Tap a step to mark it and the ones before.
@@ -250,21 +264,42 @@ document.querySelectorAll(".steps").forEach(box => {
   });
   draw();
 });
-// Highlight the nav link of the section on screen.
+// Two pages, Plan and Research, saved in localStorage pc-social-page.
+// A link to a section on the other page (#captions, #others) opens that page first.
+const tabs = [...document.querySelectorAll("nav.top .tab")];
+const show = (page, keep) => {
+  document.body.dataset.page = page;
+  tabs.forEach(t => t.classList.toggle("on", t.dataset.page === page));
+  localStorage.setItem("pc-social-page", page);
+  last = -1; if (!keep) scrollTo(0, 0); mark();
+};
+const goHash = () => {
+  const t = location.hash && document.getElementById(location.hash.slice(1));
+  const pg = t && t.closest(".page");
+  if (!pg) return false;
+  show(pg.dataset.page, true); t.scrollIntoView(); return true;
+};
+tabs.forEach(t => t.addEventListener("click", () => { history.replaceState(null, "", location.pathname); show(t.dataset.page); }));
+addEventListener("hashchange", goHash);
+// Highlight the nav link of the section on screen (links of the open page only).
 const links = [...document.querySelectorAll("nav.top a[href^='#']")];
-const targets = links.map(a => document.querySelector(a.getAttribute("href")));
 const bar = document.querySelector("nav.top div");
 let last = -1;
 const mark = () => {
-  let cur = 0;
-  targets.forEach((t, i) => { if (t.getBoundingClientRect().top < 90) cur = i; });
+  let cur = -1;
+  links.forEach((a, i) => {
+    if (a.dataset.page !== document.body.dataset.page) return;
+    if (cur < 0) cur = i;
+    if (document.querySelector(a.getAttribute("href")).getBoundingClientRect().top < 90) cur = i;
+  });
   if (cur === last) return; last = cur;
   links.forEach((a, i) => a.classList.toggle("on", i === cur));
   const a = links[cur];  // keep the lit link in view without scrolling the page
   if (a.offsetLeft < bar.scrollLeft || a.offsetLeft + a.offsetWidth > bar.scrollLeft + bar.clientWidth)
     bar.scrollLeft = a.offsetLeft - 14;
 };
-addEventListener("scroll", mark, { passive: true }); mark();
+addEventListener("scroll", mark, { passive: true });
+if (!goHash()) show(localStorage.getItem("pc-social-page") === "research" ? "research" : "plan", true);
 </script>
 </body>
 </html>
