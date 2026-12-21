@@ -38,14 +38,83 @@ td.n { font-family: var(--mono); text-align: right; white-space: nowrap; }
 pre.add { white-space: pre-wrap; font: .95rem/1.5 var(--sans); margin: 6px 0 0; }
 ol li, ul li { margin: 4px 0; }
 .tag { display: inline-block; font: .75rem var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px; margin-right: 6px; }
+/* Nav: sticky, scrolls sideways on a phone. */
+nav.top { position: sticky; top: 0; z-index: 5; background: rgba(19,16,17,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+nav.top div { max-width: 860px; margin: 0 auto; padding: 8px 14px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+nav.top a { flex: none; font: .8rem var(--mono); color: var(--muted); text-decoration: none; padding: 5px 9px; border-radius: 99px; }
+nav.top a.on { color: var(--night); background: var(--ember); }
+nav.top a.book { margin-left: auto; color: var(--ember); }
+h2, h3, .post { scroll-margin-top: 56px; }
+/* Content plan cards, after the carbon-kinetics calendar. */
+.post { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--ember); border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+.post h3 { margin: 4px 0 8px; font: 400 1.3rem/1.2 var(--display); }
+.post .when { font: .8rem var(--mono); color: var(--muted); }
+.post .lbl { display: block; font: .72rem var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 12px 0 3px; }
+.post table { font-size: .85rem; }
+.post td:first-child { font-family: var(--mono); white-space: nowrap; color: var(--muted); }
+.steps { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 12px; }
+.steps button { font: .75rem var(--mono); background: none; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; cursor: pointer; }
+.steps button.done { background: var(--ember); border-color: var(--ember); color: var(--night); }
 </style>
 </head>
 <body>
+<nav class="top"><div>
+  <a href="#plan">Plan</a><a href="#post-1">Post 1</a><a href="#post-2">Post 2</a><a href="#edit">Edit</a><a href="#captions">Captions</a><a href="#account">Account</a><a href="#others">Others</a><a href="#ideas">Ideas</a><a href="#rules">Rules</a><a class="book" href="/book.html">Book</a>
+</div></nav>
 <main>
 <h1>@pio.flow on Instagram</h1>
 <p class="muted">Checked 21 Dec 2026. Reels from Instagram search and the last reels of @pio.flow. No follower counts. <span class="add">Gold</span> text is proposed: rewrite or delete it.</p>
 
-<h2>Last night's video: post it or edit it?</h2>
+<h2 id="plan">Plan</h2>
+<p class="muted">Two posts first. Tap the steps to track them (saved in this browser). Post between 18:00 and 20:00.</p>
+
+<div class="post" id="post-1">
+  <span class="tag">stage drop</span><span class="when">post first · as soon as it’s edited</span>
+  <h3>Sober at Paradise Circus</h3>
+  <p>Last night’s act, dragon staff and contact staff, with the real crowd sound. Post it as a <b>Collab with @paradise.circus</b>, so it shows on their page too.</p>
+  <span class="lbl">Hook (text in the first 2 s)</span>
+  <span class="add">“wait for the crowd”</span> · other versions: <span class="add">“dragon staff → contact staff”</span>, <span class="add">“last night at Paradise Circus”</span>
+  <span class="lbl">Shot list</span>
+  <table>
+    <tr><td>0–2 s</td><td>Best fire second: dragon staff open wide. No lighting up, no walking in.</td></tr>
+    <tr><td>2–25 s</td><td>The best of the act, in order. Cut the slow parts.</td></tr>
+    <tr><td>end</td><td>The loudest crowd moment, then cut. Don’t let it fade.</td></tr>
+  </table>
+  <span class="lbl">Sound</span>Real show sound: <i>Sober</i> + the crowd.
+  <span class="lbl">Cover</span>Dragon staff frame, <span class="add">“SOBER · fire”</span> in the middle square.
+  <span class="lbl">Caption</span>Pick one from <a href="#captions">Captions</a>. Edit steps in <a href="#edit">Edit</a>.
+  <div class="steps" data-post="1"></div>
+</div>
+
+<div class="post" id="post-2">
+  <span class="tag">practice vs show</span><span class="when">next · Thursday (show day)</span>
+  <h3>Practice at Dreamscape vs show at Paradise</h3>
+  <p>The same moves twice: in practice at @dreamscape.pai (daylight, normal clothes, drops), then on fire at @paradise.circus. Cut from one to the other on the beat.</p>
+  <span class="lbl">Hook</span>
+  <span class="add">“practice vs show”</span> · other versions: <span class="add">“Dreamscape vs Paradise”</span>, <span class="add">“how it starts / how it ends”</span>
+  <span class="lbl">Shot list</span>
+  <table>
+    <tr><td>0–2 s</td><td>Practice: a contact staff move, daylight. Text <span class="add">PRACTICE</span>.</td></tr>
+    <tr><td>2–4 s</td><td>Hard cut on the beat: the same move on fire. Text <span class="add">SHOW</span>.</td></tr>
+    <tr><td>4–18 s</td><td>3–4 more pairs, practice → show, one cut per beat. One practice drop, then the show landing it.</td></tr>
+    <tr><td>18–25 s</td><td>Last pair is the dragon staff, then the show clip runs with the crowd.</td></tr>
+    <tr><td>end</td><td>Cut back to the first practice frame, so it loops.</td></tr>
+  </table>
+  <span class="lbl">Filming at Dreamscape</span>Film from about the same angle and distance as the show clip, so the cuts match. Do the same moves as in the act. Film the drops too.
+  <span class="lbl">Other layout</span>Split screen: practice on top, show below, same moves at the same time. No sync needed after the first move.
+  <span class="lbl">Sound</span><i>Sober</i> from the Instagram music, so the beat runs through both places. Turn up the crowd from the show clip at the end.
+  <span class="lbl">Cover</span>Half and half: practice frame | fire frame, <span class="add">“PRACTICE vs SHOW”</span>.
+  <span class="lbl">Caption</span>
+<pre class="add">Practice at @dreamscape.pai vs show at @paradise.circus.
+How many drops do you think it took? 😅
+
+🎵 Sober – Earl St. Clair
+#contactstaff #dragonstaff #flowarts #firespinning</pre>
+  <span class="lbl">Why</span>Shows the work behind the act, and the drops make people comment. Tags both places, so both can share it.
+  <div class="steps" data-post="2"></div>
+</div>
+
+<h2 id="edit">Post 1: post it or edit it?</h2>
 <p>Post it with a light edit (about 10 minutes in the Instagram editor). Don't do a big edit. In this niche the biggest reels are raw clips: <a href="https://www.instagram.com/reel/Dg1gWkYRlGm/">a fire train, 95k plays</a>, 35 seconds, with only hashtags as the caption.</p>
 <ol>
   <li><b>Start on the best second.</b> Cut the lighting up, walking in and the first slow spins. The first frame must already show fire moving.</li>
@@ -53,16 +122,16 @@ ol li, ul li { margin: 4px 0; }
   <li><b>Vertical 9:16.</b> Crop so you and both props are in the middle, with space at top and bottom for text and buttons.</li>
   <li><b>Keep it dark.</b> Don't make it brighter: black around the fire is what looks good. Use a little more contrast if anything.</li>
   <li><b>Sound: keep the real sound from the show.</b> The crowd reacts strongly, and that is proof on the clip that the act works: <i>Sober</i> (Earl St. Clair) plus people shouting. Don't put another track on top. Name the song in the caption. If Instagram mutes it, add <i>Sober</i> from the app's music, synced to the act, and keep the original sound turned up under it so the crowd stays.</li>
-  <li><b>One line of text on screen</b> in the first 2 seconds, e.g. <span class="add">“dragon staff → contact staff”</span> or <span class="add">“last night at Paradise”</span> or <span class="add">“wait for the crowd”</span>. Optional: the fire is the hook.</li>
-  <li><b>Tag people:</b> the venue (@paradise_pai, @paradise.spotlight), whoever filmed it, and Earl St. Clair for <i>Sober</i>. Or send a <b>Collab</b> invite to the venue, so the reel shows on their page too.</li>
+  <li><b>One line of text on screen</b> in the first 2 seconds, e.g. <span class="add">“dragon staff → contact staff”</span> or <span class="add">“last night at Paradise Circus”</span> or <span class="add">“wait for the crowd”</span>. Optional: the fire is the hook.</li>
+  <li><b>Tag people:</b> the venue (@paradise.circus, @paradise.spotlight), whoever filmed it, and Earl St. Clair for <i>Sober</i>. Send a <b>Collab</b> invite to @paradise.circus, so the reel shows on their page too.</li>
   <li><b>Cover: yes, but light.</b> A real frame with the biggest fire shape (dragon staff open wide is best), plus 2–3 words in one font, e.g. <span class="add">“SOBER · fire”</span>. Keep the text in the middle square: the grid cuts the top and bottom. No heavy design: in the feed the video plays, so the cover mostly matters on your profile. Use the same style on every cover and your grid looks like one show.</li>
   <li><b>Not sure?</b> Post it as a <b>Trial Reel</b>: it is shown to non-followers first, and you can share it to your profile later.</li>
 </ol>
 
-<h3>Captions for this video</h3>
+<h3 id="captions">Captions for post 1</h3>
 <p class="muted">Dragon staff and contact staff, to <i>Sober</i> by Earl St. Clair.</p>
 <div class="card"><span class="tag">short</span> Closest to how you write now.
-<pre class="add">Last night at @paradise_pai. Dragon staff, contact staff 🔥
+<pre class="add">Last night at @paradise.circus. Dragon staff, contact staff 🔥
 🎵 Sober – Earl St. Clair
 Thursday and Sunday, 8:30pm, Pai.
 
@@ -83,7 +152,7 @@ Still drop sometimes. Not in this video 😅
 <small>Only if it's true. Change the months.</small></div>
 <p>I'd start with the <b>question</b> one: comments help, and people in flow arts like to name tricks.</p>
 
-<h2>Your account now</h2>
+<h2 id="account">Your account now</h2>
 <table>
 <tr><th>Reel</th><th>Date</th><th>Plays</th><th>Likes</th><th>Caption</th></tr>
 <tr><td><a href="https://www.instagram.com/reel/De_BZOwSJR6/">De_BZOwSJR6</a></td><td>27 Oct</td><td class="n">2,216</td><td class="n">44</td><td>Hashtags and music credit (@andrew_schur)</td></tr>
@@ -93,7 +162,7 @@ Still drop sometimes. Not in this video 😅
 </table>
 <p>Four reels in five weeks, nothing since 13 Nov. The best one tagged the musician. The two without a caption did worst. A caption gives Instagram words to show the reel in search, and the tag puts it in front of other people.</p>
 
-<h2>What works for others</h2>
+<h2 id="others">What works for others</h2>
 <table>
 <tr><th>Account</th><th>What</th><th>Plays</th><th>Length</th></tr>
 <tr><td><a href="https://www.instagram.com/reel/DguzDsxzzPs/">@drexfactor</a></td><td>“Learning spiral wraps? Your intuition on how to exit them is probably off.” Teaches a mistake.</td><td class="n">690k</td><td class="n">90s</td></tr>
@@ -117,7 +186,7 @@ Still drop sometimes. Not in this video 😅
   <li><b>Pai is a small audience.</b> Tag the place for locals, but flow-arts hashtags and tricks reach the people who will follow.</li>
 </ul>
 
-<h2>Next posts</h2>
+<h2 id="ideas">More ideas</h2>
 <p class="muted">Ideas from the patterns above. Hook = the text on screen in the first 2 seconds.</p>
 
 <div class="card"><h3>1. The trick, slowed down</h3>
@@ -156,7 +225,7 @@ Paradise Circus, Pai, Thursday and Sunday 8:30pm.
 #looper #livelooping #paithailand</pre>
 <small>Another audience (musicians). Try it as a Trial Reel first.</small></div>
 
-<h2>Rules I'd keep</h2>
+<h2 id="rules">Rules I'd keep</h2>
 <ul>
   <li>Post 2 reels a week, both on show days: Thursday and Sunday.</li>
   <li>Every caption has at least one line of words, not only hashtags. 3–5 hashtags, no more.</li>
@@ -165,5 +234,37 @@ Paradise Circus, Pai, Thursday and Sunday 8:30pm.
   <li>Ask someone to film every show from the same spot. Then you always have a clip.</li>
 </ul>
 </main>
+<script>
+// Progress per post, saved in localStorage pc-social. Tap a step to mark it and the ones before.
+const STEPS = ["Idea", "Shot", "Edited", "Posted"];
+const saved = JSON.parse(localStorage.getItem("pc-social") || "{}");
+document.querySelectorAll(".steps").forEach(box => {
+  const id = box.dataset.post;
+  const draw = () => box.innerHTML = STEPS.map((s, i) =>
+    `<button class="${i < (saved[id] || 0) ? "done" : ""}" data-i="${i}">${s}</button>`).join("");
+  box.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const n = +b.dataset.i + 1;
+    saved[id] = saved[id] === n ? n - 1 : n;
+    localStorage.setItem("pc-social", JSON.stringify(saved)); draw();
+  });
+  draw();
+});
+// Highlight the nav link of the section on screen.
+const links = [...document.querySelectorAll("nav.top a[href^='#']")];
+const targets = links.map(a => document.querySelector(a.getAttribute("href")));
+const bar = document.querySelector("nav.top div");
+let last = -1;
+const mark = () => {
+  let cur = 0;
+  targets.forEach((t, i) => { if (t.getBoundingClientRect().top < 90) cur = i; });
+  if (cur === last) return; last = cur;
+  links.forEach((a, i) => a.classList.toggle("on", i === cur));
+  const a = links[cur];  // keep the lit link in view without scrolling the page
+  if (a.offsetLeft < bar.scrollLeft || a.offsetLeft + a.offsetWidth > bar.scrollLeft + bar.clientWidth)
+    bar.scrollLeft = a.offsetLeft - 14;
+};
+addEventListener("scroll", mark, { passive: true }); mark();
+</script>
 </body>
 </html>
