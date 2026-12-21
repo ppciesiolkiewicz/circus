@@ -87,8 +87,12 @@ body[data-page="plan"] nav.top a[data-page="research"], body[data-page="research
 /* Cinema: tap a tile, the clip plays big over the page. ← → next clip, Esc closes, F full screen. */
 #cinema { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; flex-direction: column; }
 #cinema[hidden] { display: none; }
+/* Editor (crop on): picture, transport and trim on the left; every setting in one panel on the right. */
+#cinema .work { flex: 1; min-height: 0; display: flex; }
+#cinema .view { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 #cinema .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
 #cinema video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+#cinema.cropping video::-webkit-media-controls { display: none !important; }
 /* Crop: an Instagram frame over the clip; outside it is dimmed. Export runs ffmpeg on the laptop (app/api/clip-crop). */
 #cinema .box { position: absolute; display: none; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(0,0,0,.6); cursor: move; touch-action: none;
   background: linear-gradient(rgba(255,255,255,.25), rgba(255,255,255,.25)) 33.3% 0/1px 100% no-repeat,
@@ -97,29 +101,47 @@ body[data-page="plan"] nav.top a[data-page="research"], body[data-page="research
               linear-gradient(rgba(255,255,255,.25), rgba(255,255,255,.25)) 0 66.6%/100% 1px no-repeat; }
 #cinema.cropping .box { display: block; }
 #cinema .box.fxon { background: none; }
-#cinema .box canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-/* Trim: the whole clip as a bar; the bright part is what gets exported. Drag the ends. */
-#cinema .trim { display: none; position: relative; height: 34px; margin: 8px 16px 0; background: #222; border-radius: 6px; cursor: pointer; touch-action: none; }
+#cinema .box canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Transport: frame step, play, the time. */
+#cinema .transport { display: none; align-items: center; gap: 6px; padding: 8px 16px 0; font: .78rem var(--mono); color: var(--muted); }
+#cinema.cropping .transport { display: flex; }
+#cinema .transport button { font: .85rem var(--mono); background: none; color: var(--ink); border: 1px solid #444; border-radius: 99px; padding: 5px 12px; cursor: pointer; }
+#cinema .transport .tm { margin-left: 8px; }
+/* Trim: the whole clip as a bar; the bright part is what gets exported. Drag the ends.
+   The gold strip under it is when the hook text is on screen (faded ends = animation). */
+#cinema .trim { display: none; position: relative; height: 34px; margin: 8px 16px 12px; background: #222; border-radius: 6px; cursor: pointer; touch-action: none; }
 #cinema.cropping .trim { display: block; }
 #cinema .trim .sel { position: absolute; top: 0; bottom: 0; background: rgba(226,112,58,.28); border-top: 2px solid var(--ember); border-bottom: 2px solid var(--ember); }
+#cinema .trim .txt { position: absolute; bottom: -7px; height: 4px; border-radius: 2px; background: var(--gold); pointer-events: none; }
 #cinema .trim .h { position: absolute; top: -4px; bottom: -4px; width: 14px; margin-left: -7px; background: var(--ember); border-radius: 4px; cursor: ew-resize; }
 #cinema .trim .h::after { content: ""; position: absolute; left: 6px; top: 12px; bottom: 12px; width: 2px; background: rgba(0,0,0,.5); }
 #cinema .trim .ph { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
-#cinema .fxbar { display: none; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px 0; font: .78rem var(--mono); color: var(--muted); }
-#cinema.cropping .fxbar { display: flex; }
-#cinema .fxbar textarea { flex: 1 1 220px; min-width: 160px; height: 32px; resize: vertical; font: .9rem var(--sans); background: #1a1a1a; color: var(--ink); border: 1px solid #444; border-radius: 8px; padding: 6px 9px; }
-#cinema .fxbar select { font: .78rem var(--mono); background: #1a1a1a; color: var(--ink); border: 1px solid #444; border-radius: 99px; padding: 5px 8px; }
-#cinema .fxbar input[type=range] { width: 80px; accent-color: var(--ember); }
-#cinema .fxbar .cols button { width: 22px; height: 22px; border-radius: 99px; border: 2px solid #444; padding: 0; margin-right: 3px; cursor: pointer; vertical-align: middle; }
-#cinema .fxbar .cols button.on { border-color: #fff; }
-#cinema .cropbar { display: none; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px 0; font: .78rem var(--mono); color: var(--muted); }
-#cinema.cropping .cropbar { display: flex; }
-#cinema .cropbar button { font: .8rem var(--mono); background: none; color: var(--ink); border: 1px solid #444; border-radius: 99px; padding: 5px 11px; cursor: pointer; }
-#cinema .cropbar button.on { border-color: var(--ember); color: var(--ember); }
-#cinema .cropbar button.go { background: var(--ember); border-color: var(--ember); color: #000; }
-#cinema .cropbar input[type=range] { accent-color: var(--ember); }
-#cinema .cropbar .st a { color: var(--ember); }
-#cinema .bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font: .8rem var(--mono); color: var(--ink); }
+/* Panel: grouped settings, Export at the bottom. */
+#cinema .panel { display: none; width: 310px; flex: none; flex-direction: column; background: #111; border-left: 1px solid #262626; font: .78rem var(--mono); color: var(--muted); }
+#cinema.cropping .panel { display: flex; }
+#cinema .panel .scroll { flex: 1; overflow-y: auto; padding: 4px 14px 14px; }
+#cinema .panel section { padding: 12px 0; border-bottom: 1px solid #222; }
+#cinema .panel h4 { margin: 0 0 8px; font: 500 .7rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+#cinema .panel .row { display: flex; align-items: center; gap: 8px; margin: 7px 0; }
+#cinema .panel .row > span:first-child { width: 52px; flex: none; }
+#cinema .panel .row > :last-child:not(span) { flex: 1; min-width: 0; }
+#cinema .seg { display: flex; flex-wrap: wrap; gap: 4px; }
+#cinema .seg button { flex: 1; font: .78rem var(--mono); background: none; color: var(--ink); border: 1px solid #3a3a3a; border-radius: 7px; padding: 5px 4px; cursor: pointer; white-space: nowrap; }
+#cinema .seg button.on { border-color: var(--ember); color: var(--ember); background: rgba(226,112,58,.1); }
+#cinema .panel textarea { width: 100%; min-height: 54px; resize: vertical; font: .95rem/1.3 var(--sans); background: #1a1a1a; color: var(--ink); border: 1px solid #3a3a3a; border-radius: 8px; padding: 7px 9px; }
+#cinema .panel select { font: .78rem var(--mono); background: #1a1a1a; color: var(--ink); border: 1px solid #3a3a3a; border-radius: 7px; padding: 5px 6px; }
+#cinema .panel input[type=range] { accent-color: var(--ember); }
+#cinema .panel .cols button { width: 22px; height: 22px; border-radius: 99px; border: 2px solid #444; padding: 0; margin-right: 4px; cursor: pointer; vertical-align: middle; }
+#cinema .panel .cols button.on { border-color: #fff; }
+#cinema .panel .foot { padding: 12px 14px 14px; border-top: 1px solid #262626; }
+#cinema .panel .go { width: 100%; font: 600 .9rem var(--mono); background: var(--ember); border: 0; border-radius: 9px; color: #000; padding: 10px; cursor: pointer; }
+#cinema .panel .st { display: block; margin-top: 7px; word-break: break-all; }
+#cinema .panel .st a { color: var(--ember); }
+@media (max-width: 760px) {
+  #cinema .work { flex-direction: column; }
+  #cinema .panel { width: auto; max-height: 46vh; border-left: 0; border-top: 1px solid #262626; }
+}
+#cinema .bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font: .8rem var(--mono); color: var(--ink); border-top: 1px solid #1c1c1c; }
 #cinema .bar .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
 #cinema .bar button { font: .85rem var(--mono); background: none; color: var(--ink); border: 1px solid #444; border-radius: 99px; padding: 6px 14px; cursor: pointer; }
 #cinema .bar button.on { background: #b3261e; border-color: #b3261e; }
@@ -175,6 +197,8 @@ body.cinema { overflow: hidden; }
   <span class="lbl">Cover</span>Dragon staff frame, <span class="add">“SOBER · fire”</span> in the middle square.
   <div class="covers"><img class="cover" src="/social/post1-cover-text.jpg" alt="Cover: dragon staff frame with “SOBER · fire” in the middle square"><img class="cover" src="/social/post1-cover-square.jpg" alt="Cover: same, with a thin square frame around the middle square"><img class="cover" src="/social/post1-cover.jpg" alt="Cover: same frame, no text"></div>
   <p class="muted add">Frame at 10 s of IMG_4825, AI upscaled, warm and vivid. “SOBER · fire” in Avenir Next Bold, soft fire glow, inside the middle square. Left: text only. Middle: thin square frame on the grid crop. Right: no text. Other versions and the graded video: <code>sober-performance-vid/edits/</code>, laptop only.</p>
+  <p>Also: frame at 0:19.</p>
+  <div class="covers"><img class="cover" src="/social/post1-cover-19-text.jpg" alt="Cover: frame at 19 s of IMG_4825 with “SOBER · fire” in the middle square"><img class="cover" src="/social/post1-cover-19-square.jpg" alt="Cover: same, with a thin square frame around the middle square"><img class="cover" src="/social/post1-cover-19.jpg" alt="Cover: frame at 19 s, no text"></div>
   <span class="lbl" id="captions">Caption: pick one</span>
 <div class="card"><span class="tag">first time</span> For friends: the news, plainly.
 <pre class="add">First time performing two props at the same time 🔥
@@ -251,22 +275,32 @@ How many drops do you think it took? 😅
 <p class="muted clips-note" id="clips-note">Checking for the videos…</p>
 <div class="clips" id="clips-list"></div>
 <div class="card" id="clips-del" hidden></div>
-<div id="cinema" hidden><div class="stage"><video playsinline controls></video><div class="box" title="Drag to move · wheel to zoom"><canvas class="fx"></canvas></div></div>
-  <div class="trim" title="Drag the orange ends to trim · tap to jump"><div class="sel"></div><div class="h" data-h="start"></div><div class="h" data-h="end"></div><div class="ph"></div></div>
-  <div class="cropbar"><button data-r="4x5" title="Feed post, 1080×1350">4:5</button><button data-r="3x4" title="Profile grid, 1080×1440">3:4</button><button data-r="1x1" title="Square, 1080×1080">1:1</button><button data-r="9x16" title="Reel, 1080×1920">9:16</button><button data-r="full" title="No crop: the whole picture">full</button>
-  <label>zoom <input type="range" class="zoom" min="1" max="4" step="0.05"></label>
-  <button data-c="back" title="One frame back (,)">‹ frame</button><button data-c="play" title="Play / pause (space)">▶</button><button data-c="fwd" title="One frame on (.)">frame ›</button>
-  <button data-c="in" title="Start here (I)">in</button><button data-c="out" title="End here (O)">out</button><button data-c="all" title="Whole clip">whole</button><span class="tm"></span>
-  <button data-c="export" class="go" title="Save to sober-performance-vid/edits/">Export</button><span class="st"></span></div>
-  <div class="fxbar"><textarea class="hook" rows="1" placeholder="Hook text (Enter = new line)" title="Burned into the export. Empty = no text."></textarea>
-  <select class="font" title="Font"></select>
-  <label>size <input type="range" class="size" min="36" max="220" step="2"></label><label>height <input type="range" class="ty" min="0.04" max="0.96" step="0.01"></label>
-  <span class="cols"></span>
-  <select class="eff" title="Text look"><option value="glow">fire glow</option><option value="shadow">shadow</option><option value="box">dark box</option><option value="plain">plain</option></select>
-  <select class="until" title="How long the text stays"><option value="0">text: whole clip</option><option value="2">text: first 2 s</option><option value="3">text: first 3 s</option><option value="5">text: first 5 s</option></select>
-  <select class="frm" title="Frame style"><option value="ticks">frame: square + ticks</option><option value="line">frame: hairline square</option><option value="corners">frame: corners</option><option value="rules">frame: two lines</option><option value="border">frame: edge line</option><option value="none">no frame</option></select></div>
+<div id="cinema" hidden><div class="work"><div class="view">
+  <div class="stage"><video playsinline controls></video><div class="box" title="Drag to move · wheel to zoom"><canvas class="fx"></canvas><canvas class="tx"></canvas></div></div>
+  <div class="transport"><button data-c="back" title="One frame back (,)">‹</button><button data-c="play" title="Play / pause (space)">▶</button><button data-c="fwd" title="One frame on (.)">›</button><span class="tm"></span></div>
+  <div class="trim" title="Drag the orange ends to trim · tap to jump"><div class="sel"></div><div class="txt"></div><div class="h" data-h="start"></div><div class="h" data-h="end"></div><div class="ph"></div></div>
+  </div>
+  <aside class="panel"><div class="scroll">
+    <section><h4>Shape</h4>
+      <div class="seg shape"><button data-r="4x5" title="Feed post, 1080×1350">4:5</button><button data-r="3x4" title="Profile grid, 1080×1440">3:4</button><button data-r="1x1" title="Square, 1080×1080">1:1</button><button data-r="9x16" title="Reel, 1080×1920">9:16</button><button data-r="full" title="No crop: the whole picture">full</button></div>
+      <div class="row"><span>zoom</span><input type="range" class="zoom" min="1" max="4" step="0.05"></div></section>
+    <section><h4>Hook text</h4>
+      <textarea class="hook" rows="2" placeholder="Hook text (Enter = new line)" title="Burned into the export. Empty = no text."></textarea>
+      <div class="row"><span>font</span><select class="font" title="Font"></select></div>
+      <div class="row"><span>size</span><input type="range" class="size" min="36" max="220" step="2"></div>
+      <div class="row"><span>height</span><input type="range" class="ty" min="0.04" max="0.96" step="0.01"></div>
+      <div class="row"><span>colour</span><span class="cols"></span></div>
+      <div class="row"><span>look</span><div class="seg eff"><button data-v="glow">glow</button><button data-v="shadow">shadow</button><button data-v="box">box</button><button data-v="plain">plain</button></div></div></section>
+    <section><h4>Text timing</h4>
+      <div class="row"><span>on for</span><div class="seg until"><button data-v="2">2 s</button><button data-v="3">3 s</button><button data-v="5">5 s</button><button data-v="0" title="The whole cut">all</button></div></div>
+      <div class="row"><span>in</span><select class="ain" title="How the text comes in"></select></div>
+      <div class="row"><span>out</span><select class="aout" title="How the text goes out"></select></div>
+      <div class="row"><span>speed</span><div class="seg adur"><button data-v="0.3">fast</button><button data-v="0.6">mid</button><button data-v="1">slow</button></div></div></section>
+    <section><h4>Frame</h4>
+      <select class="frm" title="Frame style" style="width:100%"><option value="ticks">square + ticks</option><option value="line">hairline square</option><option value="corners">corners</option><option value="rules">two lines</option><option value="border">edge line</option><option value="none">no frame</option></select></section>
+  </div><div class="foot"><button class="go" data-c="export" title="Save to sober-performance-vid/edits/">Export</button><span class="st"></span></div></aside></div>
   <div class="bar"><button data-a="prev" title="Previous (←)">←</button><button data-a="next" title="Next (→)">→</button>
-  <span class="t"></span><button data-a="crop" title="Crop for Instagram (C)">crop</button><button data-a="del" title="Mark to delete">✕ delete</button><button data-a="fs" title="Full screen (F)">⛶</button><button data-a="close" title="Close (Esc)">Close</button></div></div>
+  <span class="t"></span><button data-a="crop" title="Edit for Instagram (C)">edit</button><button data-a="del" title="Mark to delete">✕ delete</button><button data-a="fs" title="Full screen (F)">⛶</button><button data-a="close" title="Close (Esc)">Close</button></div></div>
 
 <h2 id="ideas">Ideas for later posts</h2>
 <p class="muted">From the patterns in <a href="#research">Research</a>. Hook = the text on screen in the first 2 seconds.</p>
