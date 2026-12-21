@@ -33,7 +33,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ platfor
   }
 
   const version = (process.env.SHOW_MUSIC_VERSION ?? "").replace(/[^\w.-]/g, "");
-  const filename = `Show-Music${version ? `-${version}` : ""}.${p.ext}`;
+  const filename = `paradise-circus-show-music${version ? `-${version}` : ""}.${p.ext}`;
   const headers: Record<string, string> = {
     "Content-Type": p.type,
     "Content-Disposition": `attachment; filename="${filename}"`,
