@@ -65,12 +65,86 @@ nav.top .sep { flex: none; width: 1px; background: var(--line); margin: 3px 4px;
 body[data-page="plan"] .page[data-page="plan"], body[data-page="research"] .page[data-page="research"] { display: block; }
 body[data-page="plan"] nav.top a[data-page="research"], body[data-page="research"] nav.top a[data-page="plan"] { display: none; }
 .page > h2:first-child { margin-top: 18px; }
+/* Clips: the videos live in sober-performance-vid/ on the laptop only (gitignored, never deployed). */
+.perf { margin: 18px 0 26px; }
+.perf h3 { margin: 0 0 2px; font: 400 1.2rem/1.2 var(--display); }
+.perf .sub { font: .78rem var(--mono); color: var(--muted); margin-bottom: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.covers { display: flex; gap: .6rem; flex-wrap: wrap; }
+.covers .cover { flex: 1 1 140px; max-width: 220px; }
+.cover { display: block; width: 100%; max-width: 270px; aspect-ratio: 9/16; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); margin: .5rem 0; }
+.tile { position: relative; aspect-ratio: 1; background: var(--card) center/cover no-repeat; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; cursor: pointer; }
+.tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.tile .len, .tile .nm { position: absolute; font: .68rem var(--mono); background: rgba(0,0,0,.62); color: var(--ink); padding: 1px 5px; border-radius: 4px; pointer-events: none; }
+.tile .len { right: 4px; bottom: 4px; }
+.tile .nm { left: 4px; top: 4px; max-width: calc(100% - 38px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile .x { position: absolute; right: 3px; top: 3px; z-index: 2; width: 26px; height: 26px; border-radius: 99px; border: 0; background: rgba(0,0,0,.62); color: var(--ink); font: 13px var(--sans); cursor: pointer; }
+.tile.del { opacity: .35; }
+.tile.del .x { background: #b3261e; opacity: 1; }
+.tile.playing .len, .tile.playing .nm { display: none; }
+.clips.off .tile { cursor: default; }
+.clips.off .tile .x { display: none; }
+/* Cinema: tap a tile, the clip plays big over the page. ← → next clip, Esc closes, F full screen. */
+#cinema { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; flex-direction: column; }
+#cinema[hidden] { display: none; }
+#cinema .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+#cinema video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+/* Crop: an Instagram frame over the clip; outside it is dimmed. Export runs ffmpeg on the laptop (app/api/clip-crop). */
+#cinema .box { position: absolute; display: none; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(0,0,0,.6); cursor: move; touch-action: none;
+  background: linear-gradient(rgba(255,255,255,.25), rgba(255,255,255,.25)) 33.3% 0/1px 100% no-repeat,
+              linear-gradient(rgba(255,255,255,.25), rgba(255,255,255,.25)) 66.6% 0/1px 100% no-repeat,
+              linear-gradient(rgba(255,255,255,.25), rgba(255,255,255,.25)) 0 33.3%/100% 1px no-repeat,
+              linear-gradient(rgba(255,255,255,.25), rgba(255,255,255,.25)) 0 66.6%/100% 1px no-repeat; }
+#cinema.cropping .box { display: block; }
+#cinema .box.fxon { background: none; }
+#cinema .box canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Trim: the whole clip as a bar; the bright part is what gets exported. Drag the ends. */
+#cinema .trim { display: none; position: relative; height: 34px; margin: 8px 16px 0; background: #222; border-radius: 6px; cursor: pointer; touch-action: none; }
+#cinema.cropping .trim { display: block; }
+#cinema .trim .sel { position: absolute; top: 0; bottom: 0; background: rgba(226,112,58,.28); border-top: 2px solid var(--ember); border-bottom: 2px solid var(--ember); }
+#cinema .trim .h { position: absolute; top: -4px; bottom: -4px; width: 14px; margin-left: -7px; background: var(--ember); border-radius: 4px; cursor: ew-resize; }
+#cinema .trim .h::after { content: ""; position: absolute; left: 6px; top: 12px; bottom: 12px; width: 2px; background: rgba(0,0,0,.5); }
+#cinema .trim .ph { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
+#cinema .fxbar { display: none; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px 0; font: .78rem var(--mono); color: var(--muted); }
+#cinema.cropping .fxbar { display: flex; }
+#cinema .fxbar textarea { flex: 1 1 220px; min-width: 160px; height: 32px; resize: vertical; font: .9rem var(--sans); background: #1a1a1a; color: var(--ink); border: 1px solid #444; border-radius: 8px; padding: 6px 9px; }
+#cinema .fxbar select { font: .78rem var(--mono); background: #1a1a1a; color: var(--ink); border: 1px solid #444; border-radius: 99px; padding: 5px 8px; }
+#cinema .fxbar input[type=range] { width: 80px; accent-color: var(--ember); }
+#cinema .fxbar .cols button { width: 22px; height: 22px; border-radius: 99px; border: 2px solid #444; padding: 0; margin-right: 3px; cursor: pointer; vertical-align: middle; }
+#cinema .fxbar .cols button.on { border-color: #fff; }
+#cinema .cropbar { display: none; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px 0; font: .78rem var(--mono); color: var(--muted); }
+#cinema.cropping .cropbar { display: flex; }
+#cinema .cropbar button { font: .8rem var(--mono); background: none; color: var(--ink); border: 1px solid #444; border-radius: 99px; padding: 5px 11px; cursor: pointer; }
+#cinema .cropbar button.on { border-color: var(--ember); color: var(--ember); }
+#cinema .cropbar button.go { background: var(--ember); border-color: var(--ember); color: #000; }
+#cinema .cropbar input[type=range] { accent-color: var(--ember); }
+#cinema .cropbar .st a { color: var(--ember); }
+#cinema .bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font: .8rem var(--mono); color: var(--ink); }
+#cinema .bar .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+#cinema .bar button { font: .85rem var(--mono); background: none; color: var(--ink); border: 1px solid #444; border-radius: 99px; padding: 6px 14px; cursor: pointer; }
+#cinema .bar button.on { background: #b3261e; border-color: #b3261e; }
+#cinema .bar button[data-a="crop"].on { background: var(--ember); border-color: var(--ember); color: #000; }
+body.cinema { overflow: hidden; }
+#clips-del { margin-top: 10px; }
+#clips-del pre { white-space: pre-wrap; font: .78rem/1.5 var(--mono); color: var(--muted); margin: 6px 0; }
+#clips-del button { font: .75rem var(--mono); background: none; color: var(--ember); border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; cursor: pointer; }
+/* Hook text fonts (public/social/fonts, OFL). Used only on the export canvas. */
+@font-face { font-family: "PC Anton"; src: url(/social/fonts/Anton.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: "PC Bebas"; src: url(/social/fonts/BebasNeue.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: "PC Syne"; src: url(/social/fonts/Syne-ExtraBold.woff2) format("woff2"); font-weight: 800; font-style: normal; font-display: block; }
+@font-face { font-family: "PC Unbounded"; src: url(/social/fonts/Unbounded-Bold.woff2) format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+@font-face { font-family: "PC Montserrat"; src: url(/social/fonts/Montserrat-ExtraBold.woff2) format("woff2"); font-weight: 800; font-style: normal; font-display: block; }
+@font-face { font-family: "PC Space Mono"; src: url(/social/fonts/SpaceMono-Bold.woff2) format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+@font-face { font-family: "PC Instrument"; src: url(/social/fonts/InstrumentSerif-Italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: block; }
+@font-face { font-family: "PC Playfair"; src: url(/social/fonts/PlayfairDisplay-BoldItalic.woff2) format("woff2"); font-weight: 700; font-style: italic; font-display: block; }
+@font-face { font-family: "PC Cormorant"; src: url(/social/fonts/CormorantGaramond-Italic.woff2) format("woff2"); font-weight: 500; font-style: italic; font-display: block; }
+@font-face { font-family: "PC Marker"; src: url(/social/fonts/PermanentMarker.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
 </style>
 </head>
 <body data-page="plan">
 <nav class="top"><div>
   <button class="tab" data-page="plan">Plan</button><button class="tab" data-page="research">Research</button><span class="sep"></span>
-  <a data-page="plan" href="#plan">Calendar</a><a data-page="plan" href="#post-1">Post 1</a><a data-page="plan" href="#post-2">Post 2</a><a data-page="plan" href="#ideas">Ideas</a><a data-page="plan" href="#rules">Rules</a>
+  <a data-page="plan" href="#plan">Calendar</a><a data-page="plan" href="#post-1">Post 1</a><a data-page="plan" href="#post-2">Post 2</a><a data-page="plan" href="#clips">Clips</a><a data-page="plan" href="#ideas">Ideas</a><a data-page="plan" href="#rules">Rules</a>
   <a data-page="research" href="#research">Account</a><a data-page="research" href="#others">Others</a><a data-page="research" href="#hooks">Hooks</a><a data-page="research" href="#takeaways">Takeaways</a>
   <a class="book" href="/book.html">Book</a>
 </div></nav>
@@ -99,16 +173,18 @@ body[data-page="plan"] nav.top a[data-page="research"], body[data-page="research
   </table>
   <span class="lbl">Sound</span>Real show sound: <i>Sober</i> + the crowd. Add <i>Sober</i> from the Instagram music at volume 0–low, for the song label.
   <span class="lbl">Cover</span>Dragon staff frame, <span class="add">“SOBER · fire”</span> in the middle square.
+  <div class="covers"><img class="cover" src="/social/post1-cover-text.jpg" alt="Cover: dragon staff frame with “SOBER · fire” in the middle square"><img class="cover" src="/social/post1-cover-square.jpg" alt="Cover: same, with a thin square frame around the middle square"><img class="cover" src="/social/post1-cover.jpg" alt="Cover: same frame, no text"></div>
+  <p class="muted add">Frame at 10 s of IMG_4825, AI upscaled, warm and vivid. “SOBER · fire” in Avenir Next Bold, soft fire glow, inside the middle square. Left: text only. Middle: thin square frame on the grid crop. Right: no text. Other versions and the graded video: <code>sober-performance-vid/edits/</code>, laptop only.</p>
   <span class="lbl" id="captions">Caption: pick one</span>
 <div class="card"><span class="tag">first time</span> For friends: the news, plainly.
 <pre class="add">First time performing two props at the same time 🔥
 Last night at @paradise.circus, dragon staff and contact staff.
 
-🎵 Sober – Earl St. Clair
+🎵 Sober – @earlsaintclair
 #dragonstaff #contactstaff #fireperformer #paithailand</pre></div>
 <div class="card"><span class="tag">short</span> Closest to how you write now.
 <pre class="add">Last night at @paradise.circus. Dragon staff, contact staff 🔥
-🎵 Sober – Earl St. Clair
+🎵 Sober – @earlsaintclair
 Thursday and Sunday, 8:30pm, Pai.
 
 #dragonstaff #contactstaff #fireperformer #paithailand</pre></div>
@@ -116,14 +192,14 @@ Thursday and Sunday, 8:30pm, Pai.
 <pre class="add">Dragon staff or contact staff: which one should I do more of?
 Listen to the crowd at the end 🔥
 
-🎵 Sober – Earl St. Clair
+🎵 Sober – @earlsaintclair
 Paradise Circus, Pai 🎪
 #dragonstaff #contactstaff #flowarts #firespinning</pre></div>
 <div class="card"><span class="tag">honest</span> Behind the scenes, sounds most like a person.
 <pre class="add">Six months ago I could not roll a contact staff. Last night, on fire, in front of people, and they screamed.
 Still drop sometimes. Not in this video 😅
 
-🎵 Sober – Earl St. Clair
+🎵 Sober – @earlsaintclair
 #contactstaff #dragonstaff #fireperformer #pai</pre>
 <small>Only if it's true. Change the months.</small></div>
 <p>I'd start with the <b>first time</b> one: your friends will cheer for a first, and that brings comments without asking for them. Keep the <b>question</b> one for a later post, when more strangers follow.</p>
@@ -136,7 +212,7 @@ Still drop sometimes. Not in this video 😅
   <li><b>Keep it dark.</b> Don't make it brighter: black around the fire is what looks good. Use a little more contrast if anything.</li>
   <li><b>Sound: keep the real sound from the show.</b> The crowd reacts strongly, and that is proof on the clip that the act works: <i>Sober</i> (Earl St. Clair) plus people shouting. Don't put another track on top. Also add <i>Sober</i> from the Instagram music and set its start to match the act, then open the volume controls: original sound up, music low or at 0. The reel then shows “Sober · Earl St. Clair” under your name, which credits him and links to the song, and the crowd stays. Name the song in the caption too.</li>
   <li><b>One line of text on screen, or none.</b> E.g. <span class="add">“first time with 2 props”</span> or <span class="add">“last night at Paradise Circus”</span>. The fire is the hook; your followers are friends, so don’t push it.</li>
-  <li><b>Tag people:</b> the venue (@paradise.circus, @paradise.spotlight), whoever filmed it, and Earl St. Clair for <i>Sober</i>. Send a <b>Collab</b> invite to @paradise.circus, so the reel shows on their page too.</li>
+  <li><b>Tag people:</b> the venue (@paradise.circus, @paradise.spotlight), whoever filmed it, and Earl St. Clair for <i>Sober</i> (<span class="add">@earlsaintclair</span>). Send a <b>Collab</b> invite to @paradise.circus, so the reel shows on their page too.</li>
   <li><b>Cover: yes, but light.</b> A real frame with the biggest fire shape (dragon staff open wide is best), plus 2–3 words in one font, e.g. <span class="add">“SOBER · fire”</span>. Keep the text in the middle square: the grid cuts the top and bottom. No heavy design: in the feed the video plays, so the cover mostly matters on your profile. Use the same style on every cover and your grid looks like one show.</li>
   <li><b>Collab, not Trial Reel.</b> A Trial Reel (shown to non-followers first) can’t be a Collab, so you choose one. Here the Collab with @paradise.circus is worth more. Keep Trial Reels for posts without a partner, like the looper.</li>
 </ol>
@@ -165,11 +241,32 @@ Still drop sometimes. Not in this video 😅
 <pre class="add">Practice at @dreamscape.pai vs show at @paradise.circus.
 How many drops do you think it took? 😅
 
-🎵 Sober – Earl St. Clair
+🎵 Sober – @earlsaintclair
 #contactstaff #dragonstaff #flowarts #firespinning</pre>
   <span class="lbl">Why</span>Shows the work behind the act, and the drops make people comment. Tags both places, so both can share it.
   <div class="steps" data-post="2"></div>
 </div>
+
+<h2 id="clips">Clips</h2>
+<p class="muted clips-note" id="clips-note">Checking for the videos…</p>
+<div class="clips" id="clips-list"></div>
+<div class="card" id="clips-del" hidden></div>
+<div id="cinema" hidden><div class="stage"><video playsinline controls></video><div class="box" title="Drag to move · wheel to zoom"><canvas class="fx"></canvas></div></div>
+  <div class="trim" title="Drag the orange ends to trim · tap to jump"><div class="sel"></div><div class="h" data-h="start"></div><div class="h" data-h="end"></div><div class="ph"></div></div>
+  <div class="cropbar"><button data-r="4x5" title="Feed post, 1080×1350">4:5</button><button data-r="3x4" title="Profile grid, 1080×1440">3:4</button><button data-r="1x1" title="Square, 1080×1080">1:1</button><button data-r="9x16" title="Reel, 1080×1920">9:16</button><button data-r="full" title="No crop: the whole picture">full</button>
+  <label>zoom <input type="range" class="zoom" min="1" max="4" step="0.05"></label>
+  <button data-c="play" title="Play / pause (space)">▶</button>
+  <button data-c="in" title="Start here (I)">in</button><button data-c="out" title="End here (O)">out</button><button data-c="all" title="Whole clip">whole</button><span class="tm"></span>
+  <button data-c="export" class="go" title="Save to sober-performance-vid/edits/">Export</button><span class="st"></span></div>
+  <div class="fxbar"><textarea class="hook" rows="1" placeholder="Hook text (Enter = new line)" title="Burned into the export. Empty = no text."></textarea>
+  <select class="font" title="Font"></select>
+  <label>size <input type="range" class="size" min="36" max="220" step="2"></label><label>height <input type="range" class="ty" min="0.04" max="0.96" step="0.01"></label>
+  <span class="cols"></span>
+  <select class="eff" title="Text look"><option value="glow">fire glow</option><option value="shadow">shadow</option><option value="box">dark box</option><option value="plain">plain</option></select>
+  <select class="until" title="How long the text stays"><option value="0">text: whole clip</option><option value="2">text: first 2 s</option><option value="3">text: first 3 s</option><option value="5">text: first 5 s</option></select>
+  <select class="frm" title="Frame style"><option value="ticks">frame: square + ticks</option><option value="line">frame: hairline square</option><option value="corners">frame: corners</option><option value="rules">frame: two lines</option><option value="border">frame: edge line</option><option value="none">no frame</option></select></div>
+  <div class="bar"><button data-a="prev" title="Previous (←)">←</button><button data-a="next" title="Next (→)">→</button>
+  <span class="t"></span><button data-a="crop" title="Crop for Instagram (C)">crop</button><button data-a="del" title="Mark to delete">✕ delete</button><button data-a="fs" title="Full screen (F)">⛶</button><button data-a="close" title="Close (Esc)">Close</button></div></div>
 
 <h2 id="ideas">Ideas for later posts</h2>
 <p class="muted">From the patterns in <a href="#research">Research</a>. Hook = the text on screen in the first 2 seconds.</p>
@@ -271,6 +368,380 @@ Paradise Circus, Pai, Thursday and Sunday 8:30pm.
 </section>
 </main>
 <script>
+// Clips: performance videos, grouped by performance. The videos stay on the laptop in
+// sober-performance-vid/ (5 GB, gitignored, never pushed); public/sober-performance-vid is a
+// symlink to it, so `npm run dev` serves them. `python3 scripts/clip_previews.py` makes
+// previews/ and clips.json there. On the live site they are missing: the page says so.
+// One entry per performance; files in the folder but in no performance show under "Not sorted".
+const PERFORMANCES = [
+  { title: "Sober · Paradise Circus show", when: "Sun 20 Dec, night",
+    files: ["IMG_7258.MOV", "IMG_4825.MOV", "3dbb33bef72043efbbcb159bd7a10dfa.MOV"] },
+  { title: "Dome · afternoon", when: "Sat 19 Dec, 14:27–16:54",
+    files: ["IMG_7226.MOV","IMG_7228.MOV","IMG_7229.MOV","IMG_7230.MOV","IMG_7231.MOV","IMG_7232.MOV","IMG_7233.MOV",
+            "IMG_7234.MOV","IMG_7235.MOV","IMG_7236.MOV","IMG_7237.MOV","IMG_7238.MOV","IMG_7239.MOV","IMG_7240.MOV",
+            "IMG_7241.MOV","IMG_7242.MOV","IMG_7243.MOV","IMG_7244.MOV","IMG_7245.MOV","IMG_7247.MOV","IMG_7248.MOV"] },
+  { title: "Paradise Circus stage · evening", when: "Tue 15 Dec, 21:35",
+    files: ["IMG_7216.MOV", "IMG_7217.MOV", "IMG_7218.MOV"] },
+];
+const CLIP_DIR = "/sober-performance-vid/";
+(async () => {
+  const list = document.getElementById("clips-list"), note = document.getElementById("clips-note"),
+        delBox = document.getElementById("clips-del");
+  const del = new Set(JSON.parse(localStorage.getItem("pc-social-clips-del") || "[]"));
+  const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+  const mmss = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+  let meta = null;
+  try { const r = await fetch(CLIP_DIR + "clips.json", { cache: "no-store" }); if (r.ok) meta = await r.json(); } catch {}
+  const here = !!meta;
+  const byFile = Object.fromEntries((meta || []).map(c => [c.file, c]));
+  const groups = PERFORMANCES.map(p => ({ ...p, files: here ? p.files.filter(f => byFile[f]) : p.files }));
+  if (here) {
+    const sorted = new Set(PERFORMANCES.flatMap(p => p.files));
+    const rest = meta.filter(c => !sorted.has(c.file)).map(c => c.file);
+    if (rest.length) groups.push({ title: "Not sorted", when: "new clips: add them to a performance in PERFORMANCES", files: rest });
+  }
+  list.classList.toggle("off", !here);
+  note.textContent = here
+    ? "Tap a square to play it. In the big view, crop opens the editor: Instagram shape (4:5, 3:4, 1:1, 9:16 or full), trim (drag the orange ends), hook text and frame; Export saves it to edits/. ✕ marks a clip to delete (saved in this browser). Only on this laptop: not pushed, not on the live site."
+    : "The videos are only on Pio’s laptop (sober-performance-vid/, not pushed). Open this page from npm run dev to watch them.";
+  list.innerHTML = groups.map(g => {
+    const cs = g.files.map(f => byFile[f] || { file: f });
+    const secs = cs.reduce((n, c) => n + (c.seconds || 0), 0), mb = cs.reduce((n, c) => n + (c.mb || 0), 0);
+    const sub = [g.when, `${cs.length} clips`, here && `${Math.round(secs / 60)} min`, here && `${(mb / 1024).toFixed(1)} GB`].filter(Boolean).join(" · ");
+    return `<div class="perf"><h3>${esc(g.title)}</h3><div class="sub">${esc(sub)}</div><div class="tiles">` +
+      cs.map(c => `<div class="tile${del.has(c.file) ? " del" : ""}" data-f="${esc(c.file)}"` +
+        (here ? ` style="background-image:url('${CLIP_DIR}previews/${encodeURIComponent(c.file)}.jpg')"` : "") +
+        `><span class="nm">${esc(c.file.replace(/\.\w+$/, ""))}</span>` +
+        (c.seconds != null ? `<span class="len">${mmss(c.seconds)}</span>` : "") +
+        `<button class="x" title="Mark to delete">✕</button></div>`).join("") + `</div></div>`;
+  }).join("");
+  const drawDel = () => {
+    const fs = [...del].filter(f => byFile[f]);
+    delBox.hidden = !here || !fs.length;
+    if (delBox.hidden) return;
+    const mb = fs.reduce((n, f) => n + byFile[f].mb, 0);
+    delBox.innerHTML = `<b>Marked to delete: ${fs.length} clips · ${(mb / 1024).toFixed(1)} GB</b>` +
+      `<pre>${esc(fs.join("\n"))}</pre><button>Copy names</button> <small>Delete them in Finder, then run python3 scripts/clip_previews.py.</small>`;
+    delBox.querySelector("button").onclick = e => { navigator.clipboard.writeText(fs.join("\n")); e.target.textContent = "Copied"; };
+  };
+  drawDel();
+  if (!here) return;
+  list.addEventListener("click", e => {
+    const tile = e.target.closest(".tile"); if (!tile) return;
+    const f = tile.dataset.f;
+    if (e.target.closest(".x")) {
+      del.has(f) ? del.delete(f) : del.add(f);
+      tile.classList.toggle("del", del.has(f));
+      localStorage.setItem("pc-social-clips-del", JSON.stringify([...del])); drawDel(); return;
+    }
+    openCinema(f);
+  });
+  // Cinema: one clip big, in the order shown on the page.
+  const cin = document.getElementById("cinema"), cv = cin.querySelector("video"), ct = cin.querySelector(".t"),
+        cdel = cin.querySelector('[data-a="del"]');
+  const order = groups.flatMap(g => g.files.map(f => ({ f, g: g.title })));
+  let at = -1;
+  const show = i => {
+    at = (i + order.length) % order.length;
+    const { f, g } = order[at];
+    cv.src = CLIP_DIR + encodeURIComponent(f); cv.play().catch(() => {});
+    ct.textContent = `${g} · ${f.replace(/\.\w+$/, "")} · ${at + 1}/${order.length}`;
+    cdel.classList.toggle("on", del.has(f));
+    cst.textContent = ""; drawCrop(); if (cropOn) showLook();
+  };
+  function openCinema(f) { cin.hidden = false; document.body.classList.add("cinema"); show(order.findIndex(o => o.f === f)); }
+  const closeCinema = () => {
+    if (document.fullscreenElement) { fsByUs = true; document.exitFullscreen(); }
+    cv.pause(); cv.removeAttribute("src"); cv.load(); cin.hidden = true; document.body.classList.remove("cinema");
+    list.querySelector(`.tile[data-f="${CSS.escape(order[at].f)}"]`)?.scrollIntoView({ block: "center" });
+  };
+  // Esc in full screen is taken by the browser (no keydown), so leaving full screen any way
+  // but the ⛶ button / F key also closes the enlarged view: one Esc always gets out.
+  let fsByUs = false;
+  const toggleFs = () => { if (document.fullscreenElement) { fsByUs = true; document.exitFullscreen(); } else cin.requestFullscreen?.(); };
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && !cin.hidden && !fsByUs) closeCinema();
+    fsByUs = false;
+  });
+  cv.addEventListener("webkitendfullscreen", () => { if (!cin.hidden) closeCinema(); });
+  cin.querySelector(".bar").addEventListener("click", e => {
+    const a = e.target.closest("button")?.dataset.a; if (!a) return;
+    if (a === "prev") show(at - 1);
+    if (a === "next") show(at + 1);
+    if (a === "fs") toggleFs();
+    if (a === "close") closeCinema();
+    if (a === "crop") toggleCrop();
+    if (a === "del") {
+      const f = order[at].f; del.has(f) ? del.delete(f) : del.add(f);
+      cdel.classList.toggle("on", del.has(f));
+      list.querySelector(`.tile[data-f="${CSS.escape(f)}"]`)?.classList.toggle("del", del.has(f));
+      localStorage.setItem("pc-social-clips-del", JSON.stringify([...del])); drawDel();
+    }
+  });
+  cv.addEventListener("dblclick", toggleFs);
+  // A clicked button or slider keeps focus; drop it so Space, arrows and Esc reach the shortcuts.
+  cin.addEventListener("pointerup", e => { const el = e.target.closest("button, input[type=range]"); if (el) setTimeout(() => el.blur()); });
+  document.addEventListener("keydown", e => {
+    if (cin.hidden) return;
+    // Esc closes from anywhere, whatever has focus (a field, a slider, a button).
+    if (e.key === "Escape") { document.activeElement?.blur(); closeCinema(); e.preventDefault(); e.stopPropagation(); return; }
+    if (e.target.matches("textarea, select")) return;
+    if (e.key === "ArrowRight") show(at + 1);
+    else if (e.key === "ArrowLeft") show(at - 1);
+    else if (e.key === "f" || e.key === "F") toggleFs();
+    else if (e.key === "c" || e.key === "C") toggleCrop();
+    else if (cropOn && e.key === " ") cv.paused ? cv.play() : cv.pause();
+    else if (cropOn && (e.key === "i" || e.key === "I")) cropCmd("in");
+    else if (cropOn && (e.key === "o" || e.key === "O")) cropCmd("out");
+    else if (cropOn && (e.key === "," || e.key === ".")) { cv.pause(); cv.currentTime = Math.max(0, cv.currentTime + (e.key === "," ? -1 : 1) / 30); }
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  }, true);  // capture: the video's own controls can't swallow the keys
+
+  // Crop: an Instagram frame over the clip. Drag it, zoom, pick in and out, Export.
+  // Export asks the dev server (app/api/clip-crop) to run ffmpeg: the file lands in
+  // sober-performance-vid/edits/. Each clip's frame is saved in localStorage pc-social-crops.
+  const box = cin.querySelector(".box"), cbar = cin.querySelector(".cropbar"), zoom = cbar.querySelector(".zoom"),
+        ctm = cbar.querySelector(".tm"), cst = cbar.querySelector(".st"),
+        cplay = cbar.querySelector('[data-c="play"]'), cropBtn = cin.querySelector('[data-a="crop"]');
+  const RATIO = { "4x5": 4 / 5, "3x4": 3 / 4, "1x1": 1, "9x16": 9 / 16 };  // "full": the picture's own shape
+  const crops = JSON.parse(localStorage.getItem("pc-social-crops") || "{}");
+  const saveCrops = () => localStorage.setItem("pc-social-crops", JSON.stringify(crops));
+  let cropOn = false;
+  const crop = () => crops[order[at].f] ||= { ratio: "4x5", zoom: 1, cx: .5, cy: .5, start: 0, end: 0 };
+  const sec = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+  // The frame as fractions of the picture, kept inside it (its centre moves back in if needed).
+  const frame = c => {
+    const W = cv.videoWidth, H = cv.videoHeight; if (!W) return null;
+    const r = RATIO[c.ratio] || W / H, w = Math.min(W, H * r) / c.zoom / W, h = Math.min(W, H * r) / c.zoom / r / H;
+    const x = Math.min(Math.max(c.cx - w / 2, 0), 1 - w), y = Math.min(Math.max(c.cy - h / 2, 0), 1 - h);
+    c.cx = x + w / 2; c.cy = y + h / 2;
+    return { x, y, w, h };
+  };
+  // Where the picture sits inside the video element (object-fit: contain).
+  const pic = () => {
+    const W = cv.videoWidth, H = cv.videoHeight, ew = cv.clientWidth, eh = cv.clientHeight, s = Math.min(ew / W, eh / H);
+    return { left: (ew - W * s) / 2, top: (eh - H * s) / 2, w: W * s, h: H * s };
+  };
+  function drawCrop() {
+    cin.classList.toggle("cropping", cropOn); cropBtn.classList.toggle("on", cropOn);
+    if (!cropOn || at < 0) return;
+    const c = crop(), f = frame(c);
+    cbar.querySelectorAll("[data-r]").forEach(b => b.classList.toggle("on", b.dataset.r === c.ratio));
+    zoom.value = c.zoom;
+    const end = c.end || cv.duration || 0;
+    ctm.textContent = `${sec(c.start)} → ${sec(end)} · ${(end - c.start).toFixed(1)} s`;
+    box.style.visibility = f ? "" : "hidden"; if (!f) return;
+    const p = pic();
+    Object.assign(box.style, { left: p.left + f.x * p.w + "px", top: p.top + f.y * p.h + "px", width: f.w * p.w + "px", height: f.h * p.h + "px" });
+    drawTrim(); drawFx();
+  }
+  function toggleCrop() { cropOn = !cropOn; drawCrop(); if (cropOn) showLook(); }
+  function cropCmd(a) {
+    const c = crop(), t = Math.round(cv.currentTime * 10) / 10;
+    if (a === "play") cv.paused ? cv.play() : cv.pause();
+    if (a === "in") { c.start = t; if (c.end && c.end <= t) c.end = 0; }
+    if (a === "out") { if (t > c.start) c.end = t; }
+    if (a === "all") { c.start = 0; c.end = 0; }
+    if (a === "export") return exportCrop();
+    saveCrops(); drawCrop();
+  }
+  async function exportCrop() {
+    const f = order[at].f, c = crop(), fr = frame(c); if (!fr) return;
+    cst.textContent = "Exporting…";
+    try {
+      const r = await fetch("/api/clip-crop", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ file: f, ratio: c.ratio, ...fr, start: c.start, end: c.end, overlays: await overlays(c, fr) }) });
+      const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+      if (order[at].f !== f) return;
+      cst.innerHTML = j.file ? `Saved <a href="${CLIP_DIR}${j.file.split("/").map(encodeURIComponent).join("/")}" target="_blank">${esc(j.file)}</a>`
+                             : `Failed: ${esc(j.error || "")}`;
+    } catch (e) { cst.textContent = "Failed: is npm run dev running?"; }
+  }
+  cbar.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.r) { crop().ratio = b.dataset.r; saveCrops(); drawCrop(); }
+    if (b.dataset.c) cropCmd(b.dataset.c);
+  });
+  zoom.addEventListener("input", () => { crop().zoom = +zoom.value; drawCrop(); });
+  zoom.addEventListener("change", saveCrops);
+  box.addEventListener("wheel", e => {
+    e.preventDefault(); const c = crop();
+    c.zoom = Math.min(4, Math.max(1, c.zoom * (e.deltaY < 0 ? 1.05 : 1 / 1.05))); saveCrops(); drawCrop();
+  }, { passive: false });
+  box.addEventListener("pointerdown", e => {
+    const c = crop(), p = pic(), x0 = e.clientX, y0 = e.clientY, cx = c.cx, cy = c.cy;
+    box.setPointerCapture(e.pointerId);
+    const move = m => { c.cx = cx + (m.clientX - x0) / p.w; c.cy = cy + (m.clientY - y0) / p.h; drawCrop(); };
+    const up = () => { box.removeEventListener("pointermove", move); box.removeEventListener("pointerup", up); saveCrops(); };
+    box.addEventListener("pointermove", move); box.addEventListener("pointerup", up);
+  });
+  cv.addEventListener("loadedmetadata", () => { if (cropOn && crop().start) cv.currentTime = crop().start; drawCrop(); });
+  // Playhead, and loop in → out while editing.
+  function tick() {
+    if (cropOn && !cin.hidden && cv.duration) {
+      const c = crop();
+      if (!cv.paused && !dragging && c.end && cv.currentTime >= c.end) cv.currentTime = c.start;
+      ph.style.left = cv.currentTime / cv.duration * 100 + "%";
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // Trim: drag the orange ends; tap or drag elsewhere on the bar to move the playhead.
+  const trim = cin.querySelector(".trim"), tsel = trim.querySelector(".sel"), ph = trim.querySelector(".ph"),
+        hIn = trim.querySelector('[data-h="start"]'), hOut = trim.querySelector('[data-h="end"]');
+  let dragging = false;
+  function drawTrim() {
+    const d = cv.duration; if (!d) return;
+    const c = crop(), a = c.start / d * 100, b = (c.end || d) / d * 100;
+    Object.assign(tsel.style, { left: a + "%", width: b - a + "%" });
+    hIn.style.left = a + "%"; hOut.style.left = b + "%";
+  }
+  trim.addEventListener("pointerdown", e => {
+    const d = cv.duration; if (!d) return;
+    const c = crop(), h = e.target.dataset.h, r = trim.getBoundingClientRect();
+    const tAt = m => Math.round(Math.min(Math.max((m.clientX - r.left) / r.width, 0), 1) * d * 30) / 30;  // whole frames
+    const move = m => {
+      const t = tAt(m);
+      if (h === "start") c.start = Math.min(t, (c.end || d) - .2);
+      else if (h === "end") c.end = Math.max(t, c.start + .2) >= d - 1 / 60 ? 0 : Math.max(t, c.start + .2);
+      cv.currentTime = h === "start" ? c.start : h === "end" ? (c.end || d) : t;
+      drawCrop();
+    };
+    dragging = true; if (h) cv.pause();
+    trim.setPointerCapture(e.pointerId); move(e);
+    const up = () => { dragging = false; trim.removeEventListener("pointermove", move); trim.removeEventListener("pointerup", up); saveCrops(); };
+    trim.addEventListener("pointermove", move); trim.addEventListener("pointerup", up);
+  });
+
+  // Look: hook text and frame, drawn on a canvas at the export size. The same drawing is
+  // the preview over the crop box and, as PNGs, what ffmpeg burns into the video.
+  // Text and its height are per clip (in pc-social-crops); the rest is one look for all
+  // clips (pc-social-look), so the posts match.
+  const FONTS = [
+    { id: "avenir", name: "Avenir Next (cover)", w: 700, fam: '"Avenir Next", "PC Montserrat"', ls: 0 },
+    { id: "montserrat", name: "Montserrat", w: 800, fam: '"PC Montserrat"', ls: 0 },
+    { id: "anton", name: "Anton", w: 400, fam: '"PC Anton"', ls: .02 },
+    { id: "bebas", name: "Bebas Neue", w: 400, fam: '"PC Bebas"', ls: .06 },
+    { id: "syne", name: "Syne", w: 800, fam: '"PC Syne"', ls: 0 },
+    { id: "unbounded", name: "Unbounded", w: 700, fam: '"PC Unbounded"', ls: 0 },
+    { id: "spacemono", name: "Space Mono", w: 700, fam: '"PC Space Mono"', ls: -.02 },
+    { id: "instrument", name: "Instrument Serif italic", w: 400, it: 1, fam: '"PC Instrument"', ls: 0 },
+    { id: "playfair", name: "Playfair italic", w: 700, it: 1, fam: '"PC Playfair"', ls: 0 },
+    { id: "cormorant", name: "Cormorant italic", w: 500, it: 1, fam: '"PC Cormorant"', ls: 0 },
+    { id: "marker", name: "Permanent Marker", w: 400, fam: '"PC Marker"', ls: 0 },
+  ];
+  const COLS = ["#fff3e2", "#ffffff", "#f2c46d", "#ff8a3d", "#111111"];
+  const look = Object.assign({ font: "avenir", size: 96, color: COLS[0], eff: "glow", until: 0, frame: "ticks" },
+                             JSON.parse(localStorage.getItem("pc-social-look") || "{}"));
+  const saveLook = () => localStorage.setItem("pc-social-look", JSON.stringify(look));
+  const fx = box.querySelector("canvas.fx"), fxbar = cin.querySelector(".fxbar"), hook = fxbar.querySelector(".hook"),
+        fFont = fxbar.querySelector(".font"), fSize = fxbar.querySelector(".size"), fTy = fxbar.querySelector(".ty"),
+        fCols = fxbar.querySelector(".cols"), fEff = fxbar.querySelector(".eff"), fUntil = fxbar.querySelector(".until"),
+        fFrm = fxbar.querySelector(".frm");
+  fFont.innerHTML = FONTS.map(f => `<option value="${f.id}">${f.name}</option>`).join("");
+  fCols.innerHTML = COLS.map(c => `<button data-col="${c}" style="background:${c}" title="${c}"></button>`).join("");
+  const font = () => FONTS.find(f => f.id === look.font) || FONTS[0];
+  const css = (F, px) => `${F.it ? "italic " : ""}${F.w} ${px}px ${F.fam}, sans-serif`;
+  const even = n => Math.max(2, Math.round(n / 2) * 2);
+  // Export size: short side 1080 (same sum as app/api/clip-crop).
+  const outSize = (c, f) => {
+    const r = RATIO[c.ratio] || (f.w * cv.videoWidth) / (f.h * cv.videoHeight);
+    return r <= 1 ? [1080, even(1080 / r)] : [even(1080 * r), 1080];
+  };
+  function drawFrame(g, W, H) {
+    const k = Math.min(W, H) / 1080, kind = look.frame;
+    if (kind === "none") return;
+    const m = 40 * k, s = Math.min(W, H) - 2 * m, x = (W - s) / 2, y = (H - s) / 2;  // the square the grid shows
+    const line = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+    g.save(); g.strokeStyle = look.color;
+    if (kind === "ticks") {  // the post 1 cover: square plus little crop marks off each corner
+      g.lineWidth = 3 * k; g.strokeRect(x, y, s, s);
+      for (const [cx, sx] of [[x, -1], [x + s, 1]]) for (const [cy, sy] of [[y, -1], [y + s, 1]]) {
+        line(cx + sx * 12 * k, cy, cx + sx * 28 * k, cy); line(cx, cy + sy * 12 * k, cx, cy + sy * 28 * k);
+      }
+    }
+    if (kind === "line") { g.globalAlpha = .7; g.lineWidth = 1.5 * k; g.strokeRect(x, y, s, s); }
+    if (kind === "corners") {
+      const L = 54 * k; g.lineWidth = 2.5 * k;
+      for (const [cx, sx] of [[x, 1], [x + s, -1]]) for (const [cy, sy] of [[y, 1], [y + s, -1]]) {
+        g.beginPath(); g.moveTo(cx + sx * L, cy); g.lineTo(cx, cy); g.lineTo(cx, cy + sy * L); g.stroke();
+      }
+    }
+    if (kind === "rules") { g.globalAlpha = .8; g.lineWidth = 1.5 * k; line(x, y, x + s, y); line(x, y + s, x + s, y + s); }
+    if (kind === "border") { g.globalAlpha = .75; g.lineWidth = 2 * k; const i = 28 * k; g.strokeRect(i, i, W - 2 * i, H - 2 * i); }
+    g.restore();
+  }
+  function drawText(g, W, H, text, ty) {
+    const lines = text.split("\n").map(l => l.trim()).filter(Boolean); if (!lines.length) return;
+    const F = font();
+    let px = look.size * Math.min(W, H) / 1080;
+    const set = () => { g.font = css(F, px); g.letterSpacing = F.ls * px + "px"; };
+    set();
+    const widest = Math.max(...lines.map(l => g.measureText(l).width));
+    if (widest > W * .86) { px *= W * .86 / widest; set(); }  // too long: shrink to fit
+    const lh = px * 1.12, y0 = ty * H - lh * (lines.length - 1) / 2, k = px / 96;
+    g.save(); g.textAlign = "center"; g.textBaseline = "middle";
+    if (look.eff === "box") {
+      g.fillStyle = look.color === "#111111" ? "rgba(255,248,240,.85)" : "rgba(12,9,9,.58)";
+      lines.forEach((l, i) => {
+        const w = g.measureText(l).width + px * .6;
+        g.beginPath(); g.roundRect(W / 2 - w / 2, y0 + i * lh - lh / 2, w, lh, px * .18); g.fill();
+      });
+    }
+    g.fillStyle = look.color;
+    const put = () => lines.forEach((l, i) => g.fillText(l, W / 2, y0 + i * lh));
+    if (look.eff === "glow") {  // as on the post 1 cover: soft fire around the letters
+      g.shadowColor = "rgba(255,110,20,.9)"; g.shadowBlur = 34 * k; put(); put();
+      g.shadowColor = "rgba(255,190,110,.8)"; g.shadowBlur = 10 * k; put();
+    } else if (look.eff === "shadow") {
+      g.shadowColor = "rgba(0,0,0,.7)"; g.shadowBlur = 16 * k; g.shadowOffsetY = 3 * k; put();
+    } else put();
+    g.restore();
+  }
+  let fxKey = "";
+  const fontReady = () => document.fonts.load(css(font(), 100), "Ag·");
+  function drawFx() {
+    if (!cropOn || at < 0) return;
+    const c = crop(), f = frame(c); if (!f) return;
+    const [W, H] = outSize(c, f), key = JSON.stringify([W, H, c.text, c.ty, look]);
+    if (key === fxKey) return; fxKey = key;  // dragging the box changes nothing drawn
+    if (fx.width !== W || fx.height !== H) { fx.width = W; fx.height = H; }
+    const g = fx.getContext("2d"); g.clearRect(0, 0, W, H);
+    drawFrame(g, W, H); drawText(g, W, H, c.text || "", c.ty ?? .32);
+    box.classList.toggle("fxon", look.frame !== "none" || !!(c.text || "").trim());
+  }
+  // The PNGs for the export: frame for the whole cut, text for its first seconds if asked.
+  async function overlays(c, f) {
+    await fontReady();
+    const [W, H] = outSize(c, f), out = [];
+    const layer = (draw, until) => {
+      const cv2 = document.createElement("canvas"); cv2.width = W; cv2.height = H;
+      draw(cv2.getContext("2d")); out.push({ png: cv2.toDataURL("image/png"), until });
+    };
+    if (look.frame !== "none") layer(g => drawFrame(g, W, H), 0);
+    if ((c.text || "").trim()) layer(g => drawText(g, W, H, c.text, c.ty ?? .32), +look.until || 0);
+    return out;
+  }
+  function showLook() {
+    const c = at >= 0 ? crop() : {};
+    if (document.activeElement !== hook) hook.value = c.text || "";
+    fTy.value = c.ty ?? .32;
+    fFont.value = look.font; fSize.value = look.size; fEff.value = look.eff; fUntil.value = look.until; fFrm.value = look.frame;
+    fCols.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.col === look.color));
+    fontReady().then(() => { fxKey = ""; drawFx(); });
+  }
+  hook.addEventListener("input", () => { crop().text = hook.value; saveCrops(); drawFx(); });
+  fTy.addEventListener("input", () => { crop().ty = +fTy.value; saveCrops(); drawFx(); });
+  fSize.addEventListener("input", () => { look.size = +fSize.value; saveLook(); drawFx(); });
+  for (const [el, key] of [[fFont, "font"], [fEff, "eff"], [fUntil, "until"], [fFrm, "frame"]])
+    el.addEventListener("change", () => { look[key] = key === "until" ? +el.value : el.value; saveLook(); showLook(); });
+  fCols.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; look.color = b.dataset.col; saveLook(); showLook(); });
+  cv.addEventListener("play", () => cplay.textContent = "❚❚");
+  cv.addEventListener("pause", () => cplay.textContent = "▶");
+  addEventListener("resize", drawCrop);
+})();
 // Progress per post, saved in localStorage pc-social. Tap a step to mark it and the ones before.
 const STEPS = ["Idea", "Shot", "Edited", "Posted"];
 const saved = JSON.parse(localStorage.getItem("pc-social") || "{}");

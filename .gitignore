@@ -7,3 +7,7 @@ next-env.d.ts
 
 # Local scratch files (audio, exports), never committed
 tmp/
+
+# Performance videos: too big for git and Vercel. Local only.
+/sober-performance-vid/
+/public/sober-performance-vid
