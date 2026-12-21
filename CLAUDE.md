@@ -13,6 +13,7 @@ The site is a Next.js app. The old pages are plain files in `public/`, served as
 | --- | --- |
 | `public/index.html` | The menu. A small landing page. Public. The book isn't in the list; a small 🎪 top-right (`.login`) leads to it, and signed-out visitors go to `/login`. |
 | `public/book.html` | The book. Three pages in one file: **Characters**, **MC script**, **Tonight**. Admins only, signed in (`proxy.js`). |
+| `public/social.html` | Instagram notes for @pio.flow: research on fire and flow reels, posting checklist, caption drafts (gold = proposed). Admins only (`LOCKED` in `proxy.js`). Numbers are from 21 Dec 2026. |
 | `public/disguise.html` | Standalone page for the song *Disguise* — chords, roster, setup checklist, auto-scroll. Public. |
 | `public/safety.html` | Standalone page for the *Safety song* — chords over words, auto-scroll (same deck as Disguise, `sf-*` keys). Also in the book after Disguise; separate copies, change both. Public. |
 | `public/creature/` | *Scientist & Creature – The Dope Show* finale blocking, served at `/creature/`. `index.html` markup, `data.js` sections/cast/running order (edit here), `app.js` animation, `style.css`. Song: `audio/dope-show.mp3`, auto-loaded. Animated stage plot, beat sheet, running order. Song lyrics are never written into it: the act script may cue a moment by the first few words of a lyric line, never whole lines. Public. |

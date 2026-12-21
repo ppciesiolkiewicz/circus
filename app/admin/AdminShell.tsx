@@ -19,6 +19,7 @@ const PAGES: { href: string; name: string }[] = [
   { href: "/the-big-top/poster", name: "Poster" },
   { href: "/the-big-top/stations", name: "Station signs" },
   { href: "/book", name: "Ideas book" },
+  { href: "/social.html", name: "Instagram notes" },
   { href: "/dev", name: "Flow" },
   { href: "/", name: "All pages" },
 ];
