@@ -101,6 +101,8 @@ body[data-page="plan"] nav.top a[data-page="research"], body[data-page="research
               linear-gradient(rgba(255,255,255,.25), rgba(255,255,255,.25)) 0 66.6%/100% 1px no-repeat; }
 #cinema.cropping .box { display: block; }
 #cinema .box.fxon { background: none; }
+#cinema .box.ontext { cursor: grab; }
+#cinema .box.textdrag { cursor: grabbing; }
 #cinema .box canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* Transport: frame step, play, the time. */
 #cinema .transport { display: none; align-items: center; gap: 6px; padding: 8px 16px 0; font: .78rem var(--mono); color: var(--muted); }
@@ -133,13 +135,32 @@ body[data-page="plan"] nav.top a[data-page="research"], body[data-page="research
 #cinema .panel input[type=range] { accent-color: var(--ember); }
 #cinema .panel .cols button { width: 22px; height: 22px; border-radius: 99px; border: 2px solid #444; padding: 0; margin-right: 4px; cursor: pointer; vertical-align: middle; }
 #cinema .panel .cols button.on { border-color: #fff; }
+#cinema .panel .cols button.astext { width: auto; padding: 0 8px; font: .7rem var(--mono); color: var(--ink); background: none; }
+/* Frame designer: opens over the panel (wider while open), so the clip stays visible as the preview. */
+#cinema .panel { position: relative; }
+#cinema .panel.fopen { width: 400px; }
+#cinema .panel .fstyle { width: 100%; margin-top: 4px; font: .78rem var(--mono); background: #1a1a1a; color: var(--ink); border: 1px solid #3a3a3a; border-radius: 7px; padding: 7px 8px; cursor: pointer; text-align: left; }
+#cinema .fdlg { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; background: #111; }
+#cinema .fdlg[hidden] { display: none; }
+#cinema .fdlg .fhead { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #262626; }
+#cinema .fdlg .fhead b { flex: 1; font: 500 .75rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink); }
+#cinema .fdlg .fhead .seg { flex: none; width: 96px; }
+#cinema .fdlg .fhead .done { font: .78rem var(--mono); background: var(--ember); color: #000; border: 0; border-radius: 7px; padding: 6px 12px; cursor: pointer; }
+#cinema .fdlg .fscroll { flex: 1; overflow-y: auto; padding: 4px 14px 14px; }
+#cinema .fdlg.off .fgal, #cinema .fdlg.off section { opacity: .4; }
+#cinema .fgal { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; padding: 12px 0; border-bottom: 1px solid #222; }
+#cinema .fgal button { background: none; border: 2px solid transparent; border-radius: 8px; padding: 3px; cursor: pointer; color: var(--muted); font: .66rem var(--mono); }
+#cinema .fgal button.on { border-color: var(--ember); color: var(--ember); }
+#cinema .fgal canvas { display: block; width: 100%; height: auto; border-radius: 5px; background: radial-gradient(circle at 50% 60%, #6b3415, #1b1110 70%); }
+#cinema .fdlg .reset { margin-top: 12px; font: .75rem var(--mono); background: none; color: var(--muted); border: 1px solid #3a3a3a; border-radius: 7px; padding: 6px 10px; cursor: pointer; }
 #cinema .panel .foot { padding: 12px 14px 14px; border-top: 1px solid #262626; }
 #cinema .panel .go { width: 100%; font: 600 .9rem var(--mono); background: var(--ember); border: 0; border-radius: 9px; color: #000; padding: 10px; cursor: pointer; }
 #cinema .panel .st { display: block; margin-top: 7px; word-break: break-all; }
 #cinema .panel .st a { color: var(--ember); }
 @media (max-width: 760px) {
   #cinema .work { flex-direction: column; }
-  #cinema .panel { width: auto; max-height: 46vh; border-left: 0; border-top: 1px solid #262626; }
+  #cinema .panel, #cinema .panel.fopen { width: auto; max-height: 46vh; border-left: 0; border-top: 1px solid #262626; }
+  #cinema .panel.fopen { height: 46vh; }
 }
 #cinema .bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font: .8rem var(--mono); color: var(--ink); border-top: 1px solid #1c1c1c; }
 #cinema .bar .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
@@ -199,6 +220,9 @@ body.cinema { overflow: hidden; }
   <p class="muted add">Frame at 10 s of IMG_4825, AI upscaled, warm and vivid. “SOBER · fire” in Avenir Next Bold, soft fire glow, inside the middle square. Left: text only. Middle: thin square frame on the grid crop. Right: no text. Other versions and the graded video: <code>sober-performance-vid/edits/</code>, laptop only.</p>
   <p>Also: frame at 0:19.</p>
   <div class="covers"><img class="cover" src="/social/post1-cover-19-text.jpg" alt="Cover: frame at 19 s of IMG_4825 with “SOBER · fire” in the middle square"><img class="cover" src="/social/post1-cover-19-square.jpg" alt="Cover: same, with a thin square frame around the middle square"><img class="cover" src="/social/post1-cover-19.jpg" alt="Cover: frame at 19 s, no text"></div>
+<p class="add">More styles, same words, each based on something: 1 film title (indie film posters) · 2 old circus poster · 3 fire letters (fire festival posters) · 4 film still (wide window, subtitle) · 5 marker (flow-jam zines) · 6 outline (sports brands). Top row 0:10, bottom row 0:19. Made by <code>scripts/cover_styles.py</code>.</p>
+<div class="covers"><img class="cover" src="/social/post1-style-10-1-film.jpg" alt="Cover style 1, frame at 10 s: Film title: italic serif, small caps under (indie film posters)"><img class="cover" src="/social/post1-style-10-2-poster.jpg" alt="Cover style 2, frame at 10 s: Circus poster: tall caps, grain, dark edges (old circus posters)"><img class="cover" src="/social/post1-style-10-3-fire.jpg" alt="Cover style 3, frame at 10 s: Fire letters: flame-coloured caps with glow (fire festival posters)"><img class="cover" src="/social/post1-style-10-4-still.jpg" alt="Cover style 4, frame at 10 s: Film still: wide window on the action, subtitle under it (movie stills)"><img class="cover" src="/social/post1-style-10-5-marker.jpg" alt="Cover style 5, frame at 10 s: Marker: hand-written, tilted (flow-jam zines)"><img class="cover" src="/social/post1-style-10-6-outline.jpg" alt="Cover style 6, frame at 10 s: Outline: tall caps, only the line (sports brands)"></div>
+<div class="covers"><img class="cover" src="/social/post1-style-19-1-film.jpg" alt="Cover style 1, frame at 19 s: Film title: italic serif, small caps under (indie film posters)"><img class="cover" src="/social/post1-style-19-2-poster.jpg" alt="Cover style 2, frame at 19 s: Circus poster: tall caps, grain, dark edges (old circus posters)"><img class="cover" src="/social/post1-style-19-3-fire.jpg" alt="Cover style 3, frame at 19 s: Fire letters: flame-coloured caps with glow (fire festival posters)"><img class="cover" src="/social/post1-style-19-4-still.jpg" alt="Cover style 4, frame at 19 s: Film still: wide window on the action, subtitle under it (movie stills)"><img class="cover" src="/social/post1-style-19-5-marker.jpg" alt="Cover style 5, frame at 19 s: Marker: hand-written, tilted (flow-jam zines)"><img class="cover" src="/social/post1-style-19-6-outline.jpg" alt="Cover style 6, frame at 19 s: Outline: tall caps, only the line (sports brands)"></div>
   <span class="lbl" id="captions">Caption: pick one</span>
 <div class="card"><span class="tag">first time</span> For friends: the news, plainly.
 <pre class="add">First time performing two props at the same time 🔥
@@ -285,19 +309,38 @@ How many drops do you think it took? 😅
       <div class="seg shape"><button data-r="4x5" title="Feed post, 1080×1350">4:5</button><button data-r="3x4" title="Profile grid, 1080×1440">3:4</button><button data-r="1x1" title="Square, 1080×1080">1:1</button><button data-r="9x16" title="Reel, 1080×1920">9:16</button><button data-r="full" title="No crop: the whole picture">full</button></div>
       <div class="row"><span>zoom</span><input type="range" class="zoom" min="1" max="4" step="0.05"></div></section>
     <section><h4>Hook text</h4>
-      <textarea class="hook" rows="2" placeholder="Hook text (Enter = new line)" title="Burned into the export. Empty = no text."></textarea>
+      <div class="row"><span>style</span><div class="seg tstyle" title="A whole look at once: font, size, colour, effect, second line. Put the small words on line 2."><button data-v="cover">cover</button><button data-v="film">film</button><button data-v="poster">poster</button><button data-v="fire">fire</button><button data-v="still">still</button><button data-v="marker">marker</button><button data-v="outline">outline</button></div></div>
+      <textarea class="hook" rows="2" placeholder="Hook text (Enter = new line)" title="Burned into the export. Empty = no text. Drag the text on the picture to move it."></textarea>
       <div class="row"><span>font</span><select class="font" title="Font"></select></div>
-      <div class="row"><span>size</span><input type="range" class="size" min="36" max="220" step="2"></div>
-      <div class="row"><span>height</span><input type="range" class="ty" min="0.04" max="0.96" step="0.01"></div>
+      <div class="row"><span>size</span><input type="range" class="size" min="24" max="320" step="2"></div>
       <div class="row"><span>colour</span><span class="cols"></span></div>
-      <div class="row"><span>look</span><div class="seg eff"><button data-v="glow">glow</button><button data-v="shadow">shadow</button><button data-v="box">box</button><button data-v="plain">plain</button></div></div></section>
+      <div class="row"><span>look</span><div class="seg eff"><button data-v="glow">glow</button><button data-v="shadow">shadow</button><button data-v="box">box</button><button data-v="plain">plain</button><button data-v="fire" title="Flame colours, yellow to red, with a glow">fire</button><button data-v="outline" title="Only the outline of the letters">outline</button><button data-v="hard" title="Hard dark shadow, like a printed poster">block</button></div></div></section>
     <section><h4>Text timing</h4>
       <div class="row"><span>on for</span><div class="seg until"><button data-v="2">2 s</button><button data-v="3">3 s</button><button data-v="5">5 s</button><button data-v="0" title="The whole cut">all</button></div></div>
       <div class="row"><span>in</span><select class="ain" title="How the text comes in"></select></div>
       <div class="row"><span>out</span><select class="aout" title="How the text goes out"></select></div>
       <div class="row"><span>speed</span><div class="seg adur"><button data-v="0.3">fast</button><button data-v="0.6">mid</button><button data-v="1">slow</button></div></div></section>
     <section><h4>Frame</h4>
-      <select class="frm" title="Frame style" style="width:100%"><option value="ticks">square + ticks</option><option value="line">hairline square</option><option value="corners">corners</option><option value="rules">two lines</option><option value="border">edge line</option><option value="none">no frame</option></select></section>
+      <div class="row"><span>frame</span><div class="seg fon"><button data-v="1">on</button><button data-v="0">off</button></div></div>
+      <div class="row"><span>on for</span><div class="seg ftime"><button data-v="text" title="Comes and goes with the hook text (fades)">text</button><button data-v="2">2 s</button><button data-v="3">3 s</button><button data-v="5">5 s</button><button data-v="all" title="The whole cut">all</button></div></div>
+      <button class="fstyle" data-fd="open" title="Frame style and settings">style: …</button></section>
+  </div>
+  <div class="fdlg" hidden>
+    <div class="fhead"><b>Frame</b><div class="seg fon"><button data-v="1">on</button><button data-v="0">off</button></div><button class="done" data-fd="close" title="Close (Esc)">done</button></div>
+    <div class="fscroll">
+      <div class="fgal"></div>
+      <section><h4>Place</h4>
+        <div class="row"><span>fit</span><div class="seg ffit"><button data-v="square" title="The middle square the profile grid shows">square</button><button data-v="full" title="Along the edges of the whole picture">whole</button></div></div>
+        <div class="row"><span>size</span><input type="range" class="fsz" min="0.5" max="1" step="0.005"></div></section>
+      <section><h4>Line</h4>
+        <div class="row"><span>thick</span><input type="range" class="fw" min="0.3" max="4" step="0.1"></div>
+        <div class="row"><span>length</span><input type="range" class="flen" min="0.3" max="3" step="0.05" title="Corners, ticks, brackets, marks, holes"></div>
+        <div class="row"><span>opacity</span><input type="range" class="fa" min="0.15" max="1" step="0.05"></div>
+        <div class="row"><span>colour</span><span class="cols fcols"></span></div>
+        <div class="row"><span>look</span><div class="seg fglow"><button data-v="none">plain</button><button data-v="fire">fire glow</button><button data-v="shadow">shadow</button></div></div></section>
+      <button class="reset" data-fd="reset">reset frame</button>
+      <button class="reset" data-fd="copy" title="Copy the frame settings, to paste to Claude Code">copy config</button>
+    </div>
   </div><div class="foot"><button class="go" data-c="export" title="Save to sober-performance-vid/edits/">Export</button><span class="st"></span></div></aside></div>
   <div class="bar"><button data-a="prev" title="Previous (←)">←</button><button data-a="next" title="Next (→)">→</button>
   <span class="t"></span><button data-a="crop" title="Edit for Instagram (C)">edit</button><button data-a="del" title="Mark to delete">✕ delete</button><button data-a="fs" title="Full screen (F)">⛶</button><button data-a="close" title="Close (Esc)">Close</button></div></div>
@@ -518,6 +561,7 @@ const CLIP_DIR = "/sober-performance-vid/";
   document.addEventListener("keydown", e => {
     if (cin.hidden) return;
     // Esc closes from anywhere, whatever has focus (a field, a slider, a button).
+    if (e.key === "Escape" && !fdlg.hidden) { document.activeElement?.blur(); openF(false); e.preventDefault(); e.stopPropagation(); return; }
     if (e.key === "Escape") { document.activeElement?.blur(); closeCinema(); e.preventDefault(); e.stopPropagation(); return; }
     if (e.target.matches("textarea, select")) return;
     if (e.key === "ArrowRight") show(at + 1);
@@ -593,11 +637,27 @@ const CLIP_DIR = "/sober-performance-vid/";
     e.preventDefault(); const c = crop();
     c.zoom = Math.min(4, Math.max(1, c.zoom * (e.deltaY < 0 ? 1.05 : 1 / 1.05))); saveCrops(); drawCrop();
   }, { passive: false });
+  // Over the hook text, the pointer drags the text (snaps to the middle); elsewhere the crop.
+  const onText = e => {
+    const c = crop(); if (!textBox || !(c.text || "").trim()) return false;
+    const r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, m = .02;
+    return x > textBox.x - m && x < textBox.x + textBox.w + m && y > textBox.y - m && y < textBox.y + textBox.h + m;
+  };
+  box.addEventListener("pointermove", e => { if (!e.buttons) box.classList.toggle("ontext", onText(e)); });
+  box.addEventListener("pointerleave", () => box.classList.remove("ontext"));
   box.addEventListener("pointerdown", e => {
     const c = crop(), p = pic(), x0 = e.clientX, y0 = e.clientY, cx = c.cx, cy = c.cy;
     box.setPointerCapture(e.pointerId);
-    const move = m => { c.cx = cx + (m.clientX - x0) / p.w; c.cy = cy + (m.clientY - y0) / p.h; drawCrop(); };
-    const up = () => { box.removeEventListener("pointermove", move); box.removeEventListener("pointerup", up); saveCrops(); };
+    let move;
+    if (onText(e)) {
+      const r = box.getBoundingClientRect(), tx = c.tx ?? .5, ty = c.ty ?? .32, cl = v => Math.min(.98, Math.max(.02, v));
+      textDrag = true; box.classList.add("textdrag");
+      move = m => {
+        let x = cl(tx + (m.clientX - x0) / r.width); if (Math.abs(x - .5) < .02) x = .5;
+        c.tx = x; c.ty = cl(ty + (m.clientY - y0) / r.height); drawFx();
+      };
+    } else move = m => { c.cx = cx + (m.clientX - x0) / p.w; c.cy = cy + (m.clientY - y0) / p.h; drawCrop(); };
+    const up = () => { textDrag = false; box.classList.remove("textdrag"); box.removeEventListener("pointermove", move); box.removeEventListener("pointerup", up); saveCrops(); };
     box.addEventListener("pointermove", move); box.addEventListener("pointerup", up);
   });
   box.addEventListener("click", () => { if (!moved) cropCmd("play"); });
@@ -608,7 +668,7 @@ const CLIP_DIR = "/sober-performance-vid/";
   cv.addEventListener("loadedmetadata", () => { if (cropOn && crop().start) cv.currentTime = crop().start; drawCrop(); });
   // Every frame while editing: playhead, time, loop the cut, and the hook text as it is at
   // this moment of the cut (timing and animation), the same drawing the export uses.
-  let txKey = "", tmTxt = "";
+  let txKey = "", tmTxt = "", textDrag = false;
   function tick() {
     if (cropOn && !cin.hidden && cv.duration) {
       const c = crop(), end = c.end || cv.duration;
@@ -616,8 +676,10 @@ const CLIP_DIR = "/sober-performance-vid/";
       ph.style.left = cv.currentTime / cv.duration * 100 + "%";
       const tm = `${sec(cv.currentTime)}   cut ${sec(c.start)} → ${sec(end)} · ${(end - c.start).toFixed(1)} s`;
       if (tm !== tmTxt) ctm.textContent = tmTxt = tm;
-      const st = (c.text || "").trim() ? textAt(c, cv.currentTime - c.start) : null, key = fxKey + JSON.stringify(st);
+      const st = (c.text || "").trim() ? (textDrag ? SOLID : textAt(c, cv.currentTime - c.start)) : null, key = fxKey + JSON.stringify(st);
       if (key !== txKey) { txKey = key; paintText(tx.getContext("2d"), tx.width, tx.height, c, st); }
+      const fa = String(frameAt(c, cv.currentTime - c.start));
+      if (fx.style.opacity !== fa) fx.style.opacity = fa;
     }
     requestAnimationFrame(tick);
   }
@@ -674,15 +736,36 @@ const CLIP_DIR = "/sober-performance-vid/";
   ];
   const COLS = ["#fff3e2", "#ffffff", "#f2c46d", "#ff8a3d", "#111111"];
   const ANIMS = [["none", "none"], ["fade", "fade"], ["rise", "rise"], ["pop", "pop"], ["blur", "blur"], ["type", "type on"], ["flicker", "fire flicker"]];
-  const look = Object.assign({ font: "avenir", size: 96, color: COLS[0], eff: "glow", until: 0, frame: "ticks", ain: "fade", aout: "fade", adur: .6 },
+  // Frame: style + its settings. fsz = size (part of the short side), fw thickness, flen
+  // corner/tick length, fa opacity (times each style's own), fcol "text" = the text colour.
+  const FRAME0 = { frame: "ticks", fon: 1, ffit: "square", fsz: 1 - 80 / 1080, fw: 1, flen: 1, fa: 1, fcol: "text", fglow: "none", ftime: "all" };  // ftime: "all", "text" or seconds
+  // Text styles (the cover styles in scripts/cover_styles.py): one click sets the whole text look.
+  // sub = how line 2 onwards looks (font, size as part of line 1, letter spacing in em, colour);
+  // tilt in degrees; ls = extra letter spacing (em). poster and still also set the frame.
+  const TSTYLES = {
+    cover:   { font: "avenir", size: 96, color: "#fff3e2", eff: "glow", sub: null, tilt: 0, ls: 0 },
+    film:    { font: "instrument", size: 220, color: "#fff3e2", eff: "glow", tilt: 0, ls: 0, sub: { font: "montserrat", scale: .16, ls: .6, color: "#fff3e2" } },
+    poster:  { font: "bebas", size: 300, color: "#fff3e2", eff: "hard", tilt: 0, ls: .02, sub: { font: "playfair", scale: .21, ls: 0, color: "#f2c46d" }, frame: "vignette", fon: 1, ftime: "all" },
+    fire:    { font: "anton", size: 230, color: "#fff3e2", eff: "fire", tilt: 0, ls: .02, sub: { font: "montserrat", scale: .17, ls: .5, color: "#ffd9a0" } },
+    still:   { font: "spacemono", size: 40, color: "#ffffff", eff: "plain", tilt: 0, ls: .45, sub: null, frame: "still", fon: 1, ftime: "all" },
+    marker:  { font: "marker", size: 190, color: "#fff3e2", eff: "shadow", tilt: -6, ls: 0, sub: { font: "marker", scale: .58, ls: 0, color: "#ff8a3d" } },
+    outline: { font: "anton", size: 260, color: "#fff3e2", eff: "outline", tilt: 0, ls: .04, sub: { font: "unbounded", scale: .21, ls: 0, color: "#f2c46d" } },
+  };
+  const look = Object.assign({ font: "avenir", size: 96, color: COLS[0], eff: "glow", until: 0, ain: "fade", aout: "fade", adur: .6, sub: null, tilt: 0, ls: 0, tstyle: "cover" }, FRAME0,
                              JSON.parse(localStorage.getItem("pc-social-look") || "{}"));
+  if (look.frame === "none") { look.fon = 0; look.frame = "ticks"; }  // saved before the frame designer
+  if (look.frame === "border") Object.assign(look, { frame: "line", ffit: "full", fsz: 1 - 56 / 1080, fa: .75 / .7, fw: 2 / 1.5 });
   const saveLook = () => localStorage.setItem("pc-social-look", JSON.stringify(look));
   const fx = box.querySelector("canvas.fx"), tx = box.querySelector("canvas.tx"), hook = panel.querySelector(".hook"),
-        fFont = panel.querySelector(".font"), fSize = panel.querySelector(".size"), fTy = panel.querySelector(".ty"),
-        fCols = panel.querySelector(".cols"), fFrm = panel.querySelector(".frm"),
+        fFont = panel.querySelector(".font"), fSize = panel.querySelector(".size"),
+        fCols = panel.querySelector(".cols"), fdlg = panel.querySelector(".fdlg"), fGal = fdlg.querySelector(".fgal"),
+        fFcols = fdlg.querySelector(".fcols"), fStyleBtn = panel.querySelector(".fstyle"),
+        fRanges = ["fsz", "fw", "flen", "fa"].map(k => [fdlg.querySelector("." + k), k]),
         fIn = panel.querySelector(".ain"), fOut = panel.querySelector(".aout");
   fFont.innerHTML = FONTS.map(f => `<option value="${f.id}">${f.name}</option>`).join("");
   fCols.innerHTML = COLS.map(c => `<button data-col="${c}" style="background:${c}" title="${c}"></button>`).join("");
+  fFcols.innerHTML = `<button class="astext" data-fcol="text" title="Same colour as the hook text">as text</button>` +
+    COLS.map(c => `<button data-fcol="${c}" style="background:${c}" title="${c}"></button>`).join("");
   fIn.innerHTML = fOut.innerHTML = ANIMS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
   const font = () => FONTS.find(f => f.id === look.font) || FONTS[0];
   const css = (F, px) => `${F.it ? "italic " : ""}${F.w} ${px}px ${F.fam}, sans-serif`;
@@ -692,60 +775,209 @@ const CLIP_DIR = "/sober-performance-vid/";
     const r = RATIO[c.ratio] || (f.w * cv.videoWidth) / (f.h * cv.videoHeight);
     return r <= 1 ? [1080, even(1080 / r)] : [even(1080 * r), 1080];
   };
-  function drawFrame(g, W, H) {
-    const k = Math.min(W, H) / 1080, kind = look.frame;
-    if (kind === "none") return;
-    const m = 40 * k, s = Math.min(W, H) - 2 * m, x = (W - s) / 2, y = (H - s) / 2;  // the square the grid shows
+  // Frame styles. w = line width at 1080, a = opacity, both times the sliders.
+  const FSTYLES = [
+    { id: "ticks", name: "square + ticks", w: 3, a: 1 },
+    { id: "line", name: "hairline", w: 1.5, a: .7 },
+    { id: "corners", name: "corners", w: 2.5, a: 1 },
+    { id: "rules", name: "two lines", w: 1.5, a: .8 },
+    { id: "crossed", name: "crossed lines", w: 2, a: .9 },
+    { id: "double", name: "double", w: 1.5, a: .85 },
+    { id: "dashed", name: "dashed", w: 2, a: .85 },
+    { id: "dotted", name: "dotted", w: 4, a: .9 },
+    { id: "rounded", name: "rounded", w: 2.5, a: .9 },
+    { id: "brackets", name: "brackets", w: 3, a: 1 },
+    { id: "marks", name: "crop marks", w: 2, a: .9 },
+    { id: "viewfinder", name: "viewfinder", w: 2.5, a: .9 },
+    { id: "film", name: "film strip", w: 2, a: .85 },
+    { id: "circle", name: "circle", w: 2, a: .85 },
+    { id: "diamond", name: "diamond", w: 2, a: .85 },
+    { id: "still", name: "film still", w: 0, a: 1 },
+    { id: "vignette", name: "dark edges", w: 0, a: 1 },
+  ];
+  const fstyle = (id = look.frame) => FSTYLES.find(f => f.id === id) || FSTYLES[0];
+  // L: the look to draw (the gallery passes a copy with another style); alpha: timing fade.
+  function drawFrame(g, W, H, L = look, alpha = 1) {
+    if (!+L.fon || alpha <= 0) return;
+    const st = fstyle(L.frame), mn = Math.min(W, H), k = mn / 1080;
+    let x, y, w, h;
+    if (L.ffit === "full") { const m = mn * (1 - L.fsz) / 2; x = m; y = m; w = W - 2 * m; h = H - 2 * m; }
+    else { w = h = mn * L.fsz; x = (W - w) / 2; y = (H - h) / 2; }  // the square the grid shows
+    const lw = st.w * L.fw * k, len = 54 * L.flen * k, col = L.fcol === "text" ? L.color : L.fcol;
+    if (st.id === "still" || st.id === "vignette") {  // fills, not lines: no colour, thickness or glow
+      g.save(); g.globalAlpha = Math.min(1, L.fa) * alpha;
+      if (st.id === "still") {  // a 1.85:1 window across the picture, black above and below
+        const wh = w / 1.85, t = y + h / 2 - wh / 2;
+        g.fillStyle = "#000"; g.fillRect(0, 0, W, t); g.fillRect(0, t + wh, W, H - t - wh);
+      } else {  // old poster: the edges go dark
+        const r = Math.hypot(W, H) / 2, v = g.createRadialGradient(W / 2, H / 2, r * .35, W / 2, H / 2, r);
+        v.addColorStop(0, "rgba(10,4,0,0)"); v.addColorStop(1, "rgba(10,4,0,.85)");
+        g.fillStyle = v; g.fillRect(0, 0, W, H);
+      }
+      g.restore(); return;
+    }
     const line = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
-    g.save(); g.strokeStyle = look.color;
-    if (kind === "ticks") {  // the post 1 cover: square plus little crop marks off each corner
-      g.lineWidth = 3 * k; g.strokeRect(x, y, s, s);
-      for (const [cx, sx] of [[x, -1], [x + s, 1]]) for (const [cy, sy] of [[y, -1], [y + s, 1]]) {
-        line(cx + sx * 12 * k, cy, cx + sx * 28 * k, cy); line(cx, cy + sy * 12 * k, cx, cy + sy * 28 * k);
+    const corners4 = f => { for (const [cx, sx] of [[x, 1], [x + w, -1]]) for (const [cy, sy] of [[y, 1], [y + h, -1]]) f(cx, cy, sx, sy); };
+    const shape = () => {
+      g.setLineDash([]);
+      switch (st.id) {
+        case "ticks":  // the post 1 cover: square plus little crop marks off each corner
+          g.strokeRect(x, y, w, h);
+          corners4((cx, cy, sx, sy) => {
+            line(cx - sx * 12 * L.flen * k, cy, cx - sx * 28 * L.flen * k, cy); line(cx, cy - sy * 12 * L.flen * k, cx, cy - sy * 28 * L.flen * k);
+          });
+          break;
+        case "line": g.strokeRect(x, y, w, h); break;
+        case "corners":
+          corners4((cx, cy, sx, sy) => { g.beginPath(); g.moveTo(cx + sx * len, cy); g.lineTo(cx, cy); g.lineTo(cx, cy + sy * len); g.stroke(); });
+          break;
+        case "rules": line(x, y, x + w, y); line(x, y + h, x + w, y + h); break;
+        case "crossed": {  // four lines that run on past each other at the corners (# shape); length = how far
+          const o = len * .8;
+          line(x - o, y, x + w + o, y); line(x - o, y + h, x + w + o, y + h);
+          line(x, y - o, x, y + h + o); line(x + w, y - o, x + w, y + h + o);
+          break;
+        }
+        case "double": { g.strokeRect(x, y, w, h); const d = lw * 2.5 + 6 * k; g.strokeRect(x + d, y + d, w - 2 * d, h - 2 * d); break; }
+        case "dashed": g.setLineDash([len * .35, len * .22]); g.strokeRect(x, y, w, h); break;
+        case "dotted": g.lineCap = "round"; g.setLineDash([0, Math.max(lw * 2.6, 8 * k)]); g.strokeRect(x, y, w, h); break;
+        case "rounded": g.beginPath(); g.roundRect(x, y, w, h, Math.min(len * .7, w / 2, h / 2)); g.stroke(); break;
+        case "brackets": {
+          const b = len * .7;
+          g.beginPath(); g.moveTo(x + b, y); g.lineTo(x, y); g.lineTo(x, y + h); g.lineTo(x + b, y + h);
+          g.moveTo(x + w - b, y); g.lineTo(x + w, y); g.lineTo(x + w, y + h); g.lineTo(x + w - b, y + h); g.stroke();
+          break;
+        }
+        case "marks": {  // printer's registration marks on the corners
+          const r = len * .4;
+          corners4((cx, cy) => { line(cx - r, cy, cx + r, cy); line(cx, cy - r, cx, cy + r); g.beginPath(); g.arc(cx, cy, r * .45, 0, 7); g.stroke(); });
+          break;
+        }
+        case "viewfinder": {  // camera screen: corners, a centre cross, a red REC dot
+          corners4((cx, cy, sx, sy) => { g.beginPath(); g.moveTo(cx + sx * len, cy); g.lineTo(cx, cy); g.lineTo(cx, cy + sy * len); g.stroke(); });
+          const mx = x + w / 2, my = y + h / 2, c = len * .3;
+          line(mx - c, my, mx + c, my); line(mx, my - c, mx, my + c);
+          const fs = 26 * k * Math.max(.6, L.flen), dx = x + len * .5, dy = y + len * .9;
+          g.save(); g.shadowColor = "transparent"; g.fillStyle = "#ff3b30"; g.beginPath(); g.arc(dx + fs * .35, dy, fs * .35, 0, 7); g.fill(); g.restore();
+          g.font = `500 ${fs}px "DM Mono", monospace`; g.textBaseline = "middle"; g.fillText("REC", dx + fs, dy);
+          break;
+        }
+        case "film": {  // sprocket holes down both sides
+          const hw = 16 * L.flen * k, hh = 11 * L.flen * k, step = hh * 2.2, pad = hw * .5;
+          line(x, y, x, y + h); line(x + w, y, x + w, y + h);
+          line(x + hw + 2 * pad, y, x + hw + 2 * pad, y + h); line(x + w - hw - 2 * pad, y, x + w - hw - 2 * pad, y + h);
+          for (let yy = y + step / 2; yy + hh < y + h; yy += step)
+            for (const xx of [x + pad, x + w - pad - hw]) { g.beginPath(); g.roundRect(xx, yy, hw, hh, hh * .25); g.fill(); }
+          break;
+        }
+        case "circle": g.beginPath(); g.arc(x + w / 2, y + h / 2, Math.min(w, h) / 2, 0, 7); g.stroke(); break;
+        case "diamond":
+          g.beginPath(); g.moveTo(x + w / 2, y); g.lineTo(x + w, y + h / 2); g.lineTo(x + w / 2, y + h); g.lineTo(x, y + h / 2); g.closePath(); g.stroke();
+          break;
       }
-    }
-    if (kind === "line") { g.globalAlpha = .7; g.lineWidth = 1.5 * k; g.strokeRect(x, y, s, s); }
-    if (kind === "corners") {
-      const L = 54 * k; g.lineWidth = 2.5 * k;
-      for (const [cx, sx] of [[x, 1], [x + s, -1]]) for (const [cy, sy] of [[y, 1], [y + s, -1]]) {
-        g.beginPath(); g.moveTo(cx + sx * L, cy); g.lineTo(cx, cy); g.lineTo(cx, cy + sy * L); g.stroke();
-      }
-    }
-    if (kind === "rules") { g.globalAlpha = .8; g.lineWidth = 1.5 * k; line(x, y, x + s, y); line(x, y + s, x + s, y + s); }
-    if (kind === "border") { g.globalAlpha = .75; g.lineWidth = 2 * k; const i = 28 * k; g.strokeRect(i, i, W - 2 * i, H - 2 * i); }
+    };
+    g.save(); g.strokeStyle = g.fillStyle = col; g.lineWidth = lw; g.globalAlpha = Math.min(1, st.a * L.fa) * alpha;
+    if (L.fglow === "fire") {  // as the text glow: soft fire around the lines
+      g.shadowColor = "rgba(255,110,20,.9)"; g.shadowBlur = 22 * k; shape(); shape();
+      g.shadowColor = "rgba(255,190,110,.8)"; g.shadowBlur = 6 * k; shape();
+    } else if (L.fglow === "shadow") {
+      g.shadowColor = "rgba(0,0,0,.7)"; g.shadowBlur = 12 * k; g.shadowOffsetY = 2 * k; shape();
+    } else shape();
     g.restore();
+  }
+  // The frame's fade when it comes and goes with the text: the text's timing, as a fade.
+  // With seconds it has its own time from the start of the cut, with the same fade length as the text.
+  const frameTimed = () => look.ftime !== "all";
+  function frameTime(c) {
+    if (look.ftime === "text") return textTime(c);
+    const u = Math.min(+look.ftime || 2, cutLen(c));
+    let d = +look.adur; if (2 * d > u) d = u / 2;
+    return { u, nin: Math.round(d * FPS), nout: Math.round(d * FPS) };
+  }
+  function frameAt(c, t) {
+    if (!frameTimed()) return 1;
+    const T = frameTime(c);
+    if (t < 0 || t >= T.u - 1e-3) return 0;
+    const n = Math.floor(t * FPS + 1e-6), o = n - (Math.round(T.u * FPS) - T.nout);
+    if (n < T.nin) return anim("fade", "in", n / T.nin, n).a;
+    if (T.nout && o >= 0) return anim("fade", "out", o / T.nout, o).a;
+    return 1;
+  }
+  // The gallery: every style drawn small, in the clip's shape and the current settings.
+  function drawGal() {
+    if (fdlg.hidden || at < 0) return;
+    const c = crop(), f = frame(c); if (!f) return;
+    const [W, H] = outSize(c, f), tw = 160, th = Math.round(tw * H / W);
+    if (!fGal.children.length)
+      fGal.innerHTML = FSTYLES.map(s => `<button data-fs="${s.id}"><canvas></canvas>${s.name}</button>`).join("");
+    for (const b of fGal.children) {
+      const k = b.querySelector("canvas"); k.width = tw; k.height = th;
+      const g = k.getContext("2d"); g.scale(tw / W, tw / W);
+      drawFrame(g, W, H, { ...look, fon: 1, frame: b.dataset.fs });
+      b.classList.toggle("on", b.dataset.fs === look.frame);
+    }
   }
   const hookLines = text => text.split("\n").map(l => l.trim()).filter(Boolean);
   // The text; `chars` limits how many letters show (type on). Lines are placed as if whole,
   // so typing never shifts them.
-  function drawText(g, W, H, text, ty, chars = Infinity) {
+  // `textBox` keeps where the whole text last landed (parts of W and H), to grab it by.
+  let textBox = null;
+  function drawText(g, W, H, text, ty, chars = Infinity, tx = .5) {
     const lines = hookLines(text); if (!lines.length) return;
-    const F = font();
-    let px = look.size * Math.min(W, H) / 1080;
-    const set = () => { g.font = css(F, px); g.letterSpacing = F.ls * px + "px"; };
-    set();
-    const widest = Math.max(...lines.map(l => g.measureText(l).width));
-    if (widest > W * .86) { px *= W * .86 / widest; set(); }  // too long: shrink to fit
-    const lh = px * 1.12, y0 = ty * H - lh * (lines.length - 1) / 2, k = px / 96;
+    const F = font(), k = Math.min(W, H) / 1080, sub = look.sub;
+    // How each line looks: line 1 (and every line without a style's sub) in the main font.
+    let base = look.size * k;
+    const spec = i => i && sub
+      ? { F: FONTS.find(f => f.id === sub.font) || F, px: base * sub.scale, ls: sub.ls, col: sub.color || look.color, sub: 1 }
+      : { F, px: base, ls: F.ls + (+look.ls || 0), col: look.color, sub: 0 };
+    const set = S => { g.font = css(S.F, S.px); g.letterSpacing = S.ls * S.px + "px"; };
+    const width = (l, i) => { const S = spec(i); set(S); return g.measureText(l).width - S.ls * S.px; };  // without the space after the last letter
+    const widest = Math.max(...lines.map(width));
+    if (widest > W * .86) base *= W * .86 / widest;  // too long: shrink to fit
+    const S = lines.map((_, i) => spec(i)), lh = S.map(q => q.px * (q.sub ? 1.5 : 1.12));
+    const total = lh.reduce((a, b) => a + b, 0), cx = tx * W, cy = ty * H;
+    const ys = []; let acc = cy - total / 2;
+    for (const h of lh) { ys.push(acc + h / 2); acc += h; }
     const shown = [];
     for (const l of lines) { const n = Math.max(0, Math.min(l.length, chars)); chars -= l.length; shown.push(l.slice(0, n)); }
-    const left = lines.map(l => W / 2 - g.measureText(l).width / 2);
+    const w = lines.map(width), left = w.map(v => cx - v / 2);
+    if (chars === Infinity) {
+      const r = Math.max(...left.map((x, i) => x + w[i])), x = Math.min(...left), y = cy - total / 2;
+      textBox = { x: (x - base * .3) / W, y: y / H, w: (r - x + base * .6) / W, h: total / H };
+    }
     g.save(); g.textAlign = "left"; g.textBaseline = "middle";
+    if (+look.tilt) { g.translate(cx, cy); g.rotate(look.tilt * Math.PI / 180); g.translate(-cx, -cy); }
     if (look.eff === "box") {
       g.fillStyle = look.color === "#111111" ? "rgba(255,248,240,.85)" : "rgba(12,9,9,.58)";
       shown.forEach((l, i) => {
         if (!l) return;
-        const w = g.measureText(l).width;
-        g.beginPath(); g.roundRect(left[i] - px * .3, y0 + i * lh - lh / 2, w + px * .6, lh, px * .18); g.fill();
+        set(S[i]); const bw = g.measureText(l).width - S[i].ls * S[i].px, p = S[i].px;
+        g.beginPath(); g.roundRect(left[i] - p * .3, ys[i] - lh[i] / 2, bw + p * .6, lh[i], p * .18); g.fill();
       });
     }
-    g.fillStyle = look.color;
-    const put = () => shown.forEach((l, i) => l && g.fillText(l, left[i], y0 + i * lh));
+    // fill: "flat" = the line's colour, "fire" = flame gradient on the big lines
+    const put = (fill = "flat", stroke = false) => shown.forEach((l, i) => {
+      if (!l) return;
+      const q = S[i]; set(q);
+      if (fill === "fire" && !q.sub) {
+        const gr = g.createLinearGradient(0, ys[i] - q.px * .45, 0, ys[i] + q.px * .45);
+        gr.addColorStop(0, "#fff3b0"); gr.addColorStop(.55, "#ffb02e"); gr.addColorStop(1, "#e2380f");
+        g.fillStyle = gr;
+      } else g.fillStyle = q.col;
+      if (stroke && !q.sub) { g.strokeStyle = q.col; g.lineWidth = Math.max(1.5 * k, q.px * .012); g.strokeText(l, left[i], ys[i]); }
+      else g.fillText(l, left[i], ys[i]);
+    });
     if (look.eff === "glow") {  // as on the post 1 cover: soft fire around the letters
       g.shadowColor = "rgba(255,110,20,.9)"; g.shadowBlur = 34 * k; put(); put();
       g.shadowColor = "rgba(255,190,110,.8)"; g.shadowBlur = 10 * k; put();
     } else if (look.eff === "shadow") {
       g.shadowColor = "rgba(0,0,0,.7)"; g.shadowBlur = 16 * k; g.shadowOffsetY = 3 * k; put();
+    } else if (look.eff === "fire") {  // flame-coloured letters with an orange glow under them
+      g.shadowColor = "rgba(255,90,0,.95)"; g.shadowBlur = 40 * k; put("fire");
+      g.shadowColor = "transparent"; g.shadowBlur = 0; put("fire");
+    } else if (look.eff === "outline") put("flat", true);
+    else if (look.eff === "hard") {  // old poster: a hard dark copy down and right
+      g.shadowColor = "rgba(26,8,0,.85)"; g.shadowOffsetX = g.shadowOffsetY = 8 * k * look.size / 300; put();
     } else put();
     g.restore();
   }
@@ -788,30 +1020,34 @@ const CLIP_DIR = "/sober-performance-vid/";
   let still = null, stillKey = "";
   function paintText(g, W, H, c, st) {
     g.clearRect(0, 0, W, H); if (!st || !st.a) return;
-    const ty = c.ty ?? .32;
-    if (st.show < 1) { drawText(g, W, H, c.text, ty, Math.floor(st.show * hookLines(c.text).join("").length)); return; }
-    const key = JSON.stringify([W, H, c.text, ty, look.font, look.size, look.color, look.eff]);
+    const ty = c.ty ?? .32, tx = c.tx ?? .5;
+    if (st.show < 1) { drawText(g, W, H, c.text, ty, Math.floor(st.show * hookLines(c.text).join("").length), tx); return; }
+    const key = JSON.stringify([W, H, c.text, ty, tx, look.font, look.size, look.color, look.eff, look.sub, look.tilt, look.ls]);
     if (key !== stillKey) {
       still ||= document.createElement("canvas"); still.width = W; still.height = H;
-      drawText(still.getContext("2d"), W, H, c.text, ty); stillKey = key;
+      drawText(still.getContext("2d"), W, H, c.text, ty, Infinity, tx); stillKey = key;
     }
-    const k = Math.min(W, H) / 1080, cy = ty * H;
+    const k = Math.min(W, H) / 1080, cy = ty * H, cx = tx * W;
     g.save(); g.globalAlpha = st.a;
     if (st.blur > .2) g.filter = `blur(${(st.blur * k).toFixed(1)}px)`;
-    g.translate(W / 2, cy + st.dy * H); g.scale(st.s, st.s); g.translate(-W / 2, -cy);
+    g.translate(cx, cy + st.dy * H); g.scale(st.s, st.s); g.translate(-cx, -cy);
     g.drawImage(still, 0, 0); g.restore();
   }
   let fxKey = "";
-  const fontReady = () => document.fonts.load(css(font(), 100), "Ag·");
+  const fontReady = () => Promise.all([font(), look.sub && FONTS.find(f => f.id === look.sub.font)].filter(Boolean)
+                                       .map(F => document.fonts.load(css(F, 100), "Ag·")));
   function drawFx() {
     if (!cropOn || at < 0) return;
     const c = crop(), f = frame(c); if (!f) return;
-    const [W, H] = outSize(c, f), key = JSON.stringify([W, H, c.text, c.ty, look, c.start, c.end]);
+    const [W, H] = outSize(c, f), key = JSON.stringify([W, H, c.text, c.ty, c.tx, look, c.start, c.end]);
     if (key === fxKey) return; fxKey = key;  // dragging the box changes nothing drawn
     for (const k of [fx, tx]) if (k.width !== W || k.height !== H) { k.width = W; k.height = H; }
     const g = fx.getContext("2d"); g.clearRect(0, 0, W, H);
     drawFrame(g, W, H); stillKey = "";  // tick() repaints the text
-    box.classList.toggle("fxon", look.frame !== "none" || !!(c.text || "").trim());
+    textBox = null; if ((c.text || "").trim()) paintText(tx.getContext("2d"), W, H, c, SOLID);  // where to grab it, even while hidden
+    txKey = "";
+    box.classList.toggle("fxon", !!+look.fon || !!(c.text || "").trim());
+    drawGal();
     drawTrim();
   }
   // The PNGs for the export: the frame for the whole cut; the text as its in frames, one
@@ -820,7 +1056,12 @@ const CLIP_DIR = "/sober-performance-vid/";
     await fontReady();
     const [W, H] = outSize(c, f), out = [];
     const png = draw => { const k = document.createElement("canvas"); k.width = W; k.height = H; draw(k.getContext("2d")); return k.toDataURL("image/png"); };
-    if (look.frame !== "none") out.push({ png: png(g => drawFrame(g, W, H)) });
+    if (+look.fon) {
+      if (frameTimed()) {  // comes and goes (with the text or for its seconds), as a fade
+        const T = frameTime(c), seq = (dir, N) => Array.from({ length: N }, (_, i) => png(g => drawFrame(g, W, H, look, anim("fade", dir, i / N, i).a)));
+        out.push({ png: png(g => drawFrame(g, W, H)), until: T.u, fps: FPS, in: seq("in", T.nin), out: seq("out", T.nout) });
+      } else out.push({ png: png(g => drawFrame(g, W, H)) });
+    }
     if ((c.text || "").trim()) {
       const T = textTime(c), seq = (kind, dir, N) => Array.from({ length: N }, (_, i) => png(g => paintText(g, W, H, c, anim(kind, dir, i / N, i))));
       out.push({ png: png(g => paintText(g, W, H, c, SOLID)), until: T.u, fps: FPS,
@@ -831,25 +1072,50 @@ const CLIP_DIR = "/sober-performance-vid/";
   function showLook() {
     const c = at >= 0 ? crop() : {};
     if (document.activeElement !== hook) hook.value = c.text || "";
-    fTy.value = c.ty ?? .32;
-    fFont.value = look.font; fSize.value = look.size; fFrm.value = look.frame; fIn.value = look.ain; fOut.value = look.aout;
+    fFont.value = look.font; fSize.value = look.size; fIn.value = look.ain; fOut.value = look.aout;
+    for (const [el, k] of fRanges) el.value = look[k];
+    fFcols.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.fcol === look.fcol));
+    fStyleBtn.textContent = `style: ${fstyle().name} …`; fdlg.classList.toggle("off", !+look.fon);
     fCols.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.col === look.color));
-    for (const k of ["eff", "until", "adur"])
+    for (const k of ["tstyle", "eff", "until", "adur", "fon", "ffit", "fglow", "ftime"])
       panel.querySelectorAll(`.seg.${k} button`).forEach(b => b.classList.toggle("on", b.dataset.v == look[k]));
     fontReady().then(() => { fxKey = ""; drawFx(); });
   }
   hook.addEventListener("input", () => { crop().text = hook.value; saveCrops(); drawFx(); });
-  fTy.addEventListener("input", () => { crop().ty = +fTy.value; saveCrops(); drawFx(); });
   fSize.addEventListener("input", () => { look.size = +fSize.value; saveLook(); drawFx(); });
-  for (const [el, key] of [[fFont, "font"], [fFrm, "frame"], [fIn, "ain"], [fOut, "aout"]])
+  for (const [el, k] of fRanges) el.addEventListener("input", () => { look[k] = +el.value; saveLook(); drawFx(); });
+  const openF = on => { fdlg.hidden = !on; panel.classList.toggle("fopen", on); drawCrop(); fxKey = ""; drawFx(); };
+  for (const [el, key] of [[fFont, "font"], [fIn, "ain"], [fOut, "aout"]])
     el.addEventListener("change", () => { look[key] = el.value; saveLook(); showLook(); });
   panel.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.r) { crop().ratio = b.dataset.r; saveCrops(); drawCrop(); }
     if (b.dataset.c) cropCmd(b.dataset.c);
     if (b.dataset.col) { look.color = b.dataset.col; saveLook(); showLook(); }
+    if (b.dataset.fcol) { look.fcol = b.dataset.fcol; saveLook(); showLook(); }
+    if (b.dataset.fs) { look.frame = b.dataset.fs; look.fon = 1; saveLook(); showLook(); }
+    if (b.dataset.fd === "open") openF(true);
+    if (b.dataset.fd === "close") openF(false);
+    if (b.dataset.fd === "reset") { Object.assign(look, FRAME0); saveLook(); showLook(); }
+    if (b.dataset.fd === "copy") {  // the frame part of the look (keys of FRAME0), as JSON
+      const cfg = Object.fromEntries(Object.keys(FRAME0).map(k => [k, look[k]]));
+      const txt = `Frame config (social.html, pc-social-look; style "${fstyle().name}"):\n${JSON.stringify(cfg, null, 2)}`;
+      navigator.clipboard.writeText(txt).then(() => { b.textContent = "copied ✓"; setTimeout(() => b.textContent = "copy config", 1500); },
+                                              () => { b.textContent = "copy failed"; });
+    }
     const seg = b.closest(".seg")?.classList[1];
-    if (seg && seg !== "shape") { look[seg] = seg === "eff" ? b.dataset.v : +b.dataset.v; saveLook(); showLook(); }
+    if (seg === "tstyle" && TSTYLES[b.dataset.v]) {
+      const T = TSTYLES[b.dataset.v], own = !["still", "vignette"].includes(look.frame);
+      if (T.frame && own) look.pframe = { frame: look.frame, fon: look.fon, ftime: look.ftime };  // to bring back later
+      if (!T.frame && !own) Object.assign(look, look.pframe || { frame: "ticks" });
+      Object.assign(look, structuredClone(T));
+      if (b.dataset.v === "still" && at >= 0) {  // the subtitle goes under the window
+        const c = crop(), f = frame(c);
+        if (f) { const [W, H] = outSize(c, f), mn = Math.min(W, H) * look.fsz;
+                 c.ty = Math.min(.95, (H / 2 + mn / 1.85 / 2 + 60 * Math.min(W, H) / 1080) / H); c.tx = .5; saveCrops(); }
+      }
+    }
+    if (seg && seg !== "shape") { const v = b.dataset.v; look[seg] = isNaN(v) ? v : +v; saveLook(); showLook(); }
   });
   cv.addEventListener("play", () => cplay.textContent = "❚❚");
   cv.addEventListener("pause", () => cplay.textContent = "▶");
