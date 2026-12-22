@@ -24,6 +24,17 @@ const OS = {
   win: { name: "Windows", file: ".exe", href: "/api/show-music/download/win" },
 } as const;
 
+/** The main Mac button is the Apple-chip build; this is for older Intel Macs. */
+const INTEL = "/api/show-music/download/mac-intel";
+
+function IntelLink() {
+  return (
+    <p className="dim" style={{ fontSize: ".85rem", textAlign: "center" }}>
+      Older Mac with an Intel chip? <a href={INTEL} style={{ color: "var(--ember)" }}>Intel version</a>
+    </p>
+  );
+}
+
 function FirstOpen({ os }: { os: "mac" | "win" }) {
   return os === "mac" ? (
     <ol>
@@ -68,6 +79,7 @@ export default async function ShowMusicPage() {
               <p className="dim mono" style={{ fontSize: ".8rem", textAlign: "center" }}>
                 {OS[main].file.toUpperCase().slice(1)}{version ? ` · VERSION ${version}` : ""}
               </p>
+              {main === "mac" && <IntelLink />}
               <p className="dim" style={{ textAlign: "center" }}>
                 Need it for {OS[other].name}? <a href={OS[other].href} download style={{ color: "var(--ember)" }}>Download for {OS[other].name}</a>
               </p>
@@ -86,6 +98,7 @@ export default async function ShowMusicPage() {
               </p>
               <a className="btn" style={{ textDecoration: "none" }} href={OS.mac.href} download>Download for Mac</a>
               <a className="btn ghost" style={{ textDecoration: "none" }} href={OS.win.href} download>Download for Windows</a>
+              <IntelLink />
               {version && <p className="dim mono" style={{ fontSize: ".8rem", textAlign: "center" }}>VERSION {version}</p>}
               <div className="card">
                 <h2>First time you open it</h2>
