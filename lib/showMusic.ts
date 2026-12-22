@@ -6,8 +6,8 @@ import { createHash, timingSafeEqual } from "node:crypto";
  * The cookie holds sha256(password) as hex. If the password isn't set, nobody
  * gets in: never fall back to an open page.
  *
- * Env: SHOW_MUSIC_PASSWORD, SHOW_MUSIC_MAC_URL, SHOW_MUSIC_WIN_URL (private
- * storage, never shown), SHOW_MUSIC_VERSION, optional SHOW_MUSIC_REDIRECT=1.
+ * The password guards the page only; the download links are open redirects.
+ * Env: SHOW_MUSIC_PASSWORD, SHOW_MUSIC_MAC_URL, SHOW_MUSIC_WIN_URL, SHOW_MUSIC_VERSION.
  */
 
 export const SM_COOKIE = "sm_auth";
