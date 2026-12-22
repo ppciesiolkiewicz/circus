@@ -72,6 +72,13 @@ body[data-page="plan"] nav.top a[data-page="research"], body[data-page="research
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
 .covers { display: flex; gap: .6rem; flex-wrap: wrap; }
 .covers .cover { flex: 1 1 140px; max-width: 220px; }
+/* A cover as a card: the picture, its title, download, and edit (opens its demo in the editor). */
+.covers .cv { flex: 1 1 140px; max-width: 220px; margin: 0; }
+.covers .cv .cover { max-width: none; margin-bottom: .3rem; }
+.cv figcaption { display: flex; align-items: center; gap: .35rem; font: .72rem var(--mono); color: var(--muted); }
+.cv figcaption span { flex: 1; min-width: 0; }
+.cv figcaption a, .cv figcaption button { font: .72rem var(--mono); color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.cv figcaption button[hidden] { display: none; }
 .cover { display: block; width: 100%; max-width: 270px; aspect-ratio: 9/16; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); margin: .5rem 0; }
 .tile { position: relative; aspect-ratio: 1; background: var(--card) center/cover no-repeat; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; cursor: pointer; }
 .tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
@@ -117,6 +124,7 @@ body[data-page="plan"] nav.top a[data-page="research"], body[data-page="research
 #cinema .trim .txt { position: absolute; bottom: -7px; height: 4px; border-radius: 2px; background: var(--gold); pointer-events: none; }
 #cinema .trim .h { position: absolute; top: -4px; bottom: -4px; width: 14px; margin-left: -7px; background: var(--ember); border-radius: 4px; cursor: ew-resize; }
 #cinema .trim .h::after { content: ""; position: absolute; left: 6px; top: 12px; bottom: 12px; width: 2px; background: rgba(0,0,0,.5); }
+#cinema .trim .cvr { position: absolute; top: -6px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--gold); pointer-events: none; }
 #cinema .trim .ph { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
 /* Panel: grouped settings, Export at the bottom. */
 #cinema .panel { display: none; width: 310px; flex: none; flex-direction: column; background: #111; border-left: 1px solid #262626; font: .78rem var(--mono); color: var(--muted); }
@@ -127,6 +135,9 @@ body[data-page="plan"] nav.top a[data-page="research"], body[data-page="research
 #cinema .panel .row { display: flex; align-items: center; gap: 8px; margin: 7px 0; }
 #cinema .panel .row > span:first-child { width: 52px; flex: none; }
 #cinema .panel .row > :last-child:not(span) { flex: 1; min-width: 0; }
+#cinema .panel .row.tm input[type=range] { flex: 1; min-width: 0; }
+#cinema .panel .row.tm > .seg.seg { flex: none; }
+#cinema .panel .row.tm output { font: .78rem var(--mono); width: 3.6em; flex: none; text-align: right; }
 #cinema .seg { display: flex; flex-wrap: wrap; gap: 4px; }
 #cinema .seg button { flex: 1; font: .78rem var(--mono); background: none; color: var(--ink); border: 1px solid #3a3a3a; border-radius: 7px; padding: 5px 4px; cursor: pointer; white-space: nowrap; }
 #cinema .seg button.on { border-color: var(--ember); color: var(--ember); background: rgba(226,112,58,.1); }
@@ -148,6 +159,13 @@ body[data-page="plan"] nav.top a[data-page="research"], body[data-page="research
 #cinema .fdlg .fhead .done { font: .78rem var(--mono); background: var(--ember); color: #000; border: 0; border-radius: 7px; padding: 6px 12px; cursor: pointer; }
 #cinema .fdlg .fscroll { flex: 1; overflow-y: auto; padding: 4px 14px 14px; }
 #cinema .fdlg.off .fgal, #cinema .fdlg.off section { opacity: .4; }
+/* Cover: the 3:4 the profile grid shows, dashed over the crop box; the cover JPG after export. */
+#cinema .box .gridg { position: absolute; border: 1px dashed rgba(255,255,255,.55); pointer-events: none; }
+#cinema .box .gridg[hidden] { display: none; }
+#cinema .panel .here { width: 100%; margin-top: 4px; font: .78rem var(--mono); background: #1a1a1a; color: var(--ink); border: 1px solid #3a3a3a; border-radius: 7px; padding: 7px 8px; cursor: pointer; }
+#cinema .panel .cwarn { margin: 6px 0 0; color: var(--gold); }
+#cinema .panel .cwarn:empty { display: none; }
+#cinema .panel .st img { display: block; width: 90px; margin-top: 6px; border-radius: 4px; border: 1px solid #333; }
 #cinema .fgal { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; padding: 12px 0; border-bottom: 1px solid #222; }
 #cinema .fgal button { background: none; border: 2px solid transparent; border-radius: 8px; padding: 3px; cursor: pointer; color: var(--muted); font: .66rem var(--mono); }
 #cinema .fgal button.on { border-color: var(--ember); color: var(--ember); }
@@ -216,13 +234,21 @@ body.cinema { overflow: hidden; }
   </table>
   <span class="lbl">Sound</span>Real show sound: <i>Sober</i> + the crowd. Add <i>Sober</i> from the Instagram music at volume 0–low, for the song label.
   <span class="lbl">Cover</span>Dragon staff frame, <span class="add">“SOBER · fire”</span> in the middle square.
-  <div class="covers"><img class="cover" src="/social/post1-cover-text.jpg" alt="Cover: dragon staff frame with “SOBER · fire” in the middle square"><img class="cover" src="/social/post1-cover-square.jpg" alt="Cover: same, with a thin square frame around the middle square"><img class="cover" src="/social/post1-cover.jpg" alt="Cover: same frame, no text"></div>
-  <p class="muted add">Frame at 10 s of IMG_4825, AI upscaled, warm and vivid. “SOBER · fire” in Avenir Next Bold, soft fire glow, inside the middle square. Left: text only. Middle: thin square frame on the grid crop. Right: no text. Other versions and the graded video: <code>sober-performance-vid/edits/</code>, laptop only.</p>
+  <div class="covers"><img class="cover" src="/social/post1-cover-text.jpg" alt="Cover: dragon staff frame with “SOBER · fire” in the middle square"><img class="cover" src="/social/post1-cover-square.jpg" alt="Cover: same, with a thin square frame around the middle square"><img class="cover" src="/social/post1-cover.jpg" alt="Cover: same frame, no text"><img class="cover" src="/social/post1-cover-caption.jpg" alt="Cover: square frame with “First time · two props” in the bottom line"><img class="cover" src="/social/post1-cover-caption-only.jpg" alt="Cover: square frame with “First time · two props” in the bottom line, no other text"></div>
+  <p class="muted add">Frame at 10 s of IMG_4825, AI upscaled, warm and vivid. “SOBER · fire” in Avenir Next Bold, soft fire glow, inside the middle square. Left: text only. Middle: thin square frame on the grid crop. Right: no text. Far right: caption frame, “First time · two props” in the bottom line, with and without “SOBER · fire” (<code>scripts/cover_caption.py</code>). Other versions and the graded video: <code>sober-performance-vid/edits/</code>, laptop only.</p>
   <p>Also: frame at 0:19.</p>
-  <div class="covers"><img class="cover" src="/social/post1-cover-19-text.jpg" alt="Cover: frame at 19 s of IMG_4825 with “SOBER · fire” in the middle square"><img class="cover" src="/social/post1-cover-19-square.jpg" alt="Cover: same, with a thin square frame around the middle square"><img class="cover" src="/social/post1-cover-19.jpg" alt="Cover: frame at 19 s, no text"></div>
+  <div class="covers"><img class="cover" src="/social/post1-cover-19-text.jpg" alt="Cover: frame at 19 s of IMG_4825 with “SOBER · fire” in the middle square"><img class="cover" src="/social/post1-cover-19-square.jpg" alt="Cover: same, with a thin square frame around the middle square"><img class="cover" src="/social/post1-cover-19.jpg" alt="Cover: frame at 19 s, no text"><img class="cover" src="/social/post1-cover-19-caption.jpg" alt="Cover: frame at 19 s, square frame with “First time · two props” in the bottom line"><img class="cover" src="/social/post1-cover-19-caption-only.jpg" alt="Cover: square frame with “First time · two props” in the bottom line, no other text"></div>
 <p class="add">More styles, same words, each based on something: 1 film title (indie film posters) · 2 old circus poster · 3 fire letters (fire festival posters) · 4 film still (wide window, subtitle) · 5 marker (flow-jam zines) · 6 outline (sports brands). Top row 0:10, bottom row 0:19. Made by <code>scripts/cover_styles.py</code>.</p>
 <div class="covers"><img class="cover" src="/social/post1-style-10-1-film.jpg" alt="Cover style 1, frame at 10 s: Film title: italic serif, small caps under (indie film posters)"><img class="cover" src="/social/post1-style-10-2-poster.jpg" alt="Cover style 2, frame at 10 s: Circus poster: tall caps, grain, dark edges (old circus posters)"><img class="cover" src="/social/post1-style-10-3-fire.jpg" alt="Cover style 3, frame at 10 s: Fire letters: flame-coloured caps with glow (fire festival posters)"><img class="cover" src="/social/post1-style-10-4-still.jpg" alt="Cover style 4, frame at 10 s: Film still: wide window on the action, subtitle under it (movie stills)"><img class="cover" src="/social/post1-style-10-5-marker.jpg" alt="Cover style 5, frame at 10 s: Marker: hand-written, tilted (flow-jam zines)"><img class="cover" src="/social/post1-style-10-6-outline.jpg" alt="Cover style 6, frame at 10 s: Outline: tall caps, only the line (sports brands)"></div>
 <div class="covers"><img class="cover" src="/social/post1-style-19-1-film.jpg" alt="Cover style 1, frame at 19 s: Film title: italic serif, small caps under (indie film posters)"><img class="cover" src="/social/post1-style-19-2-poster.jpg" alt="Cover style 2, frame at 19 s: Circus poster: tall caps, grain, dark edges (old circus posters)"><img class="cover" src="/social/post1-style-19-3-fire.jpg" alt="Cover style 3, frame at 19 s: Fire letters: flame-coloured caps with glow (fire festival posters)"><img class="cover" src="/social/post1-style-19-4-still.jpg" alt="Cover style 4, frame at 19 s: Film still: wide window on the action, subtitle under it (movie stills)"><img class="cover" src="/social/post1-style-19-5-marker.jpg" alt="Cover style 5, frame at 19 s: Marker: hand-written, tilted (flow-jam zines)"><img class="cover" src="/social/post1-style-19-6-outline.jpg" alt="Cover style 6, frame at 19 s: Outline: tall caps, only the line (sports brands)"></div>
+<p class="muted add">Same six styles with “First time · two props” instead of “SOBER · fire” (<code>python3 scripts/cover_styles.py out "First time" "two props"</code>). First row: frame at 10 s. Second row: frame at 19 s.</p>
+<div class="covers"><img class="cover" src="/social/post1-props-10-1-film.jpg" alt="Cover style 1, frame at 10 s: “First time · two props”. Film title: italic serif, small caps under (indie film posters)"><img class="cover" src="/social/post1-props-10-2-poster.jpg" alt="Cover style 2, frame at 10 s: “First time · two props”. Circus poster: tall caps, grain, dark edges (old circus posters)"><img class="cover" src="/social/post1-props-10-3-fire.jpg" alt="Cover style 3, frame at 10 s: “First time · two props”. Fire letters: flame-coloured caps with glow (fire festival posters)"><img class="cover" src="/social/post1-props-10-4-still.jpg" alt="Cover style 4, frame at 10 s: “First time · two props”. Film still: wide window on the action, subtitle under it (movie stills)"><img class="cover" src="/social/post1-props-10-5-marker.jpg" alt="Cover style 5, frame at 10 s: “First time · two props”. Marker: hand-written, tilted (flow-jam zines)"><img class="cover" src="/social/post1-props-10-6-outline.jpg" alt="Cover style 6, frame at 10 s: “First time · two props”. Outline: tall caps, only the line (sports brands)"></div>
+<div class="covers"><img class="cover" src="/social/post1-props-19-1-film.jpg" alt="Cover style 1, frame at 19 s: “First time · two props”. Film title: italic serif, small caps under (indie film posters)"><img class="cover" src="/social/post1-props-19-2-poster.jpg" alt="Cover style 2, frame at 19 s: “First time · two props”. Circus poster: tall caps, grain, dark edges (old circus posters)"><img class="cover" src="/social/post1-props-19-3-fire.jpg" alt="Cover style 3, frame at 19 s: “First time · two props”. Fire letters: flame-coloured caps with glow (fire festival posters)"><img class="cover" src="/social/post1-props-19-4-still.jpg" alt="Cover style 4, frame at 19 s: “First time · two props”. Film still: wide window on the action, subtitle under it (movie stills)"><img class="cover" src="/social/post1-props-19-5-marker.jpg" alt="Cover style 5, frame at 19 s: “First time · two props”. Marker: hand-written, tilted (flow-jam zines)"><img class="cover" src="/social/post1-props-19-6-outline.jpg" alt="Cover style 6, frame at 19 s: “First time · two props”. Outline: tall caps, only the line (sports brands)"></div>
+<p class="muted add">“First time performing · with two props”, picture dimmed behind the text for contrast (<code>DIM=45 python3 scripts/cover_styles.py out "First time performing" "with two props"</code>). Rows 1–2: big line “First time performing”. Rows 3–4: big line “First time”. Each row: 0:10, then 0:19. <b>edit</b> opens it in the editor with focus: dim.</p>
+<div class="covers"><img class="cover" src="/social/post1-perf-a-10-1-film.jpg" alt="Cover style 1, frame at 10 s, dimmed: “First time performing · with two props”. Film title"><img class="cover" src="/social/post1-perf-a-10-2-poster.jpg" alt="Cover style 2, frame at 10 s, dimmed: “First time performing · with two props”. Circus poster"><img class="cover" src="/social/post1-perf-a-10-3-fire.jpg" alt="Cover style 3, frame at 10 s, dimmed: “First time performing · with two props”. Fire letters"><img class="cover" src="/social/post1-perf-a-10-4-still.jpg" alt="Cover style 4, frame at 10 s, dimmed: “First time performing · with two props”. Film still"><img class="cover" src="/social/post1-perf-a-10-5-marker.jpg" alt="Cover style 5, frame at 10 s, dimmed: “First time performing · with two props”. Marker"><img class="cover" src="/social/post1-perf-a-10-6-outline.jpg" alt="Cover style 6, frame at 10 s, dimmed: “First time performing · with two props”. Outline"></div>
+<div class="covers"><img class="cover" src="/social/post1-perf-a-19-1-film.jpg" alt="Cover style 1, frame at 19 s, dimmed: “First time performing · with two props”. Film title"><img class="cover" src="/social/post1-perf-a-19-2-poster.jpg" alt="Cover style 2, frame at 19 s, dimmed: “First time performing · with two props”. Circus poster"><img class="cover" src="/social/post1-perf-a-19-3-fire.jpg" alt="Cover style 3, frame at 19 s, dimmed: “First time performing · with two props”. Fire letters"><img class="cover" src="/social/post1-perf-a-19-4-still.jpg" alt="Cover style 4, frame at 19 s, dimmed: “First time performing · with two props”. Film still"><img class="cover" src="/social/post1-perf-a-19-5-marker.jpg" alt="Cover style 5, frame at 19 s, dimmed: “First time performing · with two props”. Marker"><img class="cover" src="/social/post1-perf-a-19-6-outline.jpg" alt="Cover style 6, frame at 19 s, dimmed: “First time performing · with two props”. Outline"></div>
+<div class="covers"><img class="cover" src="/social/post1-perf-b-10-1-film.jpg" alt="Cover style 1, frame at 10 s, dimmed: “First time · performing with two props”. Film title"><img class="cover" src="/social/post1-perf-b-10-2-poster.jpg" alt="Cover style 2, frame at 10 s, dimmed: “First time · performing with two props”. Circus poster"><img class="cover" src="/social/post1-perf-b-10-3-fire.jpg" alt="Cover style 3, frame at 10 s, dimmed: “First time · performing with two props”. Fire letters"><img class="cover" src="/social/post1-perf-b-10-4-still.jpg" alt="Cover style 4, frame at 10 s, dimmed: “First time · performing with two props”. Film still"><img class="cover" src="/social/post1-perf-b-10-5-marker.jpg" alt="Cover style 5, frame at 10 s, dimmed: “First time · performing with two props”. Marker"><img class="cover" src="/social/post1-perf-b-10-6-outline.jpg" alt="Cover style 6, frame at 10 s, dimmed: “First time · performing with two props”. Outline"></div>
+<div class="covers"><img class="cover" src="/social/post1-perf-b-19-1-film.jpg" alt="Cover style 1, frame at 19 s, dimmed: “First time · performing with two props”. Film title"><img class="cover" src="/social/post1-perf-b-19-2-poster.jpg" alt="Cover style 2, frame at 19 s, dimmed: “First time · performing with two props”. Circus poster"><img class="cover" src="/social/post1-perf-b-19-3-fire.jpg" alt="Cover style 3, frame at 19 s, dimmed: “First time · performing with two props”. Fire letters"><img class="cover" src="/social/post1-perf-b-19-4-still.jpg" alt="Cover style 4, frame at 19 s, dimmed: “First time · performing with two props”. Film still"><img class="cover" src="/social/post1-perf-b-19-5-marker.jpg" alt="Cover style 5, frame at 19 s, dimmed: “First time · performing with two props”. Marker"><img class="cover" src="/social/post1-perf-b-19-6-outline.jpg" alt="Cover style 6, frame at 19 s, dimmed: “First time · performing with two props”. Outline"></div>
   <span class="lbl" id="captions">Caption: pick one</span>
 <div class="card"><span class="tag">first time</span> For friends: the news, plainly.
 <pre class="add">First time performing two props at the same time 🔥
@@ -300,11 +326,13 @@ How many drops do you think it took? 😅
 <div class="clips" id="clips-list"></div>
 <div class="card" id="clips-del" hidden></div>
 <div id="cinema" hidden><div class="work"><div class="view">
-  <div class="stage"><video playsinline controls></video><div class="box" title="Drag to move · wheel to zoom"><canvas class="fx"></canvas><canvas class="tx"></canvas></div></div>
-  <div class="transport"><button data-c="back" title="One frame back (,)">‹</button><button data-c="play" title="Play / pause (space)">▶</button><button data-c="fwd" title="One frame on (.)">›</button><span class="tm"></span></div>
-  <div class="trim" title="Drag the orange ends to trim · tap to jump"><div class="sel"></div><div class="txt"></div><div class="h" data-h="start"></div><div class="h" data-h="end"></div><div class="ph"></div></div>
+  <div class="stage"><video playsinline controls></video><div class="box" title="Drag to move · wheel to zoom"><canvas class="fx"></canvas><canvas class="tx"></canvas><div class="gridg" hidden></div></div></div>
+  <div class="transport"><button data-c="restart" title="Back to the start of the cut (keeps playing if playing)">⏮</button><button data-c="back" title="One frame back (,)">‹</button><button data-c="play" title="Play / pause (space)">▶</button><button data-c="fwd" title="One frame on (.)">›</button><span class="tm"></span></div>
+  <div class="trim" title="Drag the orange ends to trim · tap to jump"><div class="sel"></div><div class="txt"></div><div class="h" data-h="start"></div><div class="h" data-h="end"></div><div class="cvr" title="Cover frame"></div><div class="ph"></div></div>
   </div>
   <aside class="panel"><div class="scroll">
+    <section><h4>Demo</h4>
+      <select class="demo" title="Ready-made settings (public/social/demos.json). Picking one replaces this clip’s settings and the look."></select></section>
     <section><h4>Shape</h4>
       <div class="seg shape"><button data-r="4x5" title="Feed post, 1080×1350">4:5</button><button data-r="3x4" title="Profile grid, 1080×1440">3:4</button><button data-r="1x1" title="Square, 1080×1080">1:1</button><button data-r="9x16" title="Reel, 1080×1920">9:16</button><button data-r="full" title="No crop: the whole picture">full</button></div>
       <div class="row"><span>zoom</span><input type="range" class="zoom" min="1" max="4" step="0.05"></div></section>
@@ -316,14 +344,22 @@ How many drops do you think it took? 😅
       <div class="row"><span>colour</span><span class="cols"></span></div>
       <div class="row"><span>look</span><div class="seg eff"><button data-v="glow">glow</button><button data-v="shadow">shadow</button><button data-v="box">box</button><button data-v="plain">plain</button><button data-v="fire" title="Flame colours, yellow to red, with a glow">fire</button><button data-v="outline" title="Only the outline of the letters">outline</button><button data-v="hard" title="Hard dark shadow, like a printed poster">block</button></div></div></section>
     <section><h4>Text timing</h4>
-      <div class="row"><span>on for</span><div class="seg until"><button data-v="2">2 s</button><button data-v="3">3 s</button><button data-v="5">5 s</button><button data-v="0" title="The whole cut">all</button></div></div>
+      <div class="row tm"><span>on for</span><input type="range" class="untilr" min="0.5" max="10" step="0.1" title="Seconds the text stays"><output class="untilv"></output><div class="seg until"><button data-v="0" title="The whole cut">all</button></div></div>
       <div class="row"><span>in</span><select class="ain" title="How the text comes in"></select></div>
+      <div class="row"><span>in speed</span><div class="seg adin"><button data-v="0" title="No animation: just appears">instant</button><button data-v="0.3">fast</button><button data-v="0.6">mid</button><button data-v="1">slow</button></div></div>
       <div class="row"><span>out</span><select class="aout" title="How the text goes out"></select></div>
-      <div class="row"><span>speed</span><div class="seg adur"><button data-v="0.3">fast</button><button data-v="0.6">mid</button><button data-v="1">slow</button></div></div></section>
+      <div class="row"><span>out speed</span><div class="seg adout"><button data-v="0" title="No animation: just goes">instant</button><button data-v="0.3">fast</button><button data-v="0.6">mid</button><button data-v="1">slow</button></div></div>
+      <div class="row"><span>focus</span><div class="seg attn" title="A whole-picture move in the first moment that pulls the eye to the text. Stays (dim, spotlight) or passes (flash, sweep); goes with the text."><button data-v="none">none</button><button data-v="dim" title="The picture goes darker, the text stays bright">dim</button><button data-v="spot" title="Dark edges close in on the text">spot</button><button data-v="flash" title="A warm flash that fades">flash</button><button data-v="sweep" title="A band of light passes over the picture">sweep</button></div></div>
+      <div class="row tm"><span>takes</span><input type="range" class="attdr" min="0.2" max="3" step="0.1" title="How long the attention move takes"><output class="attdv"></output></div></section>
     <section><h4>Frame</h4>
       <div class="row"><span>frame</span><div class="seg fon"><button data-v="1">on</button><button data-v="0">off</button></div></div>
-      <div class="row"><span>on for</span><div class="seg ftime"><button data-v="text" title="Comes and goes with the hook text (fades)">text</button><button data-v="2">2 s</button><button data-v="3">3 s</button><button data-v="5">5 s</button><button data-v="all" title="The whole cut">all</button></div></div>
+      <div class="row tm"><span>on for</span><input type="range" class="ftimer" min="0.5" max="10" step="0.1" title="Seconds the frame stays"><output class="ftimev"></output><div class="seg ftime"><button data-v="text" title="Comes and goes with the hook text (fades)">text</button><button data-v="all" title="The whole cut">all</button></div></div>
       <button class="fstyle" data-fd="open" title="Frame style and settings">style: …</button></section>
+    <section><h4>Cover</h4>
+      <div class="row"><span>open on</span><div class="seg copen" title="On: the video starts with the text and frame already there (no in animation). The cover JPG is the frame picked with select frame."><button data-v="1">cover</button><button data-v="0">animation</button></div></div>
+      <div class="row"><span>grid</span><div class="seg cgrid" title="Dashed line: the 3:4 the profile grid shows. Keep the text inside it."><button data-v="1">show</button><button data-v="0">hide</button></div></div>
+      <button class="here" data-c="cover" title="This frame becomes the cover (Export saves it as the cover JPG). The cut stays as it is.">select frame</button>
+      <p class="cwarn"></p></section>
   </div>
   <div class="fdlg" hidden>
     <div class="fhead"><b>Frame</b><div class="seg fon"><button data-v="1">on</button><button data-v="0">off</button></div><button class="done" data-fd="close" title="Close (Esc)">done</button></div>
@@ -331,7 +367,8 @@ How many drops do you think it took? 😅
       <div class="fgal"></div>
       <section><h4>Place</h4>
         <div class="row"><span>fit</span><div class="seg ffit"><button data-v="square" title="The middle square the profile grid shows">square</button><button data-v="full" title="Along the edges of the whole picture">whole</button></div></div>
-        <div class="row"><span>size</span><input type="range" class="fsz" min="0.5" max="1" step="0.005"></div></section>
+        <div class="row"><span>size</span><input type="range" class="fsz" min="0.5" max="1" step="0.005"></div>
+        <div class="row"><span>words</span><input type="text" class="ftext" placeholder="First time · two props" title="Words in the frame (style: square + caption)" style="font:.78rem var(--mono);background:#1a1a1a;color:var(--ink);border:1px solid #3a3a3a;border-radius:7px;padding:6px 8px"></div></section>
       <section><h4>Line</h4>
         <div class="row"><span>thick</span><input type="range" class="fw" min="0.3" max="4" step="0.1"></div>
         <div class="row"><span>length</span><input type="range" class="flen" min="0.3" max="3" step="0.05" title="Corners, ticks, brackets, marks, holes"></div>
@@ -502,6 +539,20 @@ const CLIP_DIR = "/sober-performance-vid/";
     delBox.querySelector("button").onclick = e => { navigator.clipboard.writeText(fs.join("\n")); e.target.textContent = "Copied"; };
   };
   drawDel();
+  // Demos (public/social/demos.json): ready-made editor settings. Each cover image on the page
+  // becomes a card: title, download, and edit when its demo's clip is on this laptop.
+  let DEMOS = [];
+  try { const r = await fetch("/social/demos.json", { cache: "no-store" }); if (r.ok) { const j = await r.json();
+    DEMOS = j.demos.map(d => ({ ...d, crop: { ...j.base.crop, ...d.crop }, look: { ...j.base.look, ...d.look }, own: d.look || {} })); } } catch {}
+  for (const img of document.querySelectorAll("img.cover")) {
+    const src = img.getAttribute("src"), d = DEMOS.find(x => x.img === src), name = src.split("/").pop();
+    const fig = document.createElement("figure"); fig.className = "cv";
+    img.replaceWith(fig); fig.append(img);
+    fig.insertAdjacentHTML("beforeend", `<figcaption><span>${esc(d ? d.title : name.replace(/\.\w+$/, ""))}</span>` +
+      `<a href="${esc(src)}" download="${esc(name)}" title="Download ${esc(name)}">⤓</a>` +
+      `<button data-demo="${d ? esc(d.id) : ""}" title="Open in the editor with these settings"${d && here && byFile[d.clip] ? "" : " hidden"}>edit</button></figcaption>`);
+  }
+  document.addEventListener("click", e => { const b = e.target.closest("figure.cv button[data-demo]"); if (b) openDemo(b.dataset.demo); });
   if (!here) return;
   list.addEventListener("click", e => {
     const tile = e.target.closest(".tile"); if (!tile) return;
@@ -526,11 +577,38 @@ const CLIP_DIR = "/sober-performance-vid/";
     cdel.classList.toggle("on", del.has(f));
     cst.textContent = ""; drawCrop(); if (cropOn) showLook();
   };
+  // Opened from a cover card (a demo), closing goes back to where the page was, not to the clip's tile.
+  let backY = null;
   function openCinema(f) { cin.hidden = false; document.body.classList.add("cinema"); show(order.findIndex(o => o.f === f)); }
+  // A demo replaces the clip's settings and the whole look (defaults, then its text style, then its own keys).
+  function applyDemo(d) {
+    for (const k of Object.keys(look)) delete look[k];
+    Object.assign(look, demoLook(d)); saveLook();
+    crops[d.clip] = { ratio: "4x5", zoom: 1, cx: .5, cy: .5, start: 0, end: 0, ...d.crop, demo: d.id }; saveCrops();
+  }
+  // Defaults, the base, the text style, then the demo's own keys: a style with its own frame
+  // (poster, still) keeps it unless the demo itself says otherwise.
+  function demoLook(d) {
+    const T = structuredClone(TSTYLES[d.look.tstyle] || {}), L = Object.assign({}, LOOK0, FRAME0, splitDur({ ...d.look }), T, splitDur({ ...d.own }));
+    if (!T.frame) for (const k of ["fon", "frame", "ftime"]) if (k in d.look) L[k] = d.look[k];
+    return L;
+  }
+  // Opens on the demo's cover frame, paused.
+  function openDemo(id) {
+    const d = DEMOS.find(x => x.id === id); if (!d || !byFile[d.clip]) return;
+    applyDemo(d);
+    if (cin.hidden) backY = scrollY;
+    if (cin.hidden || order[at]?.f !== d.clip) {
+      cv.addEventListener("loadedmetadata", () => { cv.pause(); cv.currentTime = crops[d.clip].start; }, { once: true });
+      openCinema(d.clip);
+    } else { cv.pause(); cv.currentTime = crops[d.clip].start; }
+    if (!cropOn) toggleCrop(); else { drawCrop(); showLook(); }
+  }
   const closeCinema = () => {
     if (document.fullscreenElement) { fsByUs = true; document.exitFullscreen(); }
     cv.pause(); cv.removeAttribute("src"); cv.load(); cin.hidden = true; document.body.classList.remove("cinema");
-    list.querySelector(`.tile[data-f="${CSS.escape(order[at].f)}"]`)?.scrollIntoView({ block: "center" });
+    if (backY !== null) { scrollTo(0, backY); backY = null; }
+    else list.querySelector(`.tile[data-f="${CSS.escape(order[at].f)}"]`)?.scrollIntoView({ block: "center" });
   };
   // Esc in full screen is taken by the browser (no keydown), so leaving full screen any way
   // but the ⛶ button / F key also closes the enlarged view: one Esc always gets out.
@@ -586,6 +664,7 @@ const CLIP_DIR = "/sober-performance-vid/";
   let cropOn = false;
   const crop = () => crops[order[at].f] ||= { ratio: "4x5", zoom: 1, cx: .5, cy: .5, start: 0, end: 0 };
   const sec = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+  const coverT = c => c.cover ?? c.start;  // the cover frame (seconds in the clip); unset: the start of the cut
   const cutLen = c => Math.max(0, (c.end || cv.duration || 0) - c.start);
   // The frame as fractions of the picture, kept inside it (its centre moves back in if needed).
   const frame = c => {
@@ -612,21 +691,29 @@ const CLIP_DIR = "/sober-performance-vid/";
     Object.assign(box.style, { left: p.left + f.x * p.w + "px", top: p.top + f.y * p.h + "px", width: f.w * p.w + "px", height: f.h * p.h + "px" });
     drawTrim(); drawFx();
   }
-  function toggleCrop() { cropOn = !cropOn; drawCrop(); if (cropOn) showLook(); }
+  function toggleCrop() { cropOn = !cropOn; if (cropOn && at >= 0) { cv.pause(); cv.currentTime = crop().start; } drawCrop(); if (cropOn) showLook(); }
   function cropCmd(a) {
     if (a === "play") cv.paused ? cv.play() : cv.pause();
+    if (a === "restart") cv.currentTime = crop().start;  // play state is kept
     if (a === "back" || a === "fwd") { cv.pause(); cv.currentTime = Math.max(0, cv.currentTime + (a === "back" ? -1 : 1) / 30); }
     if (a === "export") exportCrop();
+    if (a === "cover" && cv.duration) {  // this frame is the cover; the cut is not touched
+      const c = crop(); cv.pause();
+      c.cover = Math.round(cv.currentTime * 30) / 30;
+      cv.currentTime = c.cover; saveCrops(); drawTrim();
+    }
   }
   async function exportCrop() {
     const f = order[at].f, c = crop(), fr = frame(c); if (!fr) return;
     cst.textContent = "Exporting…";
     try {
       const r = await fetch("/api/clip-crop", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ file: f, ratio: c.ratio, ...fr, start: c.start, end: c.end, overlays: await overlays(c, fr) }) });
+        body: JSON.stringify({ file: f, ratio: c.ratio, ...fr, start: c.start, end: c.end, cover: coverT(c), overlays: await overlays(c, fr) }) });
       const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
       if (order[at].f !== f) return;
-      cst.innerHTML = j.file ? `Saved <a href="${CLIP_DIR}${j.file.split("/").map(encodeURIComponent).join("/")}" target="_blank">${esc(j.file)}</a>`
+      const url = p => CLIP_DIR + p.split("/").map(encodeURIComponent).join("/");
+      cst.innerHTML = j.file ? `Saved <a href="${url(j.file)}" target="_blank">${esc(j.file)}</a>` +
+        (j.cover ? `<br>cover <a href="${url(j.cover)}" target="_blank">${esc(j.cover.split("/").pop())}</a><a href="${url(j.cover)}" target="_blank"><img src="${url(j.cover)}?${Date.now()}" alt="Cover"></a>` : "")
                              : `Failed: ${esc(j.error || "")}`;
     } catch (e) { cst.textContent = "Failed: is npm run dev running?"; }
   }
@@ -665,7 +752,7 @@ const CLIP_DIR = "/sober-performance-vid/";
   box.addEventListener("pointerdown", e => { const x = e.clientX, y = e.clientY; moved = false;
     const m = ev => { if (Math.abs(ev.clientX - x) + Math.abs(ev.clientY - y) > 4) moved = true; };
     box.addEventListener("pointermove", m); box.addEventListener("pointerup", () => box.removeEventListener("pointermove", m), { once: true }); });
-  cv.addEventListener("loadedmetadata", () => { if (cropOn && crop().start) cv.currentTime = crop().start; drawCrop(); });
+  cv.addEventListener("loadedmetadata", () => { if (cropOn) cv.currentTime = crop().start; drawCrop(); });
   // Every frame while editing: playhead, time, loop the cut, and the hook text as it is at
   // this moment of the cut (timing and animation), the same drawing the export uses.
   let txKey = "", tmTxt = "", textDrag = false;
@@ -674,11 +761,17 @@ const CLIP_DIR = "/sober-performance-vid/";
       const c = crop(), end = c.end || cv.duration;
       if (!cv.paused && !dragging && (cv.currentTime >= end - .01 || cv.currentTime < c.start - .05)) cv.currentTime = c.start;
       ph.style.left = cv.currentTime / cv.duration * 100 + "%";
-      const tm = `${sec(cv.currentTime)}   cut ${sec(c.start)} → ${sec(end)} · ${(end - c.start).toFixed(1)} s`;
+      const tm = `${sec(cv.currentTime)}   cut ${sec(c.start)} → ${sec(end)} · ${(end - c.start).toFixed(1)} s   cover ${sec(coverT(c))}`;
+      const onCover = cv.paused && Math.abs(cv.currentTime - coverT(c)) < .02;  // paused on the cover: show it as the JPG will be
       if (tm !== tmTxt) ctm.textContent = tmTxt = tm;
-      const st = (c.text || "").trim() ? (textDrag ? SOLID : textAt(c, cv.currentTime - c.start)) : null, key = fxKey + JSON.stringify(st);
-      if (key !== txKey) { txKey = key; paintText(tx.getContext("2d"), tx.width, tx.height, c, st); }
-      const fa = String(frameAt(c, cv.currentTime - c.start));
+      const st = (c.text || "").trim() ? (textDrag || onCover ? SOLID : textAt(c, cv.currentTime - c.start)) : null,
+            as = !attnOn(c) ? null : textDrag || onCover ? { p: 1, a: 1 } : attnAt(c, cv.currentTime - c.start),
+            key = fxKey + JSON.stringify([st, as]);
+      if (key !== txKey) {
+        txKey = key; const g = tx.getContext("2d"); paintText(g, tx.width, tx.height, c, st);
+        if (as) { g.save(); g.globalCompositeOperation = "destination-over"; drawAttn(g, tx.width, tx.height, c, as); g.restore(); }
+      }
+      const fa = String(onCover ? 1 : frameAt(c, cv.currentTime - c.start));
       if (fx.style.opacity !== fa) fx.style.opacity = fa;
     }
     requestAnimationFrame(tick);
@@ -687,14 +780,14 @@ const CLIP_DIR = "/sober-performance-vid/";
 
   // Trim: drag the orange ends; tap or drag elsewhere on the bar to move the playhead.
   const trim = cin.querySelector(".trim"), tsel = trim.querySelector(".sel"), ph = trim.querySelector(".ph"),
-        ttxt = trim.querySelector(".txt"),
+        ttxt = trim.querySelector(".txt"), tcv = trim.querySelector(".cvr"),
         hIn = trim.querySelector('[data-h="start"]'), hOut = trim.querySelector('[data-h="end"]');
   let dragging = false;
   function drawTrim() {
     const d = cv.duration; if (!d) return;
     const c = crop(), a = c.start / d * 100, b = (c.end || d) / d * 100;
     Object.assign(tsel.style, { left: a + "%", width: b - a + "%" });
-    hIn.style.left = a + "%"; hOut.style.left = b + "%";
+    hIn.style.left = a + "%"; hOut.style.left = b + "%"; tcv.style.left = coverT(c) / d * 100 + "%";
     const T = textTime(c), w = T.u / d * 100, fi = T.nin / FPS / T.u * 100, fo = 100 - T.nout / FPS / T.u * 100;
     ttxt.hidden = !(c.text || "").trim() || !T.u;
     Object.assign(ttxt.style, { left: a + "%", width: w + "%",
@@ -738,7 +831,7 @@ const CLIP_DIR = "/sober-performance-vid/";
   const ANIMS = [["none", "none"], ["fade", "fade"], ["rise", "rise"], ["pop", "pop"], ["blur", "blur"], ["type", "type on"], ["flicker", "fire flicker"]];
   // Frame: style + its settings. fsz = size (part of the short side), fw thickness, flen
   // corner/tick length, fa opacity (times each style's own), fcol "text" = the text colour.
-  const FRAME0 = { frame: "ticks", fon: 1, ffit: "square", fsz: 1 - 80 / 1080, fw: 1, flen: 1, fa: 1, fcol: "text", fglow: "none", ftime: "all" };  // ftime: "all", "text" or seconds
+  const FRAME0 = { frame: "ticks", fon: 1, ffit: "square", fsz: 1 - 80 / 1080, fw: 1, flen: 1, fa: 1, fcol: "text", fglow: "none", ftime: "all", ftext: "First time \u00b7 two props" };  // ftime: "all", "text" or seconds
   // Text styles (the cover styles in scripts/cover_styles.py): one click sets the whole text look.
   // sub = how line 2 onwards looks (font, size as part of line 1, letter spacing in em, colour);
   // tilt in degrees; ls = extra letter spacing (em). poster and still also set the frame.
@@ -751,8 +844,10 @@ const CLIP_DIR = "/sober-performance-vid/";
     marker:  { font: "marker", size: 190, color: "#fff3e2", eff: "shadow", tilt: -6, ls: 0, sub: { font: "marker", scale: .58, ls: 0, color: "#ff8a3d" } },
     outline: { font: "anton", size: 260, color: "#fff3e2", eff: "outline", tilt: 0, ls: .04, sub: { font: "unbounded", scale: .21, ls: 0, color: "#f2c46d" } },
   };
-  const look = Object.assign({ font: "avenir", size: 96, color: COLS[0], eff: "glow", until: 0, ain: "fade", aout: "fade", adur: .6, sub: null, tilt: 0, ls: 0, tstyle: "cover" }, FRAME0,
-                             JSON.parse(localStorage.getItem("pc-social-look") || "{}"));
+  const LOOK0 = { font: "avenir", size: 96, color: COLS[0], eff: "glow", until: 0, ain: "fade", aout: "fade", adin: .6, adout: .6, sub: null, tilt: 0, ls: 0, tstyle: "cover", copen: 1, cgrid: 1, attn: "none", attd: 1 };
+  // One speed for in and out (adur) became two (adin, adout); old saved looks and demos still read.
+  const splitDur = o => { if (o && o.adur != null) { o.adin ??= o.adur; o.adout ??= o.adur; delete o.adur; } return o; };
+  const look = Object.assign({}, LOOK0, FRAME0, splitDur(JSON.parse(localStorage.getItem("pc-social-look") || "{}")));
   if (look.frame === "none") { look.fon = 0; look.frame = "ticks"; }  // saved before the frame designer
   if (look.frame === "border") Object.assign(look, { frame: "line", ffit: "full", fsz: 1 - 56 / 1080, fa: .75 / .7, fw: 2 / 1.5 });
   const saveLook = () => localStorage.setItem("pc-social-look", JSON.stringify(look));
@@ -760,8 +855,9 @@ const CLIP_DIR = "/sober-performance-vid/";
         fFont = panel.querySelector(".font"), fSize = panel.querySelector(".size"),
         fCols = panel.querySelector(".cols"), fdlg = panel.querySelector(".fdlg"), fGal = fdlg.querySelector(".fgal"),
         fFcols = fdlg.querySelector(".fcols"), fStyleBtn = panel.querySelector(".fstyle"),
-        fRanges = ["fsz", "fw", "flen", "fa"].map(k => [fdlg.querySelector("." + k), k]),
-        fIn = panel.querySelector(".ain"), fOut = panel.querySelector(".aout");
+        fRanges = ["fsz", "fw", "flen", "fa"].map(k => [fdlg.querySelector("." + k), k]), fText = fdlg.querySelector(".ftext"),
+        fIn = panel.querySelector(".ain"), fOut = panel.querySelector(".aout"),
+        gridg = box.querySelector(".gridg"), cwarn = panel.querySelector(".cwarn");
   fFont.innerHTML = FONTS.map(f => `<option value="${f.id}">${f.name}</option>`).join("");
   fCols.innerHTML = COLS.map(c => `<button data-col="${c}" style="background:${c}" title="${c}"></button>`).join("");
   fFcols.innerHTML = `<button class="astext" data-fcol="text" title="Same colour as the hook text">as text</button>` +
@@ -778,6 +874,7 @@ const CLIP_DIR = "/sober-performance-vid/";
   // Frame styles. w = line width at 1080, a = opacity, both times the sliders.
   const FSTYLES = [
     { id: "ticks", name: "square + ticks", w: 3, a: 1 },
+    { id: "caption", name: "square + caption", w: 3, a: 1 },
     { id: "line", name: "hairline", w: 1.5, a: .7 },
     { id: "corners", name: "corners", w: 2.5, a: 1 },
     { id: "rules", name: "two lines", w: 1.5, a: .8 },
@@ -827,6 +924,18 @@ const CLIP_DIR = "/sober-performance-vid/";
             line(cx - sx * 12 * L.flen * k, cy, cx - sx * 28 * L.flen * k, cy); line(cx, cy - sy * 12 * L.flen * k, cx, cy - sy * 28 * L.flen * k);
           });
           break;
+        case "caption": {  // the ticks square, the words sitting in a gap in the bottom line
+          const txt = (L.ftext || "").trim(), F = font(), px = 58 * k * Math.max(.5, L.flen);
+          g.font = css(F, px); g.letterSpacing = px * .18 + "px";
+          const tw = txt ? g.measureText(txt).width - px * .18 : 0, gap = txt ? tw / 2 + px * .7 : 0, mx = x + w / 2;
+          line(x, y, x + w, y); line(x, y, x, y + h); line(x + w, y, x + w, y + h);
+          line(x, y + h, mx - gap, y + h); line(mx + gap, y + h, x + w, y + h);
+          corners4((cx, cy, sx, sy) => {
+            line(cx - sx * 12 * L.flen * k, cy, cx - sx * 28 * L.flen * k, cy); line(cx, cy - sy * 12 * L.flen * k, cx, cy - sy * 28 * L.flen * k);
+          });
+          if (txt) { g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, mx + px * .09, y + h + px * .04); g.textAlign = "left"; }
+          break;
+        }
         case "line": g.strokeRect(x, y, w, h); break;
         case "corners":
           corners4((cx, cy, sx, sy) => { g.beginPath(); g.moveTo(cx + sx * len, cy); g.lineTo(cx, cy); g.lineTo(cx, cy + sy * len); g.stroke(); });
@@ -891,8 +1000,9 @@ const CLIP_DIR = "/sober-performance-vid/";
   function frameTime(c) {
     if (look.ftime === "text") return textTime(c);
     const u = Math.min(+look.ftime || 2, cutLen(c));
-    let d = +look.adur; if (2 * d > u) d = u / 2;
-    return { u, nin: Math.round(d * FPS), nout: Math.round(d * FPS) };
+    let din = +look.copen ? 0 : +look.adin, dout = +look.adout;
+    if (din + dout > u) { const k = u / (din + dout); din *= k; dout *= k; }
+    return { u, nin: Math.round(din * FPS), nout: Math.round(dout * FPS) };
   }
   function frameAt(c, t) {
     if (!frameTimed()) return 1;
@@ -986,7 +1096,7 @@ const CLIP_DIR = "/sober-performance-vid/";
   const FPS = 30;
   function textTime(c) {
     const L = cutLen(c), u = Math.min(+look.until > 0 ? +look.until : L, L);
-    let din = look.ain === "none" ? 0 : +look.adur, dout = look.aout === "none" ? 0 : +look.adur;
+    let din = look.ain === "none" || +look.copen ? 0 : +look.adin, dout = look.aout === "none" ? 0 : +look.adout;
     if (din + dout > u) { const k = u / (din + dout || 1); din *= k; dout *= k; }
     return { u, nin: Math.round(din * FPS), nout: Math.round(dout * FPS) };
   }
@@ -1014,6 +1124,39 @@ const CLIP_DIR = "/sober-performance-vid/";
     if (n < T.nin) return anim(look.ain, "in", n / T.nin, n);
     if (T.nout && o >= 0) return anim(look.aout, "out", o / T.nout, o);
     return SOLID;
+  }
+  // Attention: a whole-picture move over the first `attd` seconds of the cut that pulls the eye
+  // to the text (dim, spot stay; flash, sweep pass). It holds while the text is on and goes out
+  // with the text's out frames. p = 0 → 1 through the move, a = opacity.
+  function attnTime(c) {
+    const T = textTime(c), N = Math.round(T.u * FPS);
+    return { ...T, na: Math.max(1, Math.min(Math.round(+look.attd * FPS), N - T.nout, 120)) };
+  }
+  const attnOn = c => look.attn && look.attn !== "none" && !!(c.text || "").trim();
+  function attnAt(c, t) {
+    if (!attnOn(c)) return null;
+    const T = attnTime(c);
+    if (t < 0 || t >= T.u - 1e-3) return null;
+    const n = Math.floor(t * FPS + 1e-6), o = n - (Math.round(T.u * FPS) - T.nout);
+    return { p: Math.min(1, n / T.na), a: T.nout && o >= 0 ? 1 - o / T.nout : 1 };
+  }
+  function drawAttn(g, W, H, c, s) {
+    if (!s || s.a <= 0) return;
+    const mn = Math.min(W, H), cx = (c.tx ?? .5) * W, cy = (c.ty ?? .32) * H, p = s.p, e = 1 - (1 - p) ** 3;
+    g.save(); g.globalAlpha = s.a;
+    if (look.attn === "dim") { g.fillStyle = `rgba(0,0,0,${.45 * e})`; g.fillRect(0, 0, W, H); }
+    else if (look.attn === "spot") {  // dark edges close in on the text
+      const r = mn * (.5 + 1.3 * (1 - e)), v = g.createRadialGradient(cx, cy, r * .3, cx, cy, r * 1.7);
+      v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, `rgba(0,0,0,${.8 * e})`);
+      g.fillStyle = v; g.fillRect(0, 0, W, H);
+    } else if (look.attn === "flash" && p < 1) { g.fillStyle = `rgba(255,236,210,${.7 * (1 - p) ** 2})`; g.fillRect(0, 0, W, H); }
+    else if (look.attn === "sweep" && p < 1) {  // a slanted band of warm light, left to right
+      const ux = Math.cos(.35), uy = Math.sin(.35), band = mn * .3, end = W * ux + H * uy, at = -band + p * (end + 2 * band);
+      const gr = g.createLinearGradient(ux * (at - band), uy * (at - band), ux * (at + band), uy * (at + band));
+      gr.addColorStop(0, "rgba(255,235,200,0)"); gr.addColorStop(.5, "rgba(255,235,200,.42)"); gr.addColorStop(1, "rgba(255,235,200,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    }
+    g.restore();
   }
   // The still text is drawn once into its own canvas; an animation frame moves, scales,
   // blurs and fades that picture (type on draws the letters itself).
@@ -1047,6 +1190,12 @@ const CLIP_DIR = "/sober-performance-vid/";
     textBox = null; if ((c.text || "").trim()) paintText(tx.getContext("2d"), W, H, c, SOLID);  // where to grab it, even while hidden
     txKey = "";
     box.classList.toggle("fxon", !!+look.fon || !!(c.text || "").trim());
+    // The 3:4 middle the profile grid shows (parts of W and H); warn if the text leaves it.
+    const gw = Math.min(W, H * 3 / 4) / W, gh = Math.min(H, W * 4 / 3) / H, gx = (1 - gw) / 2, gy = (1 - gh) / 2;
+    gridg.hidden = !+look.cgrid || (gw > .999 && gh > .999);
+    Object.assign(gridg.style, { left: gx * 100 + "%", top: gy * 100 + "%", width: gw * 100 + "%", height: gh * 100 + "%" });
+    const out = textBox && (textBox.x < gx - .005 || textBox.y < gy - .005 || textBox.x + textBox.w > gx + gw + .005 || textBox.y + textBox.h > gy + gh + .005);
+    cwarn.textContent = out ? "Text goes outside the grid 3:4: on your profile it gets cut." : "";
     drawGal();
     drawTrim();
   }
@@ -1062,6 +1211,12 @@ const CLIP_DIR = "/sober-performance-vid/";
         out.push({ png: png(g => drawFrame(g, W, H)), until: T.u, fps: FPS, in: seq("in", T.nin), out: seq("out", T.nout) });
       } else out.push({ png: png(g => drawFrame(g, W, H)) });
     }
+    if (attnOn(c)) {  // between frame and text, as in the preview
+      const T = attnTime(c), A = q => png(g => drawAttn(g, W, H, c, q));
+      out.push({ png: A({ p: 1, a: 1 }), until: T.u, fps: FPS,
+                 in: Array.from({ length: T.na }, (_, i) => A({ p: i / T.na, a: 1 })),
+                 out: Array.from({ length: T.nout }, (_, i) => A({ p: 1, a: 1 - i / T.nout })) });
+    }
     if ((c.text || "").trim()) {
       const T = textTime(c), seq = (kind, dir, N) => Array.from({ length: N }, (_, i) => png(g => paintText(g, W, H, c, anim(kind, dir, i / N, i))));
       out.push({ png: png(g => paintText(g, W, H, c, SOLID)), until: T.u, fps: FPS,
@@ -1069,21 +1224,39 @@ const CLIP_DIR = "/sober-performance-vid/";
     }
     return out;
   }
+  const fDemo = panel.querySelector(".demo");
+  fDemo.addEventListener("change", () => { if (fDemo.value) openDemo(fDemo.value); });
   function showLook() {
     const c = at >= 0 ? crop() : {};
+    const mine = at >= 0 ? DEMOS.filter(d => d.clip === order[at].f) : [];
+    fDemo.innerHTML = `<option value="">${mine.length ? "— pick a demo —" : "no demos for this clip"}</option>` +
+      mine.map(d => `<option value="${esc(d.id)}">${esc(d.title)}</option>`).join("");
+    fDemo.value = mine.some(d => d.id === c.demo) ? c.demo : "";
     if (document.activeElement !== hook) hook.value = c.text || "";
     fFont.value = look.font; fSize.value = look.size; fIn.value = look.ain; fOut.value = look.aout;
     for (const [el, k] of fRanges) el.value = look[k];
+    if (document.activeElement !== fText) fText.value = look.ftext || "";
     fFcols.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.fcol === look.fcol));
     fStyleBtn.textContent = `style: ${fstyle().name} …`; fdlg.classList.toggle("off", !+look.fon);
     fCols.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.col === look.color));
-    for (const k of ["tstyle", "eff", "until", "adur", "fon", "ffit", "fglow", "ftime"])
+    fIn.disabled = !!+look.copen; fIn.title = +look.copen ? "Off while the video opens on the cover" : "How the text comes in";
+    if (+look.until > 0) untilR.value = look.until;
+    untilV.textContent = +look.until > 0 ? (+look.until).toFixed(1) + " s" : "all";
+    if (!isNaN(look.ftime)) ftimeR.value = look.ftime;
+    ftimeV.textContent = isNaN(look.ftime) ? look.ftime : (+look.ftime).toFixed(1) + " s";
+    attdR.value = look.attd; attdV.textContent = (+look.attd).toFixed(1) + " s"; attdR.disabled = look.attn === "none";
+    for (const k of ["tstyle", "eff", "until", "adin", "adout", "fon", "ffit", "fglow", "ftime", "copen", "cgrid", "attn"])
       panel.querySelectorAll(`.seg.${k} button`).forEach(b => b.classList.toggle("on", b.dataset.v == look[k]));
     fontReady().then(() => { fxKey = ""; drawFx(); });
   }
   hook.addEventListener("input", () => { crop().text = hook.value; saveCrops(); drawFx(); });
   fSize.addEventListener("input", () => { look.size = +fSize.value; saveLook(); drawFx(); });
+  // Times: sliders in 0.1 s (0 = "all" for the text, "text"/"all" for the frame are buttons).
+  const [untilR, untilV, ftimeR, ftimeV, attdR, attdV] = ["untilr", "untilv", "ftimer", "ftimev", "attdr", "attdv"].map(k => panel.querySelector("." + k));
+  for (const [el, k] of [[untilR, "until"], [ftimeR, "ftime"], [attdR, "attd"]])
+    el.addEventListener("input", () => { look[k] = +el.value; saveLook(); showLook(); });
   for (const [el, k] of fRanges) el.addEventListener("input", () => { look[k] = +el.value; saveLook(); drawFx(); });
+  fText.addEventListener("input", () => { look.ftext = fText.value; saveLook(); drawFx(); });
   const openF = on => { fdlg.hidden = !on; panel.classList.toggle("fopen", on); drawCrop(); fxKey = ""; drawFx(); };
   for (const [el, key] of [[fFont, "font"], [fIn, "ain"], [fOut, "aout"]])
     el.addEventListener("change", () => { look[key] = el.value; saveLook(); showLook(); });
@@ -1117,6 +1290,31 @@ const CLIP_DIR = "/sober-performance-vid/";
     }
     if (seg && seg !== "shape") { const v = b.dataset.v; look[seg] = isNaN(v) ? v : +v; saveLook(); showLook(); }
   });
+  // Hover a cover card: the same text and frame (its demo's look) over the first frame of the
+  // video, to check it reads there too. First frames: SDR JPGs of each clip at 0 s, 9:16.
+  const FIRST = { "IMG_4825.MOV": "/social/post1-first.jpg" }, firstCache = {};
+  async function onFirst(d) {
+    if (firstCache[d.id]) return firstCache[d.id];
+    const src = FIRST[d.clip]; if (!src) return null;
+    const im = new Image(); im.src = src; await im.decode();
+    await Promise.all(FONTS.map(F => document.fonts.load(css(F, 100), "Ag·")));
+    const W = im.naturalWidth, H = im.naturalHeight, k = document.createElement("canvas"); k.width = W; k.height = H;
+    const g = k.getContext("2d"), c = d.crop, keep = structuredClone(look), box0 = textBox;
+    for (const q of Object.keys(look)) delete look[q];  // draw with the demo's look, then put the editor's back
+    Object.assign(look, demoLook(d));
+    try {
+      g.drawImage(im, 0, 0, W, H); drawFrame(g, W, H);
+      if ((c.text || "").trim()) drawText(g, W, H, c.text, c.ty ?? .32, Infinity, c.tx ?? .5);
+    } finally { for (const q of Object.keys(look)) delete look[q]; Object.assign(look, keep); textBox = box0; }
+    return firstCache[d.id] = k.toDataURL("image/jpeg", .9);
+  }
+  for (const img of document.querySelectorAll("figure.cv img.cover")) {
+    const d = DEMOS.find(x => x.img === img.getAttribute("src")); if (!d || !FIRST[d.clip]) continue;
+    const orig = img.src; let on = false;
+    img.title = "Hover: the same text on the video’s first frame";
+    img.addEventListener("pointerenter", async () => { on = true; const u = await onFirst(d); if (on && u) img.src = u; });
+    img.addEventListener("pointerleave", () => { on = false; img.src = orig; });
+  }
   cv.addEventListener("play", () => cplay.textContent = "❚❚");
   cv.addEventListener("pause", () => cplay.textContent = "▶");
   addEventListener("resize", drawCrop);

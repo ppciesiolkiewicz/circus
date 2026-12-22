@@ -11,3 +11,7 @@ tmp/
 # Performance videos: too big for git and Vercel. Local only.
 /sober-performance-vid/
 /public/sober-performance-vid
+
+# macOS
+.DS_Store
+__pycache__/

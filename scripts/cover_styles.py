@@ -3,6 +3,13 @@ import subprocess, sys, os
 S = "/Users/pio/projects/circus/public/social"
 F = S + "/fonts/"
 OUT = sys.argv[1]
+# Words: python3 cover_styles.py <out> ["First time" "two props"]  (big line, small line). Default: SOBER / fire.
+# DIM=45 python3 cover_styles.py ...  darkens the picture by 45% under the text (as the editor's focus: dim).
+DIM = int(os.environ.get("DIM", "0"))
+BIG = sys.argv[2] if len(sys.argv) > 2 else "SOBER"
+SMALL = sys.argv[3] if len(sys.argv) > 3 else "fire"
+SP = lambda w, n=1: (" " * n).join(w.upper())  # S P A C E D  C A P S
+MAXW = 960  # text never wider than this
 os.makedirs(OUT, exist_ok=True)
 TMP = OUT + "/_t"
 os.makedirs(TMP, exist_ok=True)
@@ -23,6 +30,10 @@ def text_layer(path, font, size, txt, fill="#fff4e6", kern=0, stroke=None, sw=0)
     else:
         a += ["-fill", fill]
     m(*a, "label:" + txt, "-trim", "+repage", path)
+    w = int(subprocess.run(["magick", "identify", "-format", "%w", path], capture_output=True, text=True).stdout)
+    if w > MAXW:  # too wide: draw again, smaller
+        a[a.index("-pointsize") + 1] = max(8, int(size * MAXW / w))
+        m(*a, "label:" + txt, "-trim", "+repage", path)
 
 def glow(src, dst, colour, blur, strength=1):
     # coloured, blurred copy of the text (for a fire glow under it)
@@ -59,17 +70,20 @@ def styles(tag, base, y, x, win):
     global X
     X = x
     t = lambda n: f"{TMP}/{tag}-{n}.png"
+    if DIM:
+        m(base, "-fill", "black", "-colorize", DIM, t("dim.jpg"))
+        base = t("dim.jpg")
 
     # 1. Film title (indie film posters): big italic serif, small spaced caps under.
-    text_layer(t("a1"), "InstrumentSerif-Italic.woff2", 220, "Sober")
-    text_layer(t("a2"), "Montserrat-ExtraBold.woff2", 34, "F  I  R  E", kern=6)
+    text_layer(t("a1"), "InstrumentSerif-Italic.woff2", 220, BIG.capitalize() if BIG.isupper() else BIG)
+    text_layer(t("a2"), "Montserrat-ExtraBold.woff2", 34, SP(SMALL, 2), kern=6)
     stack([t("a1"), t("a2")], t("a"), 34)
     glow(t("a"), t("ag"), "#ff8a2a", 14)
     place(base, [(t("ag"), 0), (t("a"), 0)], y, f"{OUT}/{tag}-1-film.jpg")
 
     # 2. Old circus poster: tall condensed caps, italic serif between rules, grain + vignette.
-    text_layer(t("b1"), "BebasNeue.woff2", 300, "SOBER", kern=8)
-    text_layer(t("b2"), "PlayfairDisplay-BoldItalic.woff2", 64, "— fire —", fill="#ffcf7a")
+    text_layer(t("b1"), "BebasNeue.woff2", 300, BIG.upper(), kern=8)
+    text_layer(t("b2"), "PlayfairDisplay-BoldItalic.woff2", 64, "— " + SMALL + " —", fill="#ffcf7a")
     stack([t("b1"), t("b2")], t("b"), -20)
     m(t("b"), "(", "+clone", "-background", "#1a0800", "-shadow", "80x0+8+8", ")", "+swap",
       "-background", "none", "-layers", "merge", "+repage", t("bs"))
@@ -77,11 +91,11 @@ def styles(tag, base, y, x, win):
     place(t("bbase"), [(t("bs"), 0)], y, f"{OUT}/{tag}-2-poster.jpg")
 
     # 3. Fire letters (fire festival / metal posters): heavy caps filled with a flame gradient.
-    text_layer(t("c0"), "Anton.woff2", 230, "SOBER", kern=4)
+    text_layer(t("c0"), "Anton.woff2", 230, BIG.upper(), kern=4)
     w, h = subprocess.run(["magick", "identify", "-format", "%w %h", t("c0")], capture_output=True, text=True).stdout.split()
     m("-size", f"{w}x{h}", "gradient:#fff3b0-#e2380f", "(", t("c0"), "-alpha", "extract", ")",
       "-alpha", "off", "-compose", "copyopacity", "-composite", t("c1"))
-    text_layer(t("c2"), "Montserrat-ExtraBold.woff2", 40, "F I R E", fill="#ffd9a0", kern=10)
+    text_layer(t("c2"), "Montserrat-ExtraBold.woff2", 40, SP(SMALL), fill="#ffd9a0", kern=10)
     stack([t("c1"), t("c2")], t("c"), 10)
     glow(t("c1"), t("cg"), "#ff5a00", 22)
     place(base, [(t("cg"), -25), (t("c"), 0)], y, f"{OUT}/{tag}-3-fire.jpg")
@@ -89,7 +103,7 @@ def styles(tag, base, y, x, win):
     # 4. Film still: a 1.85:1 window on the action, black around it, a small subtitle under it.
     hh = round(1080 / 1.85)
     top, bot = win - hh // 2, win + hh // 2
-    text_layer(t("d"), "SpaceMono-Bold.woff2", 34, "S O B E R   ·   f i r e", kern=2)
+    text_layer(t("d"), "SpaceMono-Bold.woff2", 34, SP(BIG) + "   ·   " + " ".join(SMALL.lower()), kern=2)
     m(base, "-fill", "black", "-draw", f"rectangle 0,0 1080,{top}",
       "-draw", f"rectangle 0,{bot} 1080,1920", t("dbase"))
     X0, X = X, 0
@@ -97,8 +111,8 @@ def styles(tag, base, y, x, win):
     X = X0
 
     # 5. Marker (flow-jam zines, hand-painted signs): hand-written, a little tilted, warm.
-    text_layer(t("e1"), "PermanentMarker.woff2", 190, "sober", fill="#fff1dc")
-    text_layer(t("e2"), "PermanentMarker.woff2", 110, "fire", fill="#ff9a3c")
+    text_layer(t("e1"), "PermanentMarker.woff2", 190, BIG.lower(), fill="#fff1dc")
+    text_layer(t("e2"), "PermanentMarker.woff2", 110, SMALL.lower(), fill="#ff9a3c")
     m(t("e1"), "-background", "none", "-rotate", -6, t("e1r"))
     m(t("e2"), "-background", "none", "-rotate", -6, t("e2r"))
     m("-background", "none", t("e1r"), "(", "-size", "260x10", "xc:none", t("e2r"), "+append", ")",
@@ -107,8 +121,8 @@ def styles(tag, base, y, x, win):
     place(base, [(t("eg"), 0), (t("e"), 0)], y, f"{OUT}/{tag}-5-marker.jpg")
 
     # 6. Outline (sports and fashion brands): very wide caps, only the outline, across the square.
-    text_layer(t("f1"), "Anton.woff2", 260, "SOBER", fill="none", stroke="#fff4e6", sw=3, kern=10)
-    text_layer(t("f2"), "Unbounded-Bold.woff2", 54, "fire", fill="#ffb347")
+    text_layer(t("f1"), "Anton.woff2", 260, BIG.upper(), fill="none", stroke="#fff4e6", sw=3, kern=10)
+    text_layer(t("f2"), "Unbounded-Bold.woff2", 54, SMALL.lower(), fill="#ffb347")
     stack([t("f1"), t("f2")], t("f"), 18)
     place(base, [(t("f"), 0)], y, f"{OUT}/{tag}-6-outline.jpg")
 

@@ -1,0 +1,900 @@
+{
+ "_about": "Ready-made editor settings (social.html → Clips → edit). Each demo: id, title, clip, img (the cover image on the page it recreates, optional), crop (per clip: ratio, zoom, cx, cy, start, end, cover = the cover frame in seconds, text, tx, ty), look (tstyle = a text style from TSTYLES, then any look keys on top). `base` goes under every demo.",
+ "base": {
+  "crop": {
+   "ratio": "9x16",
+   "zoom": 1,
+   "cx": 0.5,
+   "cy": 0.5,
+   "end": 0,
+   "tx": 0.5
+  },
+  "look": {
+   "until": 3,
+   "aout": "fade",
+   "adin": 0.6,
+   "adout": 0.6,
+   "copen": 1,
+   "cgrid": 1,
+   "fon": 0,
+   "ftime": "text",
+   "attn": "dim"
+  }
+ },
+ "demos": [
+  {
+   "id": "p1-10-text",
+   "title": "0:10 · SOBER · fire",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-cover-text.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "SOBER · fire",
+    "ty": 0.32
+   },
+   "look": {
+    "tstyle": "cover"
+   }
+  },
+  {
+   "id": "p1-10-square",
+   "title": "0:10 · text + square",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-cover-square.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "SOBER · fire",
+    "ty": 0.32
+   },
+   "look": {
+    "tstyle": "cover",
+    "fon": 1,
+    "frame": "ticks"
+   }
+  },
+  {
+   "id": "p1-10-clean",
+   "title": "0:10 · no text",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-cover.jpg",
+   "crop": {
+    "cover": 10,
+    "text": ""
+   },
+   "look": {
+    "tstyle": "cover"
+   }
+  },
+  {
+   "id": "p1-19-text",
+   "title": "0:19 · SOBER · fire",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-cover-19-text.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "SOBER · fire",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "cover"
+   }
+  },
+  {
+   "id": "p1-19-square",
+   "title": "0:19 · text + square",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-cover-19-square.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "SOBER · fire",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "cover",
+    "fon": 1,
+    "frame": "ticks"
+   }
+  },
+  {
+   "id": "p1-10-caption",
+   "title": "0:10 · text + caption",
+   "clip": "IMG_4825.MOV",
+   "crop": {
+    "cover": 10,
+    "text": "SOBER · fire",
+    "ty": 0.32
+   },
+   "look": {
+    "tstyle": "cover",
+    "fon": 1,
+    "frame": "caption",
+    "ftext": "First time · two props"
+   },
+   "img": "/social/post1-cover-caption.jpg"
+  },
+  {
+   "id": "p1-10-caption-only",
+   "title": "0:10 · caption only",
+   "clip": "IMG_4825.MOV",
+   "crop": {
+    "cover": 10,
+    "text": "",
+    "ty": 0.32
+   },
+   "look": {
+    "tstyle": "cover",
+    "fon": 1,
+    "frame": "caption",
+    "ftext": "First time · two props"
+   },
+   "img": "/social/post1-cover-caption-only.jpg"
+  },
+  {
+   "id": "p1-19-caption",
+   "title": "0:19 · text + caption",
+   "clip": "IMG_4825.MOV",
+   "crop": {
+    "cover": 19,
+    "text": "SOBER · fire",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "cover",
+    "fon": 1,
+    "frame": "caption",
+    "ftext": "First time · two props"
+   },
+   "img": "/social/post1-cover-19-caption.jpg"
+  },
+  {
+   "id": "p1-19-caption-only",
+   "title": "0:19 · caption only",
+   "clip": "IMG_4825.MOV",
+   "crop": {
+    "cover": 19,
+    "text": "",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "cover",
+    "fon": 1,
+    "frame": "caption",
+    "ftext": "First time · two props"
+   },
+   "img": "/social/post1-cover-19-caption-only.jpg"
+  },
+  {
+   "id": "p1-19-clean",
+   "title": "0:19 · no text",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-cover-19.jpg",
+   "crop": {
+    "cover": 19,
+    "text": ""
+   },
+   "look": {
+    "tstyle": "cover"
+   }
+  },
+  {
+   "id": "p1-10-film",
+   "title": "0:10 · 1 film title",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-style-10-1-film.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "Sober\nFIRE",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "film"
+   }
+  },
+  {
+   "id": "p1-10-poster",
+   "title": "0:10 · 2 circus poster",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-style-10-2-poster.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "SOBER\n— fire —",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "poster"
+   }
+  },
+  {
+   "id": "p1-10-fire",
+   "title": "0:10 · 3 fire letters",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-style-10-3-fire.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "SOBER\nFIRE",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "fire"
+   }
+  },
+  {
+   "id": "p1-10-still",
+   "title": "0:10 · 4 film still",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-style-10-4-still.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "SOBER · fire",
+    "ty": 0.67
+   },
+   "look": {
+    "tstyle": "still"
+   }
+  },
+  {
+   "id": "p1-10-marker",
+   "title": "0:10 · 5 marker",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-style-10-5-marker.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "sober\nfire",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "marker"
+   }
+  },
+  {
+   "id": "p1-10-outline",
+   "title": "0:10 · 6 outline",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-style-10-6-outline.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "SOBER\nfire",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "outline"
+   }
+  },
+  {
+   "id": "p1-19-film",
+   "title": "0:19 · 1 film title",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-style-19-1-film.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "Sober\nFIRE",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "film"
+   }
+  },
+  {
+   "id": "p1-19-poster",
+   "title": "0:19 · 2 circus poster",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-style-19-2-poster.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "SOBER\n— fire —",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "poster"
+   }
+  },
+  {
+   "id": "p1-19-fire",
+   "title": "0:19 · 3 fire letters",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-style-19-3-fire.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "SOBER\nFIRE",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "fire"
+   }
+  },
+  {
+   "id": "p1-19-still",
+   "title": "0:19 · 4 film still",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-style-19-4-still.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "SOBER · fire",
+    "ty": 0.67
+   },
+   "look": {
+    "tstyle": "still"
+   }
+  },
+  {
+   "id": "p1-19-marker",
+   "title": "0:19 · 5 marker",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-style-19-5-marker.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "sober\nfire",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "marker"
+   }
+  },
+  {
+   "id": "p1-19-outline",
+   "title": "0:19 · 6 outline",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-style-19-6-outline.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "SOBER\nfire",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "outline"
+   }
+  },
+  {
+   "id": "p1-10-props-film",
+   "title": "0:10 · 1 film title · First time",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-props-10-1-film.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "First time\ntwo props",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "film"
+   }
+  },
+  {
+   "id": "p1-10-props-poster",
+   "title": "0:10 · 2 circus poster · First time",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-props-10-2-poster.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "FIRST TIME\n— two props —",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "poster"
+   }
+  },
+  {
+   "id": "p1-10-props-fire",
+   "title": "0:10 · 3 fire letters · First time",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-props-10-3-fire.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "FIRST TIME\ntwo props",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "fire"
+   }
+  },
+  {
+   "id": "p1-10-props-still",
+   "title": "0:10 · 4 film still · First time",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-props-10-4-still.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "First time · two props",
+    "ty": 0.67
+   },
+   "look": {
+    "tstyle": "still"
+   }
+  },
+  {
+   "id": "p1-10-props-marker",
+   "title": "0:10 · 5 marker · First time",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-props-10-5-marker.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "first time\ntwo props",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "marker"
+   }
+  },
+  {
+   "id": "p1-10-props-outline",
+   "title": "0:10 · 6 outline · First time",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-props-10-6-outline.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "FIRST TIME\ntwo props",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "outline"
+   }
+  },
+  {
+   "id": "p1-19-props-film",
+   "title": "0:19 · 1 film title · First time",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-props-19-1-film.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "First time\ntwo props",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "film"
+   }
+  },
+  {
+   "id": "p1-19-props-poster",
+   "title": "0:19 · 2 circus poster · First time",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-props-19-2-poster.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "FIRST TIME\n— two props —",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "poster"
+   }
+  },
+  {
+   "id": "p1-19-props-fire",
+   "title": "0:19 · 3 fire letters · First time",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-props-19-3-fire.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "FIRST TIME\ntwo props",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "fire"
+   }
+  },
+  {
+   "id": "p1-19-props-still",
+   "title": "0:19 · 4 film still · First time",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-props-19-4-still.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "First time · two props",
+    "ty": 0.67
+   },
+   "look": {
+    "tstyle": "still"
+   }
+  },
+  {
+   "id": "p1-19-props-marker",
+   "title": "0:19 · 5 marker · First time",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-props-19-5-marker.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "first time\ntwo props",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "marker"
+   }
+  },
+  {
+   "id": "p1-19-props-outline",
+   "title": "0:19 · 6 outline · First time",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-props-19-6-outline.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "FIRST TIME\ntwo props",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "outline"
+   }
+  },
+  {
+   "id": "p1-perf-a-10-film",
+   "title": "0:10 · 1 film title · First time performing / with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-a-10-1-film.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "First time performing\nwith two props",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "film",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-a-10-poster",
+   "title": "0:10 · 2 circus poster · First time performing / with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-a-10-2-poster.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "FIRST TIME PERFORMING\n— with two props —",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "poster",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-a-10-fire",
+   "title": "0:10 · 3 fire letters · First time performing / with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-a-10-3-fire.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "FIRST TIME PERFORMING\nwith two props",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "fire",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-a-10-still",
+   "title": "0:10 · 4 film still · First time performing / with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-a-10-4-still.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "First time performing · with two props",
+    "ty": 0.67
+   },
+   "look": {
+    "tstyle": "still",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-a-10-marker",
+   "title": "0:10 · 5 marker · First time performing / with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-a-10-5-marker.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "first time performing\nwith two props",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "marker",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-a-10-outline",
+   "title": "0:10 · 6 outline · First time performing / with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-a-10-6-outline.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "FIRST TIME PERFORMING\nwith two props",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "outline",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-a-19-film",
+   "title": "0:19 · 1 film title · First time performing / with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-a-19-1-film.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "First time performing\nwith two props",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "film",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-a-19-poster",
+   "title": "0:19 · 2 circus poster · First time performing / with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-a-19-2-poster.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "FIRST TIME PERFORMING\n— with two props —",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "poster",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-a-19-fire",
+   "title": "0:19 · 3 fire letters · First time performing / with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-a-19-3-fire.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "FIRST TIME PERFORMING\nwith two props",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "fire",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-a-19-still",
+   "title": "0:19 · 4 film still · First time performing / with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-a-19-4-still.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "First time performing · with two props",
+    "ty": 0.67
+   },
+   "look": {
+    "tstyle": "still",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-a-19-marker",
+   "title": "0:19 · 5 marker · First time performing / with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-a-19-5-marker.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "first time performing\nwith two props",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "marker",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-a-19-outline",
+   "title": "0:19 · 6 outline · First time performing / with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-a-19-6-outline.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "FIRST TIME PERFORMING\nwith two props",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "outline",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-b-10-film",
+   "title": "0:10 · 1 film title · First time / performing with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-b-10-1-film.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "First time\nperforming with two props",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "film",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-b-10-poster",
+   "title": "0:10 · 2 circus poster · First time / performing with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-b-10-2-poster.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "FIRST TIME\n— performing with two props —",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "poster",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-b-10-fire",
+   "title": "0:10 · 3 fire letters · First time / performing with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-b-10-3-fire.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "FIRST TIME\nperforming with two props",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "fire",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-b-10-still",
+   "title": "0:10 · 4 film still · First time / performing with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-b-10-4-still.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "First time · performing with two props",
+    "ty": 0.67
+   },
+   "look": {
+    "tstyle": "still",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-b-10-marker",
+   "title": "0:10 · 5 marker · First time / performing with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-b-10-5-marker.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "first time\nperforming with two props",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "marker",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-b-10-outline",
+   "title": "0:10 · 6 outline · First time / performing with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-b-10-6-outline.jpg",
+   "crop": {
+    "cover": 10,
+    "text": "FIRST TIME\nperforming with two props",
+    "ty": 0.333
+   },
+   "look": {
+    "tstyle": "outline",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-b-19-film",
+   "title": "0:19 · 1 film title · First time / performing with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-b-19-1-film.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "First time\nperforming with two props",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "film",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-b-19-poster",
+   "title": "0:19 · 2 circus poster · First time / performing with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-b-19-2-poster.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "FIRST TIME\n— performing with two props —",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "poster",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-b-19-fire",
+   "title": "0:19 · 3 fire letters · First time / performing with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-b-19-3-fire.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "FIRST TIME\nperforming with two props",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "fire",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-b-19-still",
+   "title": "0:19 · 4 film still · First time / performing with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-b-19-4-still.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "First time · performing with two props",
+    "ty": 0.67
+   },
+   "look": {
+    "tstyle": "still",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-b-19-marker",
+   "title": "0:19 · 5 marker · First time / performing with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-b-19-5-marker.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "first time\nperforming with two props",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "marker",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  },
+  {
+   "id": "p1-perf-b-19-outline",
+   "title": "0:19 · 6 outline · First time / performing with two props",
+   "clip": "IMG_4825.MOV",
+   "img": "/social/post1-perf-b-19-6-outline.jpg",
+   "crop": {
+    "cover": 19,
+    "text": "FIRST TIME\nperforming with two props",
+    "ty": 0.5
+   },
+   "look": {
+    "tstyle": "outline",
+    "attn": "dim",
+    "attd": 0.6
+   }
+  }
+ ]
+}
