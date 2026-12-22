@@ -296,7 +296,7 @@ h1 {
       <p class="ln"><span class="cw"><span class="ch">D</span><span class="w">Somewhere</span></span> in the <span class="cw"><span class="ch">A</span><span class="w">crowd</span></span></p>
       <p class="ln"><span class="cw"><span class="ch">A</span><span class="w">You</span></span> will have a lot of <span class="cw"><span class="ch">A</span><span class="w">fun</span></span></p>
       <p class="ln"><span class="cw"><span class="ch">D</span><span class="w">trying</span></span> to put it <span class="cw"><span class="ch">A</span><span class="w">out</span></span></p>
-      <p class="ln"><span class="cw"><span class="ch">C#m</span><span class="w">(</span></span> <span class="cw"><span class="ch">Bm</span><span class="w">)</span></span></p>
+      <p class="ln"><span class="cw"><span class="ch">C#m</span><span class="w">(Or</span></span> not fun <span class="cw"><span class="ch">Bm</span><span class="w">at</span></span> all)</p>
     </div>
   </section>
   <section class="st chorus">
@@ -388,7 +388,7 @@ h1 {
       carry -= px;
       var before = window.scrollY;
       window.scrollBy(0, px);
-      if (window.scrollY === before) { stop(); return; }
+      if (window.scrollY === before && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) { stop(); return; }
     }
     requestAnimationFrame(step);
   }
@@ -411,10 +411,6 @@ h1 {
     try { localStorage.setItem('sf-theme', next); } catch (e) {}
   });
 
-
-  ['wheel', 'touchstart', 'keydown'].forEach(function (ev) {
-    window.addEventListener(ev, function () { if (on) stop(); }, { passive: true });
-  });
 })();
 </script>
 </body>
