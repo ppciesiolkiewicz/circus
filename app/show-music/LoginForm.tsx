@@ -26,7 +26,7 @@ export default function LoginForm() {
     <>
       <form onSubmit={(e) => { e.preventDefault(); send(); }}>
         <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus autoComplete="current-password" />
-        <button className="btn" disabled={busy || !password}>Unlock downloads</button>
+        <button className="btn" disabled={busy || !password}>Get the app</button>
       </form>
       {err && <div className="err">{err}</div>}
     </>
