@@ -18,9 +18,9 @@ export const SM_DRIVE_FOLDER = "https://drive.google.com/drive/folders/1sAxHDGYx
 
 /** Drive file ids (the part after /file/d/ in a file's share link). */
 export const SM_BUILDS = {
-  mac: { env: "SHOW_MUSIC_MAC_URL", driveId: "" }, // paradise-circus-show-music-0.1.0-arm64.dmg
-  "mac-intel": { env: "SHOW_MUSIC_MAC_INTEL_URL", driveId: "" }, // paradise-circus-show-music-0.1.0-x64.dmg
-  win: { env: "SHOW_MUSIC_WIN_URL", driveId: "" }, // paradise-circus-show-music-0.1.0-x64.exe
+  mac: { env: "SHOW_MUSIC_MAC_URL", driveId: "1eWgGemdX7KJnoj72BFbBB4tVFH-V5azL" }, // paradise-circus-show-music-0.3.0-arm64.dmg
+  "mac-intel": { env: "SHOW_MUSIC_MAC_INTEL_URL", driveId: "1SMcJeBYxpqWSILNWlhtOyilg4FedP8DX" }, // paradise-circus-show-music-0.3.0-x64.dmg
+  win: { env: "SHOW_MUSIC_WIN_URL", driveId: "1P36GGPVEUj8hcBShP_HV8BL-EEKk-1cI" }, // paradise-circus-show-music-0.3.0-x64.exe
 } as const;
 
 export type SmPlatform = keyof typeof SM_BUILDS;
