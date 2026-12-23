@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Jingle Box, the Christmas act: script and tunes.">
+<meta name="robots" content="noindex, nofollow">
+<title>Jingle Box</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<style>
+/* Layout: one column of numbered steps, read on a phone in the dark at the
+   side of the stage. Ember accent, like the book Mr Box lives in.
+   Gold = proposed by Claude, waiting for Pio. Same rule as the book. */
+:root {
+  --paper:   #F2EEE9;
+  --card:    #FBF8F4;
+  --ink:     #1C1917;
+  --muted:   #6D6561;
+  --ember:   #B14A1E;
+  --gold:    #8F6B12;
+  --line:    #DDD5CC;
+  --display: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans:    "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono:    "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #131011;
+    --card:  #1C1819;
+    --ink:   #EFE9E4;
+    --muted: #938885;
+    --ember: #E2703A;
+    --gold:  #D9B45A;
+    --line:  #2E2829;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #131011;
+  --card:  #1C1819;
+  --ink:   #EFE9E4;
+  --muted: #938885;
+  --ember: #E2703A;
+  --gold:  #D9B45A;
+  --line:  #2E2829;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 44rem; margin: 0 auto; padding: 0 16px; padding-block: 2.2rem 4rem; }
+
+.mast { margin-bottom: 1.8rem; }
+.eyebrow {
+  font-family: var(--mono);
+  font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 .5rem;
+}
+.eyebrow a { color: var(--ember); text-decoration: none; }
+.eyebrow a:hover { text-decoration: underline; }
+h1 {
+  font-family: var(--display);
+  font-weight: 400; font-style: italic;
+  font-size: clamp(3rem, 14vw, 5.5rem);
+  line-height: .9; letter-spacing: -.02em;
+  margin: 0 0 .7rem;
+}
+.standfirst {
+  font-family: var(--display);
+  font-size: 1.02rem; line-height: 1.5;
+  color: var(--muted);
+  max-width: 34rem;
+  margin: 0;
+}
+
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.steps li {
+  counter-increment: step;
+  display: grid; grid-template-columns: 2.4rem 1fr; gap: 0 .4rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--line);
+}
+.steps li::before {
+  content: counter(step, decimal-leading-zero);
+  font-family: var(--mono); font-size: .8rem; color: var(--ember);
+  padding-top: .3rem;
+}
+.steps h2 {
+  grid-column: 2;
+  font-family: var(--mono); font-weight: 500;
+  font-size: .7rem; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--muted);
+  margin: .3rem 0 .35rem;
+}
+.steps p {
+  grid-column: 2;
+  margin: 0;
+  font-size: 1.15rem; line-height: 1.45;
+}
+.add { color: var(--gold); }
+
+/* Each cue is a short dialog: what Box says just before, then what
+   Safety does. The speaker name says whose turn it is. */
+.dlg {
+  grid-column: 2;
+  margin: 0; padding: .7rem .9rem;
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  display: grid; grid-template-columns: 4.2rem 1fr; gap: .35rem .6rem;
+}
+.dlg dt {
+  font-family: var(--mono); font-size: .66rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);
+  padding-top: .3rem;
+}
+.dlg dd { margin: 0; font-size: 1.05rem; line-height: 1.45; }
+.dlg .box + dd { font-family: var(--display); font-style: italic; color: var(--muted); }
+.dlg .safety { color: var(--ember); font-weight: 500; }
+.dlg .safety + dd { font-weight: 500; }
+
+.foot {
+  margin-top: 1rem; padding-top: 1.1rem; border-top: 1px solid var(--line);
+  font-family: var(--mono); font-size: .66rem; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--muted);
+}
+
+.mast{margin-bottom:1.6rem}
+.wrap p{margin:.55rem 0}
+.script{font-family:var(--display);font-size:1.15rem;line-height:1.45}
+.cue{color:var(--ember);font-size:.93rem;font-weight:500}
+.tune-btn{font:inherit;font-size:.85rem;margin-left:.5rem;padding:.25rem .8rem;border:1px solid var(--ember);border-radius:999px;background:transparent;color:var(--ember);cursor:pointer}
+.tune-btn.on{background:var(--ember);color:var(--paper)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <p class="eyebrow"><a href="/">&larr; Menu</a> &middot; Mr Box &middot; Christmas</p>
+    <h1>Jingle Box</h1>
+    <p class="standfirst">The box writes to Santa. Wants a forklift. Gets a gift with Dapo in it, which is better.</p>
+  </header>
+
+    <p class="cue">[Comes out of the door, humming Jingle Bells]</p>
+    <p class="script">
+    Jingle box, jingle box, jingle all the way
+    </p>
+    <p class="script">
+    Oh what fun it is to be a cardboard box today, hey!
+    </p>
+    <p class="script">
+    Jingle box, jingle box, jingle all the way
+    </p>
+    <p class="script">
+    Oh what fun it is to ride in a recycled cardboard sleigh, hey!
+    </p>
+    <p class="cue">[Stops on upper stage]</p>
+    <p class="cue">[Takes out the letter to Santa Claus]</p>
+    <p class="script">Dear Santa.</p>
+    <p class="script">
+    I was a really good box this year. I stayed away from fire.
+    Mostly. I did not get recycled.
+    </p>
+    <p class="script">For Christmas I would like three things.</p>
+    <p class="script">
+    One. Duct tape. Two. An express overseas postage stamp. Three. A
+    forklift.
+    </p>
+    <p class="script">
+    Please deliver to paradise circus.
+    </p>
+    <p class="script">Your box.</p>
+    <p class="cue">[Reaches the top of the stairs]</p>
+    <p class="cue">[Safety helps him down, as always &mdash; carried]</p>
+    <p class="cue">[At the bottom. DJ plays the Santa theme]</p>
+    <p class="cue">
+    [Santa comes and gives Boxy the gift]
+    <button type="button" class="tune-btn" data-tune="/audio/santa-gift.mp3">&#9654; Tune</button>
+    </p>
+    <p class="cue">[Takes out the gift. Shows it to the audience. Shakes the box]</p>
+    <p class="script">
+    Look what I got, I dont think there&rsquo;s forklift inside.
+    </p>
+    <p class="cue">[Opens the box. Takes out duct tape, and some postage stamp. Each time: &ldquo;Yaay!&rdquo;]</p>
+    <p class="cue">[Takes out the Dapo]</p>
+    <p class="script">What&rsquo;s this?</p>
+    <p class="script">Oh Yay! This is Dapo! This is even better than forklift</p>
+    <p class="cue">[Spins Dapo. It ofc falls quick]</p>
+    <p class="script">Well I guess I need to practice a little bit more.</p>
+    <p class="cue">
+    [Music starts. Safety starts lighting the staff straight away &mdash; about 50 s to light it]
+    <button type="button" class="tune-btn" data-tune="/audio/fire-tune.mp3">&#9654; Tune</button>
+    </p>
+    <p class="script">
+    By yall know why you came here &mdash; You want to see me spin
+    fire sticks.
+    </p>
+    <p class="script">
+    I know i did it before, but I always get a little bit anxious.
+    You know - I&rsquo;m just a little box, just a little box.
+    </p>
+    <p class="cue">[A friend in the crowd shouts &ldquo;You can do it!&rdquo;]</p>
+    <p class="script">Cutee! You say I can do it so I think I can do it.</p>
+    <p class="script">DJ - crank up the tune</p>
+    <p class="cue">
+    [Drop at 0:52 &mdash; that is when the staff starts
+    spinning, about 40 s]
+    </p>
+    <p class="script">
+    Safety, you know what to do &mdash; take back the microphone
+    and bring me the fire staff!
+    </p>
+    <p class="cue">[Microphone taken]</p>
+    <p class="cue">
+    [Fire safety brings a lit staff. Holds it with a hand through
+    a hole &mdash; spins fire.]
+    </p>
+
+  <p class="foot">Draft &mdash; Pio to confirm</p>
+</div>
+<script>
+(function () {
+  var au = null, btn = null;
+  function stop() {
+    if (au) { au.pause(); au = null; }
+    if (btn) { btn.classList.remove("on"); btn.innerHTML = "&#9654; Tune"; btn = null; }
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".tune-btn");
+    if (!b) return;
+    if (btn === b) { stop(); return; }
+    stop();
+    btn = b;
+    au = new Audio(b.dataset.tune);
+    au.addEventListener("ended", stop);
+    au.play().catch(function () { b.textContent = "no sound file"; au = null; btn = null; });
+    b.classList.add("on");
+    b.innerHTML = "&#9632; Stop";
+  });
+})();
+</script>
+</body>
+</html>
