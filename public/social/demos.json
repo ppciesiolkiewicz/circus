@@ -73,7 +73,7 @@
    "crop": {
     "cover": 19,
     "text": "SOBER · fire",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "cover"
@@ -87,7 +87,7 @@
    "crop": {
     "cover": 19,
     "text": "SOBER · fire",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "cover",
@@ -136,7 +136,7 @@
    "crop": {
     "cover": 19,
     "text": "SOBER · fire",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "cover",
@@ -153,7 +153,7 @@
    "crop": {
     "cover": 19,
     "text": "",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "cover",
@@ -184,7 +184,7 @@
    "crop": {
     "cover": 10,
     "text": "Sober\nFIRE",
-    "ty": 0.333
+    "ty": 0.32
    },
    "look": {
     "tstyle": "film"
@@ -198,7 +198,7 @@
    "crop": {
     "cover": 10,
     "text": "SOBER\n— fire —",
-    "ty": 0.333
+    "ty": 0.32
    },
    "look": {
     "tstyle": "poster"
@@ -212,7 +212,7 @@
    "crop": {
     "cover": 10,
     "text": "SOBER\nFIRE",
-    "ty": 0.333
+    "ty": 0.32
    },
    "look": {
     "tstyle": "fire"
@@ -226,7 +226,7 @@
    "crop": {
     "cover": 10,
     "text": "SOBER · fire",
-    "ty": 0.67
+    "ty": 0.32
    },
    "look": {
     "tstyle": "still"
@@ -240,7 +240,7 @@
    "crop": {
     "cover": 10,
     "text": "sober\nfire",
-    "ty": 0.333
+    "ty": 0.32
    },
    "look": {
     "tstyle": "marker"
@@ -254,7 +254,7 @@
    "crop": {
     "cover": 10,
     "text": "SOBER\nfire",
-    "ty": 0.333
+    "ty": 0.32
    },
    "look": {
     "tstyle": "outline"
@@ -268,7 +268,7 @@
    "crop": {
     "cover": 19,
     "text": "Sober\nFIRE",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "film"
@@ -282,7 +282,7 @@
    "crop": {
     "cover": 19,
     "text": "SOBER\n— fire —",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "poster"
@@ -296,7 +296,7 @@
    "crop": {
     "cover": 19,
     "text": "SOBER\nFIRE",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "fire"
@@ -310,7 +310,7 @@
    "crop": {
     "cover": 19,
     "text": "SOBER · fire",
-    "ty": 0.67
+    "ty": 0.32
    },
    "look": {
     "tstyle": "still"
@@ -324,7 +324,7 @@
    "crop": {
     "cover": 19,
     "text": "sober\nfire",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "marker"
@@ -338,7 +338,7 @@
    "crop": {
     "cover": 19,
     "text": "SOBER\nfire",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "outline"
@@ -352,7 +352,7 @@
    "crop": {
     "cover": 10,
     "text": "First time\ntwo props",
-    "ty": 0.333
+    "ty": 0.32
    },
    "look": {
     "tstyle": "film"
@@ -366,7 +366,7 @@
    "crop": {
     "cover": 10,
     "text": "FIRST TIME\n— two props —",
-    "ty": 0.333
+    "ty": 0.32
    },
    "look": {
     "tstyle": "poster"
@@ -380,7 +380,7 @@
    "crop": {
     "cover": 10,
     "text": "FIRST TIME\ntwo props",
-    "ty": 0.333
+    "ty": 0.32
    },
    "look": {
     "tstyle": "fire"
@@ -394,7 +394,7 @@
    "crop": {
     "cover": 10,
     "text": "First time · two props",
-    "ty": 0.67
+    "ty": 0.32
    },
    "look": {
     "tstyle": "still"
@@ -408,7 +408,7 @@
    "crop": {
     "cover": 10,
     "text": "first time\ntwo props",
-    "ty": 0.333
+    "ty": 0.32
    },
    "look": {
     "tstyle": "marker"
@@ -422,7 +422,7 @@
    "crop": {
     "cover": 10,
     "text": "FIRST TIME\ntwo props",
-    "ty": 0.333
+    "ty": 0.32
    },
    "look": {
     "tstyle": "outline"
@@ -436,7 +436,7 @@
    "crop": {
     "cover": 19,
     "text": "First time\ntwo props",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "film"
@@ -450,7 +450,7 @@
    "crop": {
     "cover": 19,
     "text": "FIRST TIME\n— two props —",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "poster"
@@ -464,7 +464,7 @@
    "crop": {
     "cover": 19,
     "text": "FIRST TIME\ntwo props",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "fire"
@@ -478,7 +478,7 @@
    "crop": {
     "cover": 19,
     "text": "First time · two props",
-    "ty": 0.67
+    "ty": 0.32
    },
    "look": {
     "tstyle": "still"
@@ -492,7 +492,7 @@
    "crop": {
     "cover": 19,
     "text": "first time\ntwo props",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "marker"
@@ -506,7 +506,7 @@
    "crop": {
     "cover": 19,
     "text": "FIRST TIME\ntwo props",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "outline"
@@ -514,13 +514,13 @@
   },
   {
    "id": "p1-perf-a-10-film",
-   "title": "0:10 · 1 film title · First time performing / with two props",
+   "title": "0:10 · 1 film title · First time / with two props",
    "clip": "IMG_4825.MOV",
    "img": "/social/post1-perf-a-10-1-film.jpg",
    "crop": {
     "cover": 10,
-    "text": "First time performing\nwith two props",
-    "ty": 0.333
+    "text": "First time\nwith two props",
+    "ty": 0.32
    },
    "look": {
     "tstyle": "film",
@@ -530,13 +530,13 @@
   },
   {
    "id": "p1-perf-a-10-poster",
-   "title": "0:10 · 2 circus poster · First time performing / with two props",
+   "title": "0:10 · 2 circus poster · First time / with two props",
    "clip": "IMG_4825.MOV",
    "img": "/social/post1-perf-a-10-2-poster.jpg",
    "crop": {
     "cover": 10,
-    "text": "FIRST TIME PERFORMING\n— with two props —",
-    "ty": 0.333
+    "text": "FIRST TIME\n— with two props —",
+    "ty": 0.32
    },
    "look": {
     "tstyle": "poster",
@@ -546,13 +546,13 @@
   },
   {
    "id": "p1-perf-a-10-fire",
-   "title": "0:10 · 3 fire letters · First time performing / with two props",
+   "title": "0:10 · 3 fire letters · First time / with two props",
    "clip": "IMG_4825.MOV",
    "img": "/social/post1-perf-a-10-3-fire.jpg",
    "crop": {
     "cover": 10,
-    "text": "FIRST TIME PERFORMING\nwith two props",
-    "ty": 0.333
+    "text": "FIRST TIME\nwith two props",
+    "ty": 0.32
    },
    "look": {
     "tstyle": "fire",
@@ -562,13 +562,13 @@
   },
   {
    "id": "p1-perf-a-10-still",
-   "title": "0:10 · 4 film still · First time performing / with two props",
+   "title": "0:10 · 4 film still · First time / with two props",
    "clip": "IMG_4825.MOV",
    "img": "/social/post1-perf-a-10-4-still.jpg",
    "crop": {
     "cover": 10,
-    "text": "First time performing · with two props",
-    "ty": 0.67
+    "text": "First time · with two props",
+    "ty": 0.32
    },
    "look": {
     "tstyle": "still",
@@ -578,13 +578,13 @@
   },
   {
    "id": "p1-perf-a-10-marker",
-   "title": "0:10 · 5 marker · First time performing / with two props",
+   "title": "0:10 · 5 marker · First time / with two props",
    "clip": "IMG_4825.MOV",
    "img": "/social/post1-perf-a-10-5-marker.jpg",
    "crop": {
     "cover": 10,
-    "text": "first time performing\nwith two props",
-    "ty": 0.333
+    "text": "first time\nwith two props",
+    "ty": 0.32
    },
    "look": {
     "tstyle": "marker",
@@ -594,13 +594,13 @@
   },
   {
    "id": "p1-perf-a-10-outline",
-   "title": "0:10 · 6 outline · First time performing / with two props",
+   "title": "0:10 · 6 outline · First time / with two props",
    "clip": "IMG_4825.MOV",
    "img": "/social/post1-perf-a-10-6-outline.jpg",
    "crop": {
     "cover": 10,
-    "text": "FIRST TIME PERFORMING\nwith two props",
-    "ty": 0.333
+    "text": "FIRST TIME\nwith two props",
+    "ty": 0.32
    },
    "look": {
     "tstyle": "outline",
@@ -610,13 +610,13 @@
   },
   {
    "id": "p1-perf-a-19-film",
-   "title": "0:19 · 1 film title · First time performing / with two props",
+   "title": "0:19 · 1 film title · First time / with two props",
    "clip": "IMG_4825.MOV",
    "img": "/social/post1-perf-a-19-1-film.jpg",
    "crop": {
     "cover": 19,
-    "text": "First time performing\nwith two props",
-    "ty": 0.5
+    "text": "First time\nwith two props",
+    "ty": 0.32
    },
    "look": {
     "tstyle": "film",
@@ -626,13 +626,13 @@
   },
   {
    "id": "p1-perf-a-19-poster",
-   "title": "0:19 · 2 circus poster · First time performing / with two props",
+   "title": "0:19 · 2 circus poster · First time / with two props",
    "clip": "IMG_4825.MOV",
    "img": "/social/post1-perf-a-19-2-poster.jpg",
    "crop": {
     "cover": 19,
-    "text": "FIRST TIME PERFORMING\n— with two props —",
-    "ty": 0.5
+    "text": "FIRST TIME\n— with two props —",
+    "ty": 0.32
    },
    "look": {
     "tstyle": "poster",
@@ -642,13 +642,13 @@
   },
   {
    "id": "p1-perf-a-19-fire",
-   "title": "0:19 · 3 fire letters · First time performing / with two props",
+   "title": "0:19 · 3 fire letters · First time / with two props",
    "clip": "IMG_4825.MOV",
    "img": "/social/post1-perf-a-19-3-fire.jpg",
    "crop": {
     "cover": 19,
-    "text": "FIRST TIME PERFORMING\nwith two props",
-    "ty": 0.5
+    "text": "FIRST TIME\nwith two props",
+    "ty": 0.32
    },
    "look": {
     "tstyle": "fire",
@@ -658,13 +658,13 @@
   },
   {
    "id": "p1-perf-a-19-still",
-   "title": "0:19 · 4 film still · First time performing / with two props",
+   "title": "0:19 · 4 film still · First time / with two props",
    "clip": "IMG_4825.MOV",
    "img": "/social/post1-perf-a-19-4-still.jpg",
    "crop": {
     "cover": 19,
-    "text": "First time performing · with two props",
-    "ty": 0.67
+    "text": "First time · with two props",
+    "ty": 0.32
    },
    "look": {
     "tstyle": "still",
@@ -674,13 +674,14 @@
   },
   {
    "id": "p1-perf-a-19-marker",
-   "title": "0:19 · 5 marker · First time performing / with two props",
+   "title": "0:19 · 5 marker · First time / with two props",
    "clip": "IMG_4825.MOV",
    "img": "/social/post1-perf-a-19-5-marker.jpg",
    "crop": {
     "cover": 19,
-    "text": "first time performing\nwith two props",
-    "ty": 0.5
+    "text": "first time\nwith two props",
+    "ty": 0.32,
+    "cty": 0.5
    },
    "look": {
     "tstyle": "marker",
@@ -690,13 +691,13 @@
   },
   {
    "id": "p1-perf-a-19-outline",
-   "title": "0:19 · 6 outline · First time performing / with two props",
+   "title": "0:19 · 6 outline · First time / with two props",
    "clip": "IMG_4825.MOV",
    "img": "/social/post1-perf-a-19-6-outline.jpg",
    "crop": {
     "cover": 19,
-    "text": "FIRST TIME PERFORMING\nwith two props",
-    "ty": 0.5
+    "text": "FIRST TIME\nwith two props",
+    "ty": 0.32
    },
    "look": {
     "tstyle": "outline",
@@ -712,7 +713,7 @@
    "crop": {
     "cover": 10,
     "text": "First time\nperforming with two props",
-    "ty": 0.333
+    "ty": 0.32
    },
    "look": {
     "tstyle": "film",
@@ -728,7 +729,7 @@
    "crop": {
     "cover": 10,
     "text": "FIRST TIME\n— performing with two props —",
-    "ty": 0.333
+    "ty": 0.32
    },
    "look": {
     "tstyle": "poster",
@@ -744,7 +745,7 @@
    "crop": {
     "cover": 10,
     "text": "FIRST TIME\nperforming with two props",
-    "ty": 0.333
+    "ty": 0.32
    },
    "look": {
     "tstyle": "fire",
@@ -760,7 +761,7 @@
    "crop": {
     "cover": 10,
     "text": "First time · performing with two props",
-    "ty": 0.67
+    "ty": 0.32
    },
    "look": {
     "tstyle": "still",
@@ -776,7 +777,7 @@
    "crop": {
     "cover": 10,
     "text": "first time\nperforming with two props",
-    "ty": 0.333
+    "ty": 0.32
    },
    "look": {
     "tstyle": "marker",
@@ -792,7 +793,7 @@
    "crop": {
     "cover": 10,
     "text": "FIRST TIME\nperforming with two props",
-    "ty": 0.333
+    "ty": 0.32
    },
    "look": {
     "tstyle": "outline",
@@ -808,7 +809,7 @@
    "crop": {
     "cover": 19,
     "text": "First time\nperforming with two props",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "film",
@@ -824,7 +825,7 @@
    "crop": {
     "cover": 19,
     "text": "FIRST TIME\n— performing with two props —",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "poster",
@@ -840,7 +841,7 @@
    "crop": {
     "cover": 19,
     "text": "FIRST TIME\nperforming with two props",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "fire",
@@ -856,7 +857,7 @@
    "crop": {
     "cover": 19,
     "text": "First time · performing with two props",
-    "ty": 0.67
+    "ty": 0.32
    },
    "look": {
     "tstyle": "still",
@@ -872,7 +873,7 @@
    "crop": {
     "cover": 19,
     "text": "first time\nperforming with two props",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "marker",
@@ -888,7 +889,7 @@
    "crop": {
     "cover": 19,
     "text": "FIRST TIME\nperforming with two props",
-    "ty": 0.5
+    "ty": 0.32
    },
    "look": {
     "tstyle": "outline",

@@ -113,10 +113,18 @@ def styles(tag, base, y, x, win):
     # 5. Marker (flow-jam zines, hand-painted signs): hand-written, a little tilted, warm.
     text_layer(t("e1"), "PermanentMarker.woff2", 190, BIG.lower(), fill="#fff1dc")
     text_layer(t("e2"), "PermanentMarker.woff2", 110, SMALL.lower(), fill="#ff9a3c")
-    m(t("e1"), "-background", "none", "-rotate", -6, t("e1r"))
-    m(t("e2"), "-background", "none", "-rotate", -6, t("e2r"))
-    m("-background", "none", t("e1r"), "(", "-size", "260x10", "xc:none", t("e2r"), "+append", ")",
-      "-gravity", "center", "-append", "+repage", t("e"))
+    # Line 1, a hand-drawn underline in line 2's colour (thick in the middle, thin at the ends, as the editor's
+    # `ul`), then line 2 with air above it. The block is tilted as one, so the gaps stay even.
+    w1, h1 = map(int, subprocess.run(["magick", "identify", "-format", "%w %h", t("e1")], capture_output=True, text=True).stdout.split())
+    p_, th, bow = 190, 190 * .085, 190 * .05
+    x0, x1, yy, pad = 20, 20 + w1 + 38, 24, 20
+    m("-size", f"{w1 + 40}x{round(yy + th + pad)}", "xc:none", "-fill", "#ff9a3c", "-draw",
+      f"path 'M {x0},{yy + th * .1:.1f} Q {(x0 + x1) / 2:.1f},{yy - bow - th / 2:.1f} {x1},{yy - th * .25:.1f} "
+      f"Q {x1 + th * .5:.1f},{yy + th * .05:.1f} {x1 - th * .2:.1f},{yy + th * .3:.1f} "
+      f"Q {(x0 + x1) / 2:.1f},{yy - bow + th:.1f} {x0},{yy + th * .55:.1f} "
+      f"Q {x0 - th * .4:.1f},{yy + th * .3:.1f} {x0},{yy + th * .1:.1f} Z'", t("eu"))
+    m("-background", "none", "-gravity", "center", t("e1"), "-size", "10x-14", "xc:none", t("eu"),
+      "-size", "10x26", "xc:none", t("e2"), "-append", "+repage", "-rotate", -6, "+repage", t("e"))
     glow(t("e"), t("eg"), "#000000", 10)
     place(base, [(t("eg"), 0), (t("e"), 0)], y, f"{OUT}/{tag}-5-marker.jpg")
 

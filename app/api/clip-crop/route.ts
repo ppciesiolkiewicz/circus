@@ -6,8 +6,8 @@ import path from "node:path";
 /**
  * Cut a performance clip for Instagram (social.html, Clips → big view → crop).
  *
- * Laptop only: runs ffmpeg on sober-performance-vid/<file> and writes
- * sober-performance-vid/edits/<name>-<ratio>.mp4. The videos are never deployed,
+ * Laptop only: runs ffmpeg on sober-performance-vid/clips/<file> and writes
+ * sober-performance-vid/edits/exports/<name>-<ratio>/<name>-<ratio>.mp4 (a new folder per export). The videos are never deployed,
  * so outside `npm run dev` this route is a 404.
  *
  * Body: { file, ratio: "4x5" | "3x4" | "1x1" | "9x16" | "full", x, y, w, h (crop box as
@@ -16,15 +16,17 @@ import path from "node:path";
  * The overlays (frame, hook text) are drawn by the page at the output size and
  * burned in on top. Without `until` one stays for the whole cut. With it, the overlay
  * is its `in` frames, then `png` held, then its `out` frames (at `fps`), gone at `until`
- * seconds: that is how the hook text animates in and out.
+ * seconds: that is how the hook text animates in and out. `cover` (optional) is what the
+ * overlay looks like on the cover JPG, when it differs (the text placed elsewhere there).
  *
- * Next to the video it writes <name>-cover.jpg: the frame at `cover` (default: the start
+ * Next to the video, in the same folder, it writes <folder>-cover.jpg: the frame at `cover` (default: the start
  * of the cut) with every overlay's still on top, full brightness, in SDR.
  */
 
 export const dynamic = "force-dynamic";
 
-const DIR = path.join(process.cwd(), "sober-performance-vid");
+const ROOT = path.join(process.cwd(), "sober-performance-vid");
+const DIR = path.join(ROOT, "clips");  // the originals
 const OUT = 1080;  // short side of the output
 const RATIOS: Record<string, number> = { "4x5": 4 / 5, "3x4": 3 / 4, "1x1": 1, "9x16": 9 / 16 };
 
@@ -39,7 +41,7 @@ function run(cmd: string, args: string[]): Promise<string> {
   });
 }
 
-type Overlay = { png: string; until?: number; fps?: number; in?: string[]; out?: string[] };
+type Overlay = { png: string; cover?: string; until?: number; fps?: number; in?: string[]; out?: string[] };
 const isPng = (p: unknown) => typeof p === "string" && p.startsWith("data:image/png;base64,");
 
 export async function POST(req: Request) {
@@ -50,7 +52,7 @@ export async function POST(req: Request) {
   // Only a file that is in the folder, by its exact name: no paths.
   if (!b || typeof b.file !== "string" || !readdirSync(DIR).includes(b.file) ||
       !(b.ratio in RATIOS || b.ratio === "full") || nums.some((n) => !(n >= 0 && n <= 1)) ||
-      overlays.length > 4 || overlays.some((o) => !isPng(o?.png) ||
+      overlays.length > 4 || overlays.some((o) => !isPng(o?.png) || (o.cover != null && !isPng(o.cover)) ||
         [o.in ?? [], o.out ?? []].some((q) => !Array.isArray(q) || q.length > 120 || !q.every(isPng))))
     return Response.json({ error: "Bad request" }, { status: 400 });
   const [x, y, w, h] = nums;
@@ -86,6 +88,7 @@ export async function POST(req: Request) {
     const until = Number(o.until) || 0, fps = Math.min(Math.max(Number(o.fps) || 30, 1), 60);
     const pin = o.in ?? [], pout = o.out ?? [];
     put(`o${i}.png`, o.png);
+    put(`c${i}.png`, o.cover ?? o.png);
     // Its parts, one input each: in frames, the still, out frames. Strung together below.
     const parts: string[] = [];
     const add = (args: string[]) => { inputs.push(...args); parts.push(`[${nIn++}:v]`); };
@@ -114,12 +117,15 @@ export async function POST(req: Request) {
 
   const start = Math.max(0, Number(b.start) || 0), end = Number(b.end) || 0;
   const coverAt = b.cover == null ? start : Math.max(0, Number(b.cover) || 0);
-  const edits = path.join(DIR, "edits");
+  const edits = path.join(ROOT, "edits", "exports");
   mkdirSync(edits, { recursive: true });
   const base = `${b.file.replace(/\.\w+$/, "")}-${b.ratio}${overlays.length ? "-fx" : ""}`;
-  let name = `${base}.mp4`;
-  for (let n = 2; existsSync(path.join(edits, name)); n++) name = `${base}-${n}.mp4`;
-  const cover = name.replace(/\.mp4$/, "-cover.jpg");
+  // One folder per export: edits/<base>/, then <base>-2/, <base>-3/ …; the video and its cover go inside.
+  let folder = base;
+  for (let n = 2; existsSync(path.join(edits, folder)); n++) folder = `${base}-${n}`;
+  mkdirSync(path.join(edits, folder));
+  const name = `${folder}/${folder}.mp4`;
+  const cover = `${folder}/${folder}-cover.jpg`;
 
   try {
     await run("ffmpeg", ["-v", "error", "-y",
@@ -132,12 +138,13 @@ export async function POST(req: Request) {
       (hdr ? ",format=yuv420p10le,colorspace=all=bt709:iall=bt2020:itrc=bt2020-10:format=yuv420p" : "") + ",format=rgb24[c0]";
     overlays.forEach((_, i) => { cg += `;[${i + 1}:v]scale=${outW}:${outH},format=rgba[s${i}];[c${i}][s${i}]overlay=0:0:format=rgb[c${i + 1}]`; });
     await run("ffmpeg", ["-v", "error", "-y", ...(coverAt ? ["-ss", String(coverAt)] : []), "-i", path.join(DIR, b.file),
-      ...overlays.flatMap((_, i) => ["-i", path.join(tmp, `o${i}.png`)]),
+      ...overlays.flatMap((_, i) => ["-i", path.join(tmp, `c${i}.png`)]),
       "-filter_complex", cg, "-map", `[c${overlays.length}]`, "-frames:v", "1", "-q:v", "2", path.join(edits, cover)]);
   } catch (e) {
+    rmSync(path.join(edits, folder), { recursive: true, force: true });  // no half-made export left behind
     return Response.json({ error: String((e as Error).message) }, { status: 500 });
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
-  return Response.json({ file: `edits/${name}`, cover: `edits/${cover}`, width: outW, height: outH });
+  return Response.json({ file: `edits/exports/${name}`, cover: `edits/exports/${cover}`, folder: `edits/exports/${folder}`, width: outW, height: outH });
 }

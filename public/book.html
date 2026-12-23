@@ -461,6 +461,67 @@
         margin: 0 0 0.7rem;
       }
 
+      /* ---------- your own notes on an act (this device only) ---------- */
+      .usernote {
+        margin: 0 0 0.9rem;
+        font-family: var(--sans);
+        font-size: 0.95rem;
+      }
+      .usernote .un-bar {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+      .usernote .un-text {
+        flex: 1;
+        min-width: 0;
+        white-space: pre-wrap;
+        line-height: 1.45;
+        color: var(--paper);
+      }
+      .usernote .un-empty {
+        color: var(--ash-dim);
+        font-size: 0.8rem;
+      }
+      .usernote .un-pen {
+        flex: none;
+        background: none;
+        border: 1px solid rgba(var(--fg-rgb), 0.22);
+        border-radius: 999px;
+        color: var(--ash-dim);
+        font: inherit;
+        font-size: 0.85rem;
+        line-height: 1;
+        padding: 0.25rem 0.5rem;
+        cursor: pointer;
+      }
+      .usernote .un-pen:hover {
+        color: var(--paper);
+        border-color: var(--ember);
+      }
+      .usernote.has-note {
+        border-left: 2px solid var(--amber);
+        padding-left: 0.7rem;
+      }
+      .usernote textarea {
+        width: 100%;
+        min-height: 5.5rem;
+        box-sizing: border-box;
+        resize: vertical;
+        font: inherit;
+        line-height: 1.45;
+        color: var(--paper);
+        background: rgba(var(--fg-rgb), 0.06);
+        border: 1px solid var(--ember);
+        border-radius: 3px;
+        padding: 0.5rem 0.6rem;
+      }
+      .usernote .un-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.4rem;
+      }
+
       .stage {
         position: fixed;
         inset: 0;
@@ -787,6 +848,53 @@
         color: var(--ember);
         font-size: 0.93rem;
         font-weight: 500;
+      }
+      .tune-btn {
+        font: inherit;
+        font-size: 0.85rem;
+        margin-left: 0.5rem;
+        padding: 0.25rem 0.8rem;
+        border: 1px solid var(--ember);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ember);
+        cursor: pointer;
+      }
+      .tune-btn.on {
+        background: var(--ember);
+        color: #111;
+      }
+      .tune-btn.spin {
+        background: #fff;
+        border-color: #fff;
+        color: #c00;
+        font-weight: 700;
+      }
+      .tune-ctl {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-left: 0.4rem;
+        vertical-align: middle;
+      }
+      .tune-ctl button {
+        font: inherit;
+        font-size: 0.85rem;
+        padding: 0.25rem 0.7rem;
+        border: 1px solid var(--ember);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ember);
+        cursor: pointer;
+      }
+      .tune-ctl input[type="range"] {
+        width: 9rem;
+        accent-color: var(--ember);
+      }
+      .tune-ctl .tune-t {
+        font-family: "DM Mono", monospace;
+        font-size: 0.8rem;
+        min-width: 2.6rem;
       }
       .gloss {
         color: var(--ash-dim);
@@ -2217,8 +2325,7 @@
                 </h3>
               </summary>
               <div class="char-body">
-                <span class="add-tag">Proposed</span>
-                <ul class="spec">
+                                <ul class="spec">
                   <li>
                     <b>Props</b> The box, a letter to Santa, a gift (wrapped
                     box, Dapo inside), fire staff
@@ -2230,67 +2337,86 @@
                 </ul>
                 <h4 class="choreo-h">Script</h4>
                 <p class="cue">[Comes out of the door, humming Jingle Bells]</p>
-                <p class="script add">
+                <p class="script">
                   Jingle box, jingle box, jingle all the way
                 </p>
-                <p class="script add">
+                <p class="script">
                   Oh what fun it is to be a cardboard box today, hey!
                 </p>
-                <p class="script add">
+                <p class="script">
                   Jingle box, jingle box, jingle all the way
                 </p>
-                <p class="script add">
+                <p class="script">
                   Oh what fun it is to ride in a recycled cardboard sleigh, hey!
                 </p>
                 <p class="cue">[Stops on upper stage]</p>
                 <p class="cue">[Takes out the letter to Santa Claus]</p>
-                <p class="script add">Dear Santa.</p>
-                <p class="script add">
+                <p class="script">Dear Santa.</p>
+                <p class="script">
                   I was a really good box this year. I stayed away from fire.
                   Mostly. I did not get recycled.
                 </p>
-                <p class="script add">For Christmas I would like three things.</p>
-                <p class="script add">
+                <p class="script">For Christmas I would like three things.</p>
+                <p class="script">
                   One. Duct tape. Two. An express overseas postage stamp. Three. A
                   forklift.
                 </p>
-                <p class="script add">
-                  Please deliver to the top of the stairs. Handle with care.
+                <p class="script">
+                  Please deliver to paradise circus.
                 </p>
-                <p class="script add">Your box.</p>
+                <p class="script">Your box.</p>
                 <p class="cue">[Reaches the top of the stairs]</p>
                 <p class="cue">[Safety helps him down, as always &mdash; carried]</p>
-                <p class="cue">[At the bottom. Takes out the gift. Shows it to the audience.]</p>
-                <p class="script add">Look what I got.</p>
-                <p class="cue">[Dapo is inside]</p>
-                <p class="script add">Cuteee!</p>
-                <p class="script add">It is even better than a forklift!</p>
+                <p class="cue">[At the bottom. DJ plays the Santa theme]</p>
+                <p class="cue">
+                  [Santa comes and gives Boxy the gift]
+                  <button type="button" class="tune-btn" data-tune="/audio/santa-gift.mp3">&#9654; Tune</button>
+                </p>
+                <p class="cue">[Takes out the gift. Shows it to the audience. Shakes the box]</p>
+                <p class="script">
+                  Look what I got, I dont think there&rsquo;s forklift inside.
+                </p>
+                <p class="cue">[Opens the box. Takes out duct tape, and some postage stamp. Each time: &ldquo;Yaay!&rdquo;]</p>
+                <p class="cue">[Takes out the Dapo]</p>
+                <p class="script">What&rsquo;s this?</p>
+                <p class="script">Oh Yay! This is Dapo! This is even better than forklift</p>
+                <p class="cue">[Spins Dapo. It ofc falls quick]</p>
+                <p class="script">Well I guess I need to practice a little bit more.</p>
+                <p class="cue">
+                  [Music starts. Safety starts lighting the staff straight away &mdash; about 50 s to light it]
+                  <button type="button" class="tune-btn" data-tune="/audio/fire-tune.mp3" data-drop="52" data-spin="40" data-from="0">&#9654; Tune</button>
+                </p>
                 <p class="script">
                   By yall know why you came here &mdash; You want to see me spin
-                  fire sticks. But I&rsquo;m just a little box.
+                  fire sticks.
                 </p>
-                <p class="script">Heh, just a box.</p>
+                <p class="script">
+                  I know i did it before, but I always get a little bit anxious.
+                  You know - I&rsquo;m just a little box, just a little box.
+                </p>
                 <p class="cue">[A friend in the crowd shouts &ldquo;You can do it!&rdquo;]</p>
-                <p class="script">They say I can do it!</p>
+                <p class="script">Cutee! You say I can do it so I think I can do it.</p>
+                <p class="script">DJ - crank up the tune</p>
+                <p class="cue">
+                  [Drop at 0:52 &mdash; that is when the staff starts
+                  spinning, about 40 s]
+                </p>
                 <p class="script">
                   Safety, you know what to do &mdash; take back the microphone
                   and bring me the fire staff!
                 </p>
                 <p class="cue">[Microphone taken]</p>
-                <p class="script">DJ, spin up some tunes</p>
                 <p class="cue">
                   [Fire safety brings a lit staff. Holds it with a hand through
                   a hole &mdash; spins fire.]
                 </p>
-                <p class="cue">[Goodbye music effect]</p>
                 <h4 class="choreo-h">Other lines for the letter</h4>
-                <span class="add-tag">Proposed</span>
-                <p class="script add">
+                                <p class="script">
                   Dear Santa, I was a really good box this year. For Christmas
                   I&rsquo;d like to get duct tape, an express overseas postage stamp,
                   and a forklift.
                 </p>
-                <p class="script add">
+                <p class="script">
                   P.S. I know you are real. I have seen your boxes.
                 </p>
               </div>
@@ -5972,6 +6098,108 @@
 
     <script>
       (function () {
+        // Tune button: starts quiet, builds to full volume at the drop,
+        // counts down to it, says SPIN at the drop, fades out after the spin.
+        // While playing, a small bar next to it: back 10 s, pause, and a
+        // slider to scrub, in case something goes wrong on stage.
+        var au = null, timer = null, btn = null, ctl = null;
+        function mmss(t) {
+          t = Math.max(0, Math.floor(t || 0));
+          return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2);
+        }
+        function makeCtl(b) {
+          var c = document.createElement("span");
+          c.className = "tune-ctl";
+          c.innerHTML = '<button type="button" data-k="back">&#8634; 10s</button>' +
+            '<button type="button" data-k="pause">&#10074;&#10074;</button>' +
+            '<input type="range" min="0" max="100" step="0.1" value="0">' +
+            '<span class="tune-t">0:00</span>';
+          b.after(c);
+          var range = c.querySelector("input");
+          range.addEventListener("input", function () {
+            if (au) au.currentTime = +range.value;
+          });
+          c.addEventListener("click", function (e) {
+            var k = e.target.closest("button");
+            if (!k || !au) return;
+            e.stopPropagation();
+            if (k.dataset.k === "back") au.currentTime = Math.max(0, au.currentTime - 10);
+            if (k.dataset.k === "pause") {
+              if (au.paused) au.play(); else au.pause();
+              k.innerHTML = au.paused ? "&#9654;" : "&#10074;&#10074;";
+            }
+          });
+          return c;
+        }
+        function syncCtl() {
+          if (!ctl || !au) return;
+          var r = ctl.querySelector("input");
+          if (au.duration) r.max = au.duration;
+          if (document.activeElement !== r) r.value = au.currentTime;
+          ctl.querySelector(".tune-t").textContent = mmss(au.currentTime);
+        }
+        // Load every tune as soon as the page opens, so Play starts at once.
+        var loaded = {};
+        function preload(src) {
+          if (!loaded[src]) {
+            var a = new Audio();
+            a.preload = "auto";
+            a.src = src;
+            a.load();
+            loaded[src] = a;
+          }
+          return loaded[src];
+        }
+        document.querySelectorAll(".tune-btn").forEach(function (x) { preload(x.dataset.tune); });
+        function stop() {
+          clearInterval(timer);
+          if (au) { au.pause(); au = null; }
+          if (btn) { btn.classList.remove("on", "spin"); btn.innerHTML = "&#9654; Tune"; btn = null; }
+          if (ctl) { ctl.remove(); ctl = null; }
+        }
+        document.addEventListener("click", function (e) {
+          var b = e.target.closest && e.target.closest(".tune-btn");
+          if (!b) return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (btn === b) { stop(); return; }
+          stop();
+          btn = b;
+          var plain = !b.dataset.drop;
+          var drop = +b.dataset.drop, spin = +b.dataset.spin, from = +b.dataset.from || 0;
+          au = preload(b.dataset.tune);
+          au.currentTime = from;
+          au.volume = plain ? 1 : 0.15;
+          au.play().catch(function () { b.textContent = "no sound file"; stop(); });
+          b.classList.add("on");
+          ctl = makeCtl(b);
+          timer = setInterval(function () {
+            if (!au) return;
+            syncCtl();
+            var t = au.currentTime;
+            if (plain) {
+              b.textContent = Math.max(0, Math.ceil(au.duration - t)) + "s \u25A0";
+              if (au.ended) stop();
+            } else if (t < drop) {
+              au.volume = Math.min(1, 0.15 + 0.85 * Math.max(0, (t - from) / (drop - from)));
+              b.classList.remove("spin");
+              b.textContent = "drop in " + Math.ceil(drop - t) + "s \u25A0";
+            } else if (t < drop + spin) {
+              au.volume = 1;
+              b.classList.add("spin");
+              b.textContent = "SPIN! " + Math.ceil(drop + spin - t) + "s \u25A0";
+            } else if (t < drop + spin + 4) {
+              au.volume = Math.max(0, (drop + spin + 4 - t) / 4);
+              b.classList.remove("spin");
+              b.textContent = "\u25A0";
+            } else stop();
+          }, 200);
+        }, true);
+      })();
+    </script>
+
+    <script>
+      (function () {
         document.querySelectorAll("[data-alt]").forEach(function (box) {
           var tabs = Array.prototype.slice.call(
             box.querySelectorAll('[role="tab"]'),
@@ -6127,6 +6355,86 @@
 
         targets.forEach(function (el) {
           io.observe(el);
+        });
+      })();
+    </script>
+
+    <script>
+      /* Free-form note on top of each act. Stays on this device (localStorage). */
+      (function () {
+        var KEY = "pc-notes-v1";
+        function load() {
+          try {
+            return JSON.parse(localStorage.getItem(KEY)) || {};
+          } catch (e) {
+            return {};
+          }
+        }
+        function save(all) {
+          try {
+            localStorage.setItem(KEY, JSON.stringify(all));
+          } catch (e) {}
+        }
+        document.querySelectorAll("details.char").forEach(function (d) {
+          var h = d.querySelector("summary h3");
+          var body = d.querySelector(".char-body");
+          if (!h || !body) return;
+          var key = h.firstChild ? h.firstChild.textContent.trim() : "";
+          if (!key) return;
+          var box = document.createElement("div");
+          box.className = "usernote";
+          body.insertBefore(box, body.firstChild);
+
+          function show() {
+            var txt = load()[key] || "";
+            box.className = "usernote" + (txt ? " has-note" : "");
+            box.innerHTML = "";
+            var bar = document.createElement("div");
+            bar.className = "un-bar";
+            var t = document.createElement("div");
+            t.className = "un-text" + (txt ? "" : " un-empty");
+            t.textContent = txt || "Add a note";
+            var pen = document.createElement("button");
+            pen.type = "button";
+            pen.className = "un-pen";
+            pen.title = "Edit note";
+            pen.setAttribute("aria-label", "Edit note");
+            pen.textContent = "\u270E";
+            pen.addEventListener("click", edit);
+            bar.appendChild(t);
+            bar.appendChild(pen);
+            box.appendChild(bar);
+          }
+          function edit() {
+            box.innerHTML = "";
+            var ta = document.createElement("textarea");
+            ta.value = load()[key] || "";
+            var act = document.createElement("div");
+            act.className = "un-actions";
+            var ok = document.createElement("button");
+            ok.type = "button";
+            ok.className = "un-pen";
+            ok.textContent = "Save";
+            var no = document.createElement("button");
+            no.type = "button";
+            no.className = "un-pen";
+            no.textContent = "Cancel";
+            ok.addEventListener("click", function () {
+              var all = load();
+              var v = ta.value.trim();
+              if (v) all[key] = ta.value;
+              else delete all[key];
+              save(all);
+              show();
+            });
+            no.addEventListener("click", show);
+            act.appendChild(ok);
+            act.appendChild(no);
+            box.appendChild(ta);
+            box.appendChild(act);
+            ta.focus();
+          }
+          show();
         });
       })();
     </script>
@@ -6573,7 +6881,7 @@
           /* performing: keep the lines, cues and lists; drop notes and the description */
           Array.prototype.forEach.call(
             clone.querySelectorAll(
-              ".perform-btn, .gloss, .add-tag, ul.spec, .note, .alt-body, .roster",
+              ".perform-btn, .gloss, .add-tag, ul.spec, .note, .usernote, .alt-body, .roster",
             ),
             function (x) {
               x.remove();

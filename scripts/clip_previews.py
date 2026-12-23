@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """Previews and list for the performance clips on the Instagram page (public/social.html).
 
-The videos live in sober-performance-vid/ on the laptop only (gitignored, never pushed).
-For every video there this makes previews/<file>.jpg (one frame, 480 px) and writes
-clips.json (when it was filmed, length, size), both inside that folder. The page reads them.
+The videos live in sober-performance-vid/clips/ on the laptop only (gitignored, never pushed).
+For every video there this makes data/previews/<file>.jpg (one frame, 480 px) and writes
+data/clips.json (when it was filmed, length, size), both in sober-performance-vid/. The page reads them.
+Exports of the crop tool go to edits/exports/; hand-made files sit in edits/other/.
 
 Run after adding or deleting clips:  python3 scripts/clip_previews.py   (needs ffmpeg)
 """
 import json, os, subprocess, sys
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sober-performance-vid')
-PREV = os.path.join(ROOT, 'previews')
+BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sober-performance-vid')
+ROOT = os.path.join(BASE, 'clips')
+DATA = os.path.join(BASE, 'data')
+PREV = os.path.join(DATA, 'previews')
 VIDEO = ('.mov', '.mp4', '.m4v')
 
 
@@ -39,7 +42,7 @@ def probe(path):
 
 def main():
     if not os.path.isdir(ROOT):
-        sys.exit('No sober-performance-vid/ folder.')
+        sys.exit('No sober-performance-vid/clips/ folder.')
     os.makedirs(PREV, exist_ok=True)
     clips = []
     for name in sorted(os.listdir(ROOT)):
@@ -63,9 +66,9 @@ def main():
         if j not in keep:
             os.remove(os.path.join(PREV, j))
     clips.sort(key=lambda c: c['recorded'])
-    with open(os.path.join(ROOT, 'clips.json'), 'w') as f:
+    with open(os.path.join(DATA, 'clips.json'), 'w') as f:
         json.dump(clips, f, indent=1)
-    print(len(clips), 'clips →', os.path.normpath(os.path.join(ROOT, 'clips.json')))
+    print(len(clips), 'clips →', os.path.normpath(os.path.join(DATA, 'clips.json')))
 
 
 if __name__ == '__main__':

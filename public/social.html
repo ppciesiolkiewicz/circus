@@ -165,6 +165,8 @@ body[data-page="plan"] nav.top a[data-page="research"], body[data-page="research
 /* Cover: the 3:4 the profile grid shows, dashed over the crop box; the cover JPG after export. */
 #cinema .box .gridg { position: absolute; border: 1px dashed rgba(255,255,255,.55); pointer-events: none; }
 #cinema .box .gridg[hidden] { display: none; }
+#cinema .box .safeg { position: absolute; left: 6%; right: 6%; top: 14%; bottom: 35%; border: 1px dotted rgba(255,200,90,.6); pointer-events: none; }
+#cinema .box .safeg[hidden] { display: none; }
 #cinema .panel .here { width: 100%; margin-top: 4px; font: .78rem var(--mono); background: #1a1a1a; color: var(--ink); border: 1px solid #3a3a3a; border-radius: 7px; padding: 7px 8px; cursor: pointer; }
 #cinema .panel .cwarn { margin: 6px 0 0; color: var(--gold); }
 #cinema .panel .cwarn:empty { display: none; }
@@ -176,6 +178,7 @@ body[data-page="plan"] nav.top a[data-page="research"], body[data-page="research
 #cinema .fdlg .reset { margin-top: 12px; font: .75rem var(--mono); background: none; color: var(--muted); border: 1px solid #3a3a3a; border-radius: 7px; padding: 6px 10px; cursor: pointer; }
 #cinema .panel .foot { padding: 12px 14px 14px; border-top: 1px solid #262626; }
 #cinema .panel .go { width: 100%; font: 600 .9rem var(--mono); background: var(--ember); border: 0; border-radius: 9px; color: #000; padding: 10px; cursor: pointer; }
+#cinema .panel .foot .reset { width: 100%; margin-top: 8px; font: .75rem var(--mono); background: none; color: var(--muted); border: 1px solid #3a3a3a; border-radius: 9px; padding: 8px; cursor: pointer; }
 #cinema .panel .st { display: block; margin-top: 7px; word-break: break-all; }
 #cinema .panel .st a { color: var(--ember); }
 @media (max-width: 760px) {
@@ -238,7 +241,7 @@ body.cinema { overflow: hidden; }
   <span class="lbl">Sound</span>Real show sound: <i>Sober</i> + the crowd. Add <i>Sober</i> from the Instagram music at volume 0–low, for the song label.
   <span class="lbl">Cover</span>Dragon staff frame, <span class="add">“SOBER · fire”</span> in the middle square.
   <div class="covers"><img class="cover" src="/social/post1-cover-text.jpg" alt="Cover: dragon staff frame with “SOBER · fire” in the middle square"><img class="cover" src="/social/post1-cover-square.jpg" alt="Cover: same, with a thin square frame around the middle square"><img class="cover" src="/social/post1-cover.jpg" alt="Cover: same frame, no text"><img class="cover" src="/social/post1-cover-caption.jpg" alt="Cover: square frame with “First time · two props” in the bottom line"><img class="cover" src="/social/post1-cover-caption-only.jpg" alt="Cover: square frame with “First time · two props” in the bottom line, no other text"></div>
-  <p class="muted add">Frame at 10 s of IMG_4825, AI upscaled, warm and vivid. “SOBER · fire” in Avenir Next Bold, soft fire glow, inside the middle square. Left: text only. Middle: thin square frame on the grid crop. Right: no text. Far right: caption frame, “First time · two props” in the bottom line, with and without “SOBER · fire” (<code>scripts/cover_caption.py</code>). Other versions and the graded video: <code>sober-performance-vid/edits/</code>, laptop only.</p>
+  <p class="muted add">Frame at 10 s of IMG_4825, AI upscaled, warm and vivid. “SOBER · fire” in Avenir Next Bold, soft fire glow, inside the middle square. Left: text only. Middle: thin square frame on the grid crop. Right: no text. Far right: caption frame, “First time · two props” in the bottom line, with and without “SOBER · fire” (<code>scripts/cover_caption.py</code>). Other versions and the graded video: <code>sober-performance-vid/edits/other/</code>, laptop only.</p>
   <p>Also: frame at 0:19.</p>
   <div class="covers"><img class="cover" src="/social/post1-cover-19-text.jpg" alt="Cover: frame at 19 s of IMG_4825 with “SOBER · fire” in the middle square"><img class="cover" src="/social/post1-cover-19-square.jpg" alt="Cover: same, with a thin square frame around the middle square"><img class="cover" src="/social/post1-cover-19.jpg" alt="Cover: frame at 19 s, no text"><img class="cover" src="/social/post1-cover-19-caption.jpg" alt="Cover: frame at 19 s, square frame with “First time · two props” in the bottom line"><img class="cover" src="/social/post1-cover-19-caption-only.jpg" alt="Cover: square frame with “First time · two props” in the bottom line, no other text"></div>
 <p class="add">More styles, same words, each based on something: 1 film title (indie film posters) · 2 old circus poster · 3 fire letters (fire festival posters) · 4 film still (wide window, subtitle) · 5 marker (flow-jam zines) · 6 outline (sports brands). Top row 0:10, bottom row 0:19. Made by <code>scripts/cover_styles.py</code>.</p>
@@ -247,9 +250,9 @@ body.cinema { overflow: hidden; }
 <p class="muted add">Same six styles with “First time · two props” instead of “SOBER · fire” (<code>python3 scripts/cover_styles.py out "First time" "two props"</code>). First row: frame at 10 s. Second row: frame at 19 s.</p>
 <div class="covers"><img class="cover" src="/social/post1-props-10-1-film.jpg" alt="Cover style 1, frame at 10 s: “First time · two props”. Film title: italic serif, small caps under (indie film posters)"><img class="cover" src="/social/post1-props-10-2-poster.jpg" alt="Cover style 2, frame at 10 s: “First time · two props”. Circus poster: tall caps, grain, dark edges (old circus posters)"><img class="cover" src="/social/post1-props-10-3-fire.jpg" alt="Cover style 3, frame at 10 s: “First time · two props”. Fire letters: flame-coloured caps with glow (fire festival posters)"><img class="cover" src="/social/post1-props-10-4-still.jpg" alt="Cover style 4, frame at 10 s: “First time · two props”. Film still: wide window on the action, subtitle under it (movie stills)"><img class="cover" src="/social/post1-props-10-5-marker.jpg" alt="Cover style 5, frame at 10 s: “First time · two props”. Marker: hand-written, tilted (flow-jam zines)"><img class="cover" src="/social/post1-props-10-6-outline.jpg" alt="Cover style 6, frame at 10 s: “First time · two props”. Outline: tall caps, only the line (sports brands)"></div>
 <div class="covers"><img class="cover" src="/social/post1-props-19-1-film.jpg" alt="Cover style 1, frame at 19 s: “First time · two props”. Film title: italic serif, small caps under (indie film posters)"><img class="cover" src="/social/post1-props-19-2-poster.jpg" alt="Cover style 2, frame at 19 s: “First time · two props”. Circus poster: tall caps, grain, dark edges (old circus posters)"><img class="cover" src="/social/post1-props-19-3-fire.jpg" alt="Cover style 3, frame at 19 s: “First time · two props”. Fire letters: flame-coloured caps with glow (fire festival posters)"><img class="cover" src="/social/post1-props-19-4-still.jpg" alt="Cover style 4, frame at 19 s: “First time · two props”. Film still: wide window on the action, subtitle under it (movie stills)"><img class="cover" src="/social/post1-props-19-5-marker.jpg" alt="Cover style 5, frame at 19 s: “First time · two props”. Marker: hand-written, tilted (flow-jam zines)"><img class="cover" src="/social/post1-props-19-6-outline.jpg" alt="Cover style 6, frame at 19 s: “First time · two props”. Outline: tall caps, only the line (sports brands)"></div>
-<p class="muted add">“First time performing · with two props”, picture dimmed behind the text for contrast (<code>DIM=45 python3 scripts/cover_styles.py out "First time performing" "with two props"</code>). Rows 1–2: big line “First time performing”. Rows 3–4: big line “First time”. Each row: 0:10, then 0:19. <b>edit</b> opens it in the editor with focus: dim.</p>
-<div class="covers"><img class="cover" src="/social/post1-perf-a-10-1-film.jpg" alt="Cover style 1, frame at 10 s, dimmed: “First time performing · with two props”. Film title"><img class="cover" src="/social/post1-perf-a-10-2-poster.jpg" alt="Cover style 2, frame at 10 s, dimmed: “First time performing · with two props”. Circus poster"><img class="cover" src="/social/post1-perf-a-10-3-fire.jpg" alt="Cover style 3, frame at 10 s, dimmed: “First time performing · with two props”. Fire letters"><img class="cover" src="/social/post1-perf-a-10-4-still.jpg" alt="Cover style 4, frame at 10 s, dimmed: “First time performing · with two props”. Film still"><img class="cover" src="/social/post1-perf-a-10-5-marker.jpg" alt="Cover style 5, frame at 10 s, dimmed: “First time performing · with two props”. Marker"><img class="cover" src="/social/post1-perf-a-10-6-outline.jpg" alt="Cover style 6, frame at 10 s, dimmed: “First time performing · with two props”. Outline"></div>
-<div class="covers"><img class="cover" src="/social/post1-perf-a-19-1-film.jpg" alt="Cover style 1, frame at 19 s, dimmed: “First time performing · with two props”. Film title"><img class="cover" src="/social/post1-perf-a-19-2-poster.jpg" alt="Cover style 2, frame at 19 s, dimmed: “First time performing · with two props”. Circus poster"><img class="cover" src="/social/post1-perf-a-19-3-fire.jpg" alt="Cover style 3, frame at 19 s, dimmed: “First time performing · with two props”. Fire letters"><img class="cover" src="/social/post1-perf-a-19-4-still.jpg" alt="Cover style 4, frame at 19 s, dimmed: “First time performing · with two props”. Film still"><img class="cover" src="/social/post1-perf-a-19-5-marker.jpg" alt="Cover style 5, frame at 19 s, dimmed: “First time performing · with two props”. Marker"><img class="cover" src="/social/post1-perf-a-19-6-outline.jpg" alt="Cover style 6, frame at 19 s, dimmed: “First time performing · with two props”. Outline"></div>
+<p class="muted add">“First time · with two props”, picture dimmed behind the text for contrast (<code>DIM=45 python3 scripts/cover_styles.py out "First time" "with two props"</code>). Rows 1–2: big line “First time”, small “with two props”. Rows 3–4: big line “First time”. Each row: 0:10, then 0:19. <b>edit</b> opens it in the editor with focus: dim.</p>
+<div class="covers"><img class="cover" src="/social/post1-perf-a-10-1-film.jpg" alt="Cover style 1, frame at 10 s, dimmed: “First time · with two props”. Film title"><img class="cover" src="/social/post1-perf-a-10-2-poster.jpg" alt="Cover style 2, frame at 10 s, dimmed: “First time · with two props”. Circus poster"><img class="cover" src="/social/post1-perf-a-10-3-fire.jpg" alt="Cover style 3, frame at 10 s, dimmed: “First time · with two props”. Fire letters"><img class="cover" src="/social/post1-perf-a-10-4-still.jpg" alt="Cover style 4, frame at 10 s, dimmed: “First time · with two props”. Film still"><img class="cover" src="/social/post1-perf-a-10-5-marker.jpg" alt="Cover style 5, frame at 10 s, dimmed: “First time · with two props”. Marker"><img class="cover" src="/social/post1-perf-a-10-6-outline.jpg" alt="Cover style 6, frame at 10 s, dimmed: “First time · with two props”. Outline"></div>
+<div class="covers"><img class="cover" src="/social/post1-perf-a-19-1-film.jpg" alt="Cover style 1, frame at 19 s, dimmed: “First time · with two props”. Film title"><img class="cover" src="/social/post1-perf-a-19-2-poster.jpg" alt="Cover style 2, frame at 19 s, dimmed: “First time · with two props”. Circus poster"><img class="cover" src="/social/post1-perf-a-19-3-fire.jpg" alt="Cover style 3, frame at 19 s, dimmed: “First time · with two props”. Fire letters"><img class="cover" src="/social/post1-perf-a-19-4-still.jpg" alt="Cover style 4, frame at 19 s, dimmed: “First time · with two props”. Film still"><img class="cover" src="/social/post1-perf-a-19-5-marker.jpg" alt="Cover style 5, frame at 19 s, dimmed: “First time · with two props”. Marker"><img class="cover" src="/social/post1-perf-a-19-6-outline.jpg" alt="Cover style 6, frame at 19 s, dimmed: “First time · with two props”. Outline"></div>
 <div class="covers"><img class="cover" src="/social/post1-perf-b-10-1-film.jpg" alt="Cover style 1, frame at 10 s, dimmed: “First time · performing with two props”. Film title"><img class="cover" src="/social/post1-perf-b-10-2-poster.jpg" alt="Cover style 2, frame at 10 s, dimmed: “First time · performing with two props”. Circus poster"><img class="cover" src="/social/post1-perf-b-10-3-fire.jpg" alt="Cover style 3, frame at 10 s, dimmed: “First time · performing with two props”. Fire letters"><img class="cover" src="/social/post1-perf-b-10-4-still.jpg" alt="Cover style 4, frame at 10 s, dimmed: “First time · performing with two props”. Film still"><img class="cover" src="/social/post1-perf-b-10-5-marker.jpg" alt="Cover style 5, frame at 10 s, dimmed: “First time · performing with two props”. Marker"><img class="cover" src="/social/post1-perf-b-10-6-outline.jpg" alt="Cover style 6, frame at 10 s, dimmed: “First time · performing with two props”. Outline"></div>
 <div class="covers"><img class="cover" src="/social/post1-perf-b-19-1-film.jpg" alt="Cover style 1, frame at 19 s, dimmed: “First time · performing with two props”. Film title"><img class="cover" src="/social/post1-perf-b-19-2-poster.jpg" alt="Cover style 2, frame at 19 s, dimmed: “First time · performing with two props”. Circus poster"><img class="cover" src="/social/post1-perf-b-19-3-fire.jpg" alt="Cover style 3, frame at 19 s, dimmed: “First time · performing with two props”. Fire letters"><img class="cover" src="/social/post1-perf-b-19-4-still.jpg" alt="Cover style 4, frame at 19 s, dimmed: “First time · performing with two props”. Film still"><img class="cover" src="/social/post1-perf-b-19-5-marker.jpg" alt="Cover style 5, frame at 19 s, dimmed: “First time · performing with two props”. Marker"><img class="cover" src="/social/post1-perf-b-19-6-outline.jpg" alt="Cover style 6, frame at 19 s, dimmed: “First time · performing with two props”. Outline"></div>
   <span class="lbl" id="captions">Caption: pick one</span>
@@ -257,26 +260,26 @@ body.cinema { overflow: hidden; }
 <pre class="add">First time performing two props at the same time 🔥
 Last night at @paradise.circus, dragon staff and contact staff.
 
-🎵 Sober – @earlsaintclair
+🎵 Sober – Earl St. Clair
 #dragonstaff #contactstaff #fireperformer #paithailand</pre></div>
 <div class="card"><span class="tag">short</span> Closest to how you write now.
-<pre class="add">Last night at @paradise.circus. Dragon staff, contact staff 🔥
-🎵 Sober – @earlsaintclair
+<pre class="add">First time with two props, last night at @paradise.circus. Dragon staff, contact staff 🔥
+🎵 Sober – Earl St. Clair
 Thursday and Sunday, 8:30pm, Pai.
 
-#dragonstaff #contactstaff #fireperformer #paithailand</pre></div>
+#dragonstaff #circus #fireperformer #paradisecircus #paithailand</pre></div>
 <div class="card"><span class="tag">question</span> Gets comments.
 <pre class="add">Dragon staff or contact staff: which one should I do more of?
 Listen to the crowd at the end 🔥
 
-🎵 Sober – @earlsaintclair
+🎵 Sober – Earl St. Clair
 Paradise Circus, Pai 🎪
 #dragonstaff #contactstaff #flowarts #firespinning</pre></div>
 <div class="card"><span class="tag">honest</span> Behind the scenes, sounds most like a person.
 <pre class="add">Six months ago I could not roll a contact staff. Last night, on fire, in front of people, and they screamed.
 Still drop sometimes. Not in this video 😅
 
-🎵 Sober – @earlsaintclair
+🎵 Sober – Earl St. Clair
 #contactstaff #dragonstaff #fireperformer #pai</pre>
 <small>Only if it's true. Change the months.</small></div>
 <p>I'd start with the <b>first time</b> one: your friends will cheer for a first, and that brings comments without asking for them. Keep the <b>question</b> one for a later post, when more strangers follow.</p>
@@ -289,7 +292,7 @@ Still drop sometimes. Not in this video 😅
   <li><b>Keep it dark.</b> Don't make it brighter: black around the fire is what looks good. Use a little more contrast if anything.</li>
   <li><b>Sound: keep the real sound from the show.</b> The crowd reacts strongly, and that is proof on the clip that the act works: <i>Sober</i> (Earl St. Clair) plus people shouting. Don't put another track on top. Also add <i>Sober</i> from the Instagram music and set its start to match the act, then open the volume controls: original sound up, music low or at 0. The reel then shows “Sober · Earl St. Clair” under your name, which credits him and links to the song, and the crowd stays. Name the song in the caption too.</li>
   <li><b>One line of text on screen, or none.</b> E.g. <span class="add">“first time with 2 props”</span> or <span class="add">“last night at Paradise Circus”</span>. The fire is the hook; your followers are friends, so don’t push it.</li>
-  <li><b>Tag people:</b> the venue (@paradise.circus, @paradise.spotlight), whoever filmed it, and Earl St. Clair for <i>Sober</i> (<span class="add">@earlsaintclair</span>). Send a <b>Collab</b> invite to @paradise.circus, so the reel shows on their page too.</li>
+  <li><b>Tag people:</b> the venue (@paradise.circus, @paradise.spotlight), whoever filmed it. Don’t tag Earl St. Clair: the Instagram music label already credits <i>Sober</i>. Send a <b>Collab</b> invite to @paradise.circus, so the reel shows on their page too.</li>
   <li><b>Cover: yes, but light.</b> A real frame with the biggest fire shape (dragon staff open wide is best), plus 2–3 words in one font, e.g. <span class="add">“SOBER · fire”</span>. Keep the text in the middle square: the grid cuts the top and bottom. No heavy design: in the feed the video plays, so the cover mostly matters on your profile. Use the same style on every cover and your grid looks like one show.</li>
   <li><b>Collab, not Trial Reel.</b> A Trial Reel (shown to non-followers first) can’t be a Collab, so you choose one. Here the Collab with @paradise.circus is worth more. Keep Trial Reels for posts without a partner, like the looper.</li>
 </ol>
@@ -329,7 +332,7 @@ How many drops do you think it took? 😅
 <div class="clips" id="clips-list"></div>
 <div class="card" id="clips-del" hidden></div>
 <div id="cinema" hidden><div class="work"><div class="view">
-  <div class="stage"><video playsinline controls></video><div class="box" title="Drag to move · wheel to zoom"><canvas class="fx"></canvas><canvas class="tx"></canvas><div class="gridg" hidden></div></div></div>
+  <div class="stage"><video playsinline controls></video><div class="box" title="Drag to move · wheel to zoom"><canvas class="fx"></canvas><canvas class="tx"></canvas><div class="gridg" hidden></div><div class="safeg" hidden></div></div></div>
   <div class="transport"><button data-c="restart" title="Back to the start of the cut (keeps playing if playing)">⏮</button><button data-c="back" title="One frame back (,)">‹</button><button data-c="play" title="Play / pause (space)">▶</button><button data-c="fwd" title="One frame on (.)">›</button><span class="tm"></span></div>
   <div class="trim" title="Drag the orange ends to trim · tap to jump"><div class="sel"></div><div class="txt"></div><div class="h" data-h="start"></div><div class="h" data-h="end"></div><div class="cvr" title="Cover frame"></div><div class="ph"></div></div>
   </div>
@@ -345,7 +348,8 @@ How many drops do you think it took? 😅
       <div class="row"><span>font</span><select class="font" title="Font"></select></div>
       <div class="row"><span>size</span><input type="range" class="size" min="24" max="320" step="2"></div>
       <div class="row"><span>colour</span><span class="cols"></span></div>
-      <div class="row"><span>look</span><div class="seg eff"><button data-v="glow">glow</button><button data-v="shadow">shadow</button><button data-v="box">box</button><button data-v="plain">plain</button><button data-v="fire" title="Flame colours, yellow to red, with a glow">fire</button><button data-v="outline" title="Only the outline of the letters">outline</button><button data-v="hard" title="Hard dark shadow, like a printed poster">block</button></div></div></section>
+      <div class="row"><span>look</span><div class="seg eff"><button data-v="glow">glow</button><button data-v="shadow">shadow</button><button data-v="box">box</button><button data-v="plain">plain</button><button data-v="fire" title="Flame colours, yellow to red, with a glow">fire</button><button data-v="outline" title="Only the outline of the letters">outline</button><button data-v="hard" title="Hard dark shadow, like a printed poster">block</button></div></div>
+      <div class="row"><span>underline</span><div class="seg ul" title="A marker stroke under line 1, in line 2&rsquo;s colour"><button data-v="0">off</button><button data-v="1">marker</button></div></div></section>
     <section><h4>Text timing</h4>
       <div class="row tm"><span>on for</span><input type="range" class="untilr" min="0.5" max="10" step="0.1" title="Seconds the text stays"><output class="untilv"></output><div class="seg until"><button data-v="0" title="The whole cut">all</button></div></div>
       <div class="row"><span>in</span><select class="ain" title="How the text comes in"></select></div>
@@ -360,7 +364,7 @@ How many drops do you think it took? 😅
       <button class="fstyle" data-fd="open" title="Frame style and settings">style: …</button></section>
     <section><h4>Cover</h4>
       <div class="row"><span>open on</span><div class="seg copen" title="On: the video starts with the text and frame already there (no in animation). The cover JPG is the frame picked with select frame."><button data-v="1">cover</button><button data-v="0">animation</button></div></div>
-      <div class="row"><span>grid</span><div class="seg cgrid" title="Dashed line: the 3:4 the profile grid shows. Keep the text inside it."><button data-v="1">show</button><button data-v="0">hide</button></div></div>
+      <div class="row"><span>grid</span><div class="seg cgrid" title="Dashed line: the 3:4 the profile grid shows. Dotted line (9:16): the part Instagram's name, caption and buttons leave clear. Keep the text inside both."><button data-v="1">show</button><button data-v="0">hide</button></div></div>
       <button class="here" data-c="cover" title="This frame becomes the cover (Export saves it as the cover JPG). The cut stays as it is.">select frame</button>
       <p class="cwarn"></p></section>
   </div>
@@ -381,7 +385,7 @@ How many drops do you think it took? 😅
       <button class="reset" data-fd="reset">reset frame</button>
       <button class="reset" data-fd="copy" title="Copy the frame settings, to paste to Claude Code">copy config</button>
     </div>
-  </div><div class="foot"><button class="go" data-c="export" title="Save to sober-performance-vid/edits/">Export</button><span class="st"></span></div></aside></div>
+  </div><div class="foot"><button class="go" data-c="export" title="Save to sober-performance-vid/edits/exports/">Export</button><button class="reset" data-c="photos" title="Open this clip in macOS Photos (laptop only)">Open in Photos</button><span class="st"></span></div></aside></div>
   <div class="bar"><button data-a="prev" title="Previous (←)">←</button><button data-a="next" title="Next (→)">→</button>
   <span class="t"></span><button data-a="crop" title="Edit for Instagram (C)">edit</button><button data-a="del" title="Mark to delete">✕ delete</button><button data-a="fs" title="Full screen (F)">⛶</button><button data-a="close" title="Close (Esc)">Close</button></div></div>
 
@@ -488,7 +492,7 @@ Paradise Circus, Pai, Thursday and Sunday 8:30pm.
 // Clips: performance videos, grouped by performance. The videos stay on the laptop in
 // sober-performance-vid/ (5 GB, gitignored, never pushed); public/sober-performance-vid is a
 // symlink to it, so `npm run dev` serves them. `python3 scripts/clip_previews.py` makes
-// previews/ and clips.json there. On the live site they are missing: the page says so.
+// data/previews/ and data/clips.json there (originals in clips/, exports in edits/exports/). On the live site they are missing: the page says so.
 // One entry per performance; files in the folder but in no performance show under "Not sorted".
 const PERFORMANCES = [
   { title: "Sober · Paradise Circus show", when: "Sun 20 Dec, night",
@@ -508,7 +512,7 @@ const CLIP_DIR = "/sober-performance-vid/";
   const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   const mmss = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
   let meta = null;
-  try { const r = await fetch(CLIP_DIR + "clips.json", { cache: "no-store" }); if (r.ok) meta = await r.json(); } catch {}
+  try { const r = await fetch(CLIP_DIR + "data/clips.json", { cache: "no-store" }); if (r.ok) meta = await r.json(); } catch {}
   const here = !!meta;
   const byFile = Object.fromEntries((meta || []).map(c => [c.file, c]));
   const groups = PERFORMANCES.map(p => ({ ...p, files: here ? p.files.filter(f => byFile[f]) : p.files }));
@@ -519,7 +523,7 @@ const CLIP_DIR = "/sober-performance-vid/";
   }
   list.classList.toggle("off", !here);
   note.textContent = here
-    ? "Tap a square to play it. In the big view, edit opens the editor: Instagram shape (4:5, 3:4, 1:1, 9:16 or full), trim (drag the orange ends), hook text with how long it stays and how it comes in and goes out, and frame; Export saves it to edits/. ✕ marks a clip to delete (saved in this browser). Only on this laptop: not pushed, not on the live site."
+    ? "Tap a square to play it. In the big view, edit opens the editor: Instagram shape (4:5, 3:4, 1:1, 9:16 or full), trim (drag the orange ends), hook text with how long it stays and how it comes in and goes out, and frame; Export saves it to edits/exports/. ✕ marks a clip to delete (saved in this browser). Only on this laptop: not pushed, not on the live site."
     : "The videos are only on Pio’s laptop (sober-performance-vid/, not pushed). Open this page from npm run dev to watch them.";
   list.innerHTML = groups.map(g => {
     const cs = g.files.map(f => byFile[f] || { file: f });
@@ -527,7 +531,7 @@ const CLIP_DIR = "/sober-performance-vid/";
     const sub = [g.when, `${cs.length} clips`, here && `${Math.round(secs / 60)} min`, here && `${(mb / 1024).toFixed(1)} GB`].filter(Boolean).join(" · ");
     return `<div class="perf"><h3>${esc(g.title)}</h3><div class="sub">${esc(sub)}</div><div class="tiles">` +
       cs.map(c => `<div class="tile${del.has(c.file) ? " del" : ""}" data-f="${esc(c.file)}"` +
-        (here ? ` style="background-image:url('${CLIP_DIR}previews/${encodeURIComponent(c.file)}.jpg')"` : "") +
+        (here ? ` style="background-image:url('${CLIP_DIR}data/previews/${encodeURIComponent(c.file)}.jpg')"` : "") +
         `><span class="nm">${esc(c.file.replace(/\.\w+$/, ""))}</span>` +
         (c.seconds != null ? `<span class="len">${mmss(c.seconds)}</span>` : "") +
         `<button class="x" title="Mark to delete">✕</button></div>`).join("") + `</div></div>`;
@@ -575,7 +579,7 @@ const CLIP_DIR = "/sober-performance-vid/";
   const show = i => {
     at = (i + order.length) % order.length;
     const { f, g } = order[at];
-    cv.src = CLIP_DIR + encodeURIComponent(f); cv.play().catch(() => {});
+    cv.src = CLIP_DIR + "clips/" + encodeURIComponent(f); cv.play().catch(() => {});
     ct.textContent = `${g} · ${f.replace(/\.\w+$/, "")} · ${at + 1}/${order.length}`;
     cdel.classList.toggle("on", del.has(f));
     cst.textContent = ""; drawCrop(); if (cropOn) showLook();
@@ -656,7 +660,7 @@ const CLIP_DIR = "/sober-performance-vid/";
   }, true);  // capture: the video's own controls can't swallow the keys
 
   // Editor: an Instagram frame over the clip, trim, hook text and frame. Export asks the dev
-  // server (app/api/clip-crop) to run ffmpeg: the file lands in sober-performance-vid/edits/.
+  // server (app/api/clip-crop) to run ffmpeg: the file lands in sober-performance-vid/edits/exports/.
   // Each clip's frame, trim and text are saved in localStorage pc-social-crops.
   const box = cin.querySelector(".box"), panel = cin.querySelector(".panel"), zoom = panel.querySelector(".zoom"),
         ctm = cin.querySelector(".transport .tm"), cst = panel.querySelector(".st"),
@@ -668,6 +672,9 @@ const CLIP_DIR = "/sober-performance-vid/";
   const crop = () => crops[order[at].f] ||= { ratio: "4x5", zoom: 1, cx: .5, cy: .5, start: 0, end: 0 };
   const sec = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
   const coverT = c => c.cover ?? c.start;  // the cover frame (seconds in the clip); unset: the start of the cut
+  // Where the text sits on the cover: cty, ctx (unset: where it is in the video). Drag the text
+  // while paused on the cover frame to set them.
+  const atCover = c => ({ ...c, ty: c.cty ?? c.ty, tx: c.ctx ?? c.tx });
   const cutLen = c => Math.max(0, (c.end || cv.duration || 0) - c.start);
   // The frame as fractions of the picture, kept inside it (its centre moves back in if needed).
   const frame = c => {
@@ -700,12 +707,30 @@ const CLIP_DIR = "/sober-performance-vid/";
     if (a === "restart") cv.currentTime = crop().start;  // play state is kept
     if (a === "back" || a === "fwd") { cv.pause(); cv.currentTime = Math.max(0, cv.currentTime + (a === "back" ? -1 : 1) / 30); }
     if (a === "export") exportCrop();
+    if (a === "photos") openInPhotos("clips/" + order[at].f);
     if (a === "cover" && cv.duration) {  // this frame is the cover; the cut is not touched
       const c = crop(); cv.pause();
       c.cover = Math.round(cv.currentTime * 30) / 30;
       cv.currentTime = c.cover; saveCrops(); drawTrim();
     }
   }
+  async function openInPhotos(file) {
+    cst.textContent = "Opening in Photos…";
+    try {
+      const r = await fetch("/api/clip-open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file }) });
+      const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+      cst.textContent = j.ok ? "Opened in Photos" : `Failed: ${j.error || ""}`;
+    } catch (e) { cst.textContent = "Failed: is npm run dev running?"; }
+  }
+  window.openInPhotos = openInPhotos;
+  async function openFolder(folder) {
+    try {
+      const r = await fetch("/api/clip-open", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ folder }) });
+      const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+      if (!j.ok) cst.textContent = `Failed: ${j.error || ""}`;
+    } catch (e) { cst.textContent = "Failed: is npm run dev running?"; }
+  }
+  window.openFolder = openFolder;
   async function exportCrop() {
     const f = order[at].f, c = crop(), fr = frame(c); if (!fr) return;
     cst.textContent = "Exporting…";
@@ -715,7 +740,8 @@ const CLIP_DIR = "/sober-performance-vid/";
       const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
       if (order[at].f !== f) return;
       const url = p => CLIP_DIR + p.split("/").map(encodeURIComponent).join("/");
-      cst.innerHTML = j.file ? `Saved <a href="${url(j.file)}" target="_blank">${esc(j.file)}</a>` +
+      cst.innerHTML = j.file ? `Saved <a href="${url(j.file)}" target="_blank">${esc(j.file)}</a> · <a href="#" onclick="openInPhotos(${esc(JSON.stringify(j.file))});return false">open in Photos</a>` +
+        (j.folder ? ` · <a href="#" onclick="openFolder(${esc(JSON.stringify(j.folder))});return false">open folder</a>` : "") +
         (j.cover ? `<br>cover <a href="${url(j.cover)}" target="_blank">${esc(j.cover.split("/").pop())}</a><a href="${url(j.cover)}" target="_blank"><img src="${url(j.cover)}?${Date.now()}" alt="Cover"></a>` : "")
                              : `Failed: ${esc(j.error || "")}`;
     } catch (e) { cst.textContent = "Failed: is npm run dev running?"; }
@@ -740,11 +766,13 @@ const CLIP_DIR = "/sober-performance-vid/";
     box.setPointerCapture(e.pointerId);
     let move;
     if (onText(e)) {
-      const r = box.getBoundingClientRect(), tx = c.tx ?? .5, ty = c.ty ?? .32, cl = v => Math.min(.98, Math.max(.02, v));
+      // Paused on the cover frame: this moves the cover's text (cty, ctx), not the video's.
+      const oc = cv.paused && Math.abs(cv.currentTime - coverT(c)) < .02, [kx, ky] = oc ? ["ctx", "cty"] : ["tx", "ty"];
+      const r = box.getBoundingClientRect(), q = oc ? atCover(c) : c, tx = q.tx ?? .5, ty = q.ty ?? .32, cl = v => Math.min(.98, Math.max(.02, v));
       textDrag = true; box.classList.add("textdrag");
       move = m => {
         let x = cl(tx + (m.clientX - x0) / r.width); if (Math.abs(x - .5) < .02) x = .5;
-        c.tx = x; c.ty = cl(ty + (m.clientY - y0) / r.height); drawFx();
+        c[kx] = x; c[ky] = cl(ty + (m.clientY - y0) / r.height); drawFx();
       };
     } else move = m => { c.cx = cx + (m.clientX - x0) / p.w; c.cy = cy + (m.clientY - y0) / p.h; drawCrop(); };
     const up = () => { textDrag = false; box.classList.remove("textdrag"); box.removeEventListener("pointermove", move); box.removeEventListener("pointerup", up); saveCrops(); };
@@ -769,10 +797,10 @@ const CLIP_DIR = "/sober-performance-vid/";
       if (tm !== tmTxt) ctm.textContent = tmTxt = tm;
       const st = (c.text || "").trim() ? (textDrag || onCover ? SOLID : textAt(c, cv.currentTime - c.start)) : null,
             as = !attnOn(c) ? null : textDrag || onCover ? { p: 1, a: 1 } : attnAt(c, cv.currentTime - c.start),
-            key = fxKey + JSON.stringify([st, as]);
+            key = fxKey + JSON.stringify([st, as, onCover]);
       if (key !== txKey) {
-        txKey = key; const g = tx.getContext("2d"); paintText(g, tx.width, tx.height, c, st);
-        if (as) { g.save(); g.globalCompositeOperation = "destination-over"; drawAttn(g, tx.width, tx.height, c, as); g.restore(); }
+        txKey = key; const g = tx.getContext("2d"), cc = onCover ? atCover(c) : c; paintText(g, tx.width, tx.height, cc, st);
+        if (as) { g.save(); g.globalCompositeOperation = "destination-over"; drawAttn(g, tx.width, tx.height, cc, as); g.restore(); }
       }
       const fa = String(onCover ? 1 : frameAt(c, cv.currentTime - c.start));
       if (fx.style.opacity !== fa) fx.style.opacity = fa;
@@ -844,10 +872,10 @@ const CLIP_DIR = "/sober-performance-vid/";
     poster:  { font: "bebas", size: 300, color: "#fff3e2", eff: "hard", tilt: 0, ls: .02, sub: { font: "playfair", scale: .21, ls: 0, color: "#f2c46d" }, frame: "vignette", fon: 1, ftime: "all" },
     fire:    { font: "anton", size: 230, color: "#fff3e2", eff: "fire", tilt: 0, ls: .02, sub: { font: "montserrat", scale: .17, ls: .5, color: "#ffd9a0" } },
     still:   { font: "spacemono", size: 40, color: "#ffffff", eff: "plain", tilt: 0, ls: .45, sub: null, frame: "still", fon: 1, ftime: "all" },
-    marker:  { font: "marker", size: 190, color: "#fff3e2", eff: "shadow", tilt: -6, ls: 0, sub: { font: "marker", scale: .58, ls: 0, color: "#ff8a3d" } },
+    marker:  { font: "marker", size: 190, color: "#fff3e2", eff: "shadow", tilt: -6, ls: 0, ul: 1, sub: { font: "marker", scale: .58, ls: 0, color: "#ff8a3d" } },
     outline: { font: "anton", size: 260, color: "#fff3e2", eff: "outline", tilt: 0, ls: .04, sub: { font: "unbounded", scale: .21, ls: 0, color: "#f2c46d" } },
   };
-  const LOOK0 = { font: "avenir", size: 96, color: COLS[0], eff: "glow", until: 0, ain: "fade", aout: "fade", adin: .6, adout: .6, sub: null, tilt: 0, ls: 0, tstyle: "cover", copen: 1, cgrid: 1, attn: "none", attd: 1 };
+  const LOOK0 = { font: "avenir", size: 96, color: COLS[0], eff: "glow", until: 0, ain: "fade", aout: "fade", adin: .6, adout: .6, sub: null, tilt: 0, ls: 0, tstyle: "cover", copen: 1, cgrid: 1, attn: "none", attd: 1, ul: 0 };
   // One speed for in and out (adur) became two (adin, adout); old saved looks and demos still read.
   const splitDur = o => { if (o && o.adur != null) { o.adin ??= o.adur; o.adout ??= o.adur; delete o.adur; } return o; };
   const look = Object.assign({}, LOOK0, FRAME0, splitDur(JSON.parse(localStorage.getItem("pc-social-look") || "{}")));
@@ -860,7 +888,7 @@ const CLIP_DIR = "/sober-performance-vid/";
         fFcols = fdlg.querySelector(".fcols"), fStyleBtn = panel.querySelector(".fstyle"),
         fRanges = ["fsz", "fw", "flen", "fa"].map(k => [fdlg.querySelector("." + k), k]), fText = fdlg.querySelector(".ftext"),
         fIn = panel.querySelector(".ain"), fOut = panel.querySelector(".aout"),
-        gridg = box.querySelector(".gridg"), cwarn = panel.querySelector(".cwarn");
+        gridg = box.querySelector(".gridg"), safeg = box.querySelector(".safeg"), cwarn = panel.querySelector(".cwarn");
   fFont.innerHTML = FONTS.map(f => `<option value="${f.id}">${f.name}</option>`).join("");
   fCols.innerHTML = COLS.map(c => `<button data-col="${c}" style="background:${c}" title="${c}"></button>`).join("");
   fFcols.innerHTML = `<button class="astext" data-fcol="text" title="Same colour as the hook text">as text</button>` +
@@ -1068,6 +1096,20 @@ const CLIP_DIR = "/sober-performance-vid/";
         g.beginPath(); g.roundRect(left[i] - p * .3, ys[i] - lh[i] / 2, bw + p * .6, lh[i], p * .18); g.fill();
       });
     }
+    // Marker underline (ul): one hand-drawn stroke under line 1, in line 2's colour, thick in the
+    // middle and thin at the ends; it grows with the letters when they type on.
+    if (+look.ul && shown[0]) {
+      const q = S[0], p = q.px, part = shown[0].length / lines[0].length, x0 = left[0] - p * .08,
+            x1 = x0 + (w[0] + p * .2) * part, y = ys[0] + p * .5, th = p * .085, bow = p * .05;
+      g.save(); g.fillStyle = (sub && sub.color) || look.color;
+      g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 10 * k; g.shadowOffsetY = 2 * k;
+      g.beginPath(); g.moveTo(x0, y + th * .1);
+      g.quadraticCurveTo((x0 + x1) / 2, y - bow - th / 2, x1, y - th * .25);  // top edge, rising a little to the right
+      g.quadraticCurveTo(x1 + th * .5, y + th * .05, x1 - th * .2, y + th * .3);
+      g.quadraticCurveTo((x0 + x1) / 2, y - bow + th, x0, y + th * .55);  // bottom edge
+      g.quadraticCurveTo(x0 - th * .4, y + th * .3, x0, y + th * .1);
+      g.fill(); g.restore();
+    }
     // fill: "flat" = the line's colour, "fire" = flame gradient on the big lines
     const put = (fill = "flat", stroke = false) => shown.forEach((l, i) => {
       if (!l) return;
@@ -1169,7 +1211,7 @@ const CLIP_DIR = "/sober-performance-vid/";
     g.clearRect(0, 0, W, H); if (!st || !st.a) return;
     const ty = c.ty ?? .32, tx = c.tx ?? .5;
     if (st.show < 1) { drawText(g, W, H, c.text, ty, Math.floor(st.show * hookLines(c.text).join("").length), tx); return; }
-    const key = JSON.stringify([W, H, c.text, ty, tx, look.font, look.size, look.color, look.eff, look.sub, look.tilt, look.ls]);
+    const key = JSON.stringify([W, H, c.text, ty, tx, look.font, look.size, look.color, look.eff, look.sub, look.tilt, look.ls, look.ul]);
     if (key !== stillKey) {
       still ||= document.createElement("canvas"); still.width = W; still.height = H;
       drawText(still.getContext("2d"), W, H, c.text, ty, Infinity, tx); stillKey = key;
@@ -1186,7 +1228,7 @@ const CLIP_DIR = "/sober-performance-vid/";
   function drawFx() {
     if (!cropOn || at < 0) return;
     const c = crop(), f = frame(c); if (!f) return;
-    const [W, H] = outSize(c, f), key = JSON.stringify([W, H, c.text, c.ty, c.tx, look, c.start, c.end]);
+    const [W, H] = outSize(c, f), key = JSON.stringify([W, H, c.text, c.ty, c.tx, c.cty, c.ctx, look, c.start, c.end]);
     if (key === fxKey) return; fxKey = key;  // dragging the box changes nothing drawn
     for (const k of [fx, tx]) if (k.width !== W || k.height !== H) { k.width = W; k.height = H; }
     const g = fx.getContext("2d"); g.clearRect(0, 0, W, H);
@@ -1199,7 +1241,12 @@ const CLIP_DIR = "/sober-performance-vid/";
     gridg.hidden = !+look.cgrid || (gw > .999 && gh > .999);
     Object.assign(gridg.style, { left: gx * 100 + "%", top: gy * 100 + "%", width: gw * 100 + "%", height: gh * 100 + "%" });
     const out = textBox && (textBox.x < gx - .005 || textBox.y < gy - .005 || textBox.x + textBox.w > gx + gw + .005 || textBox.y + textBox.h > gy + gh + .005);
-    cwarn.textContent = out ? "Text goes outside the grid 3:4: on your profile it gets cut." : "";
+    // Reels safe zone (9:16 only): Instagram's name/audio line covers the top 14%, caption and buttons the bottom 35%, ~6% at each side.
+    const tall = Math.abs(H / W - 16 / 9) < .02;
+    safeg.hidden = !+look.cgrid || !tall;
+    const unsafe = tall && textBox && (textBox.y < .14 || textBox.y + textBox.h > .65 || textBox.x < .06 || textBox.x + textBox.w > .94);
+    cwarn.textContent = [out ? "Text goes outside the grid 3:4: on your profile it gets cut." : "",
+                         unsafe ? "Text is under Instagram's buttons or caption: keep it between the dotted lines." : ""].filter(Boolean).join(" ");
     drawGal();
     drawTrim();
   }
@@ -1217,13 +1264,13 @@ const CLIP_DIR = "/sober-performance-vid/";
     }
     if (attnOn(c)) {  // between frame and text, as in the preview
       const T = attnTime(c), A = q => png(g => drawAttn(g, W, H, c, q));
-      out.push({ png: A({ p: 1, a: 1 }), until: T.u, fps: FPS,
+      out.push({ png: A({ p: 1, a: 1 }), cover: png(g => drawAttn(g, W, H, atCover(c), { p: 1, a: 1 })), until: T.u, fps: FPS,
                  in: Array.from({ length: T.na }, (_, i) => A({ p: i / T.na, a: 1 })),
                  out: Array.from({ length: T.nout }, (_, i) => A({ p: 1, a: 1 - i / T.nout })) });
     }
     if ((c.text || "").trim()) {
       const T = textTime(c), seq = (kind, dir, N) => Array.from({ length: N }, (_, i) => png(g => paintText(g, W, H, c, anim(kind, dir, i / N, i))));
-      out.push({ png: png(g => paintText(g, W, H, c, SOLID)), until: T.u, fps: FPS,
+      out.push({ png: png(g => paintText(g, W, H, c, SOLID)), cover: png(g => paintText(g, W, H, atCover(c), SOLID)), until: T.u, fps: FPS,
                  in: seq(look.ain, "in", T.nin), out: seq(look.aout, "out", T.nout) });
     }
     return out;
@@ -1249,7 +1296,7 @@ const CLIP_DIR = "/sober-performance-vid/";
     if (!isNaN(look.ftime)) ftimeR.value = look.ftime;
     ftimeV.textContent = isNaN(look.ftime) ? look.ftime : (+look.ftime).toFixed(1) + " s";
     attdR.value = look.attd; attdV.textContent = (+look.attd).toFixed(1) + " s"; attdR.disabled = look.attn === "none";
-    for (const k of ["tstyle", "eff", "until", "adin", "adout", "fon", "ffit", "fglow", "ftime", "copen", "cgrid", "attn"])
+    for (const k of ["tstyle", "eff", "until", "adin", "adout", "fon", "ffit", "fglow", "ftime", "copen", "cgrid", "attn", "ul"])
       panel.querySelectorAll(`.seg.${k} button`).forEach(b => b.classList.toggle("on", b.dataset.v == look[k]));
     fontReady().then(() => { fxKey = ""; drawFx(); });
   }
@@ -1285,11 +1332,11 @@ const CLIP_DIR = "/sober-performance-vid/";
       const T = TSTYLES[b.dataset.v], own = !["still", "vignette"].includes(look.frame);
       if (T.frame && own) look.pframe = { frame: look.frame, fon: look.fon, ftime: look.ftime };  // to bring back later
       if (!T.frame && !own) Object.assign(look, look.pframe || { frame: "ticks" });
-      Object.assign(look, structuredClone(T));
-      if (b.dataset.v === "still" && at >= 0) {  // the subtitle goes under the window
+      look.ul = 0; Object.assign(look, structuredClone(T));
+      if (b.dataset.v === "still" && at >= 0) {  // the subtitle goes above the window: under it is where Instagram's caption and buttons sit
         const c = crop(), f = frame(c);
         if (f) { const [W, H] = outSize(c, f), mn = Math.min(W, H) * look.fsz;
-                 c.ty = Math.min(.95, (H / 2 + mn / 1.85 / 2 + 60 * Math.min(W, H) / 1080) / H); c.tx = .5; saveCrops(); }
+                 c.ty = Math.max(.15, (H / 2 - mn / 1.85 / 2 - 60 * Math.min(W, H) / 1080) / H); c.tx = .5; saveCrops(); }
       }
     }
     if (seg && seg !== "shape") { const v = b.dataset.v; look[seg] = isNaN(v) ? v : +v; saveLook(); showLook(); }
@@ -1351,13 +1398,55 @@ const CLIP_DIR = "/sober-performance-vid/";
       p.title = "WCAG contrast ratio of the letters against what is behind them in the text box, on the first frame (dim included). 4.5+ good, 3–4.5 large text only, under 3 hard to read. Worst = against the brightest 10% behind (darkest, for dark text).";
     }).catch(() => { p.textContent = "contrast: n/a"; });
   }
+  // Hover a cover card: the clip plays from the start of the cut, muted, with the demo's text,
+  // frame and focus as the export will have them (laptop only: the videos are not deployed).
+  // The picture stays until the video really plays, so it never flashes black.
+  function hoverPlay(d, img) {
+    const fig = img.closest("figure"); fig.style.position = "relative";
+    let v = null, k = null, raf = 0;
+    const stop = () => { cancelAnimationFrame(raf); if (v) { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); k.remove(); } v = k = null; };
+    img.addEventListener("pointerenter", async () => {
+      stop();
+      const c = { ratio: "9x16", zoom: 1, cx: .5, cy: .5, start: 0, end: 0, ...d.crop }, L = demoLook(d);
+      const at = { position: "absolute", left: img.offsetLeft + "px", top: img.offsetTop + "px", width: img.offsetWidth + "px",
+                   height: img.offsetHeight + "px", borderRadius: "8px", pointerEvents: "none", opacity: 0 };
+      v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto";
+      Object.assign(v.style, at, { objectFit: "cover", objectPosition: `${c.cx * 100}% ${c.cy * 100}%`, background: "#000" });
+      k = document.createElement("canvas"); k.width = 540; k.height = 960; Object.assign(k.style, at);
+      fig.append(v, k);
+      const me = v, tk = document.createElement("canvas"); tk.width = k.width; tk.height = k.height;
+      await Promise.all(FONTS.map(F => document.fonts.load(css(F, 100), "Ag·")));
+      if (v !== me) return;  // left before the fonts came
+      me.addEventListener("error", stop);
+      me.addEventListener("loadedmetadata", () => { me.currentTime = c.start; me.play().catch(() => {}); }, { once: true });
+      me.addEventListener("playing", () => { if (v === me) v.style.opacity = k.style.opacity = 1; }, { once: true });
+      me.src = CLIP_DIR + "clips/" + encodeURIComponent(d.clip);
+      const draw = () => {
+        if (v !== me) return;
+        const end = c.end || me.duration;
+        if (me.duration && me.currentTime >= end - .01) me.currentTime = c.start;
+        if (me.duration) {
+          const cc = { ...c, end }, t = me.currentTime - c.start, W = k.width, H = k.height, g = k.getContext("2d");
+          const keep = structuredClone(look), box0 = textBox;  // draw with the demo's look, then put the editor's back
+          for (const q of Object.keys(look)) delete look[q]; Object.assign(look, L);
+          try {
+            g.clearRect(0, 0, W, H);
+            if (+look.fon) drawFrame(g, W, H, look, frameAt(cc, t));
+            drawAttn(g, W, H, cc, attnAt(cc, t));
+            if ((cc.text || "").trim()) { paintText(tk.getContext("2d"), W, H, cc, textAt(cc, t)); g.drawImage(tk, 0, 0); }
+          } finally { for (const q of Object.keys(look)) delete look[q]; Object.assign(look, keep); textBox = box0; stillKey = ""; }
+        }
+        raf = requestAnimationFrame(draw);
+      };
+      raf = requestAnimationFrame(draw);
+    });
+    img.addEventListener("pointerleave", stop);
+  }
   for (const img of document.querySelectorAll("figure.cv img.cover")) {
-    const d = DEMOS.find(x => x.img === img.getAttribute("src")); if (!d || !FIRST[d.clip]) continue;
-    const orig = img.src; let on = false;
-    img.title = "Hover: the same text on the video’s first frame";
-    img.addEventListener("pointerenter", async () => { on = true; const u = await onFirst(d); if (on && u) img.src = u.url; });
-    queueFirst(d, img);
-    img.addEventListener("pointerleave", () => { on = false; img.src = orig; });
+    const d = DEMOS.find(x => x.img === img.getAttribute("src")); if (!d) continue;
+    img.title = "Hover: the video plays with this text";
+    hoverPlay(d, img);
+    if (FIRST[d.clip]) queueFirst(d, img);
   }
   cv.addEventListener("play", () => cplay.textContent = "❚❚");
   cv.addEventListener("pause", () => cplay.textContent = "▶");
