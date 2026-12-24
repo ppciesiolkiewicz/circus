@@ -844,6 +844,21 @@
       .script strong {
         font-weight: 700;
       }
+      .cue.add {
+        color: var(--new);
+      }
+      .cue.music {
+        color: #6aa9e8;
+      }
+      .cue.safety {
+        color: #5fc28a;
+      }
+      :root[data-theme="light"] .cue.music {
+        color: #2a62a8;
+      }
+      :root[data-theme="light"] .cue.safety {
+        color: #23794a;
+      }
       .cue {
         color: var(--ember);
         font-size: 0.93rem;
@@ -2369,26 +2384,28 @@
                 </p>
                 <p class="script">Your box.</p>
                 <p class="cue">[Reaches the top of the stairs]</p>
-                <p class="cue">[Safety helps him down, as always &mdash; carried]</p>
-                <p class="cue">[At the bottom. DJ plays the Santa theme]</p>
+                <p class="cue safety">[Safety helps him down, as always &mdash; carried]</p>
+                <p class="cue music">[At the bottom. DJ plays the Santa theme]</p>
                 <p class="cue">
                   [Santa comes and gives Boxy the gift]
                   <button type="button" class="tune-btn" data-tune="/audio/santa-gift.mp3">&#9654; Tune</button>
                 </p>
-                <p class="cue">[Takes out the gift. Shows it to the audience. Shakes the box]</p>
-                <p class="script">
-                  Look what I got, I dont think there&rsquo;s forklift inside.
-                </p>
+                <p class="cue add">[Music runs about 1 minute. Santa and the elves step in around Boxy and circle him, no hands held. Slow whirl, all together, one way, then the other. Elves pass out into the crowd, wave people in, everybody turns. Music fades, circle opens, Santa steps back. Boxy is left holding the gift]</p>
+                <p class="cue">[Takes out the gift. Shows it to the audience]</p>
+                <p class="script">Look what I got</p>
+                <p class="cue">[Shakes the box]</p>
+                <p class="script">I dont think there&rsquo;s forklift inside.</p>
                 <p class="cue">[Opens the box. Takes out duct tape, and some postage stamp. Each time: &ldquo;Yaay!&rdquo;]</p>
                 <p class="cue">[Takes out the Dapo]</p>
                 <p class="script">What&rsquo;s this?</p>
-                <p class="script">Oh Yay! This is Dapo! This is even better than forklift</p>
+                <p class="script">Oh Yay! A Dapo! This is even better than forklift</p>
                 <p class="cue">[Spins Dapo. It ofc falls quick]</p>
                 <p class="script">Well I guess I need to practice a little bit more.</p>
-                <p class="cue">
-                  [Music starts. Safety starts lighting the staff straight away &mdash; about 50 s to light it]
+                <p class="cue music">
+                  [Music starts quiet and gets louder until the drop]
                   <button type="button" class="tune-btn" data-tune="/audio/fire-tune.mp3" data-drop="52" data-spin="40" data-from="0">&#9654; Tune</button>
                 </p>
+                <p class="cue safety">[Safety starts lighting the staff straight away &mdash; about 50 s to light it]</p>
                 <p class="script">
                   By yall know why you came here &mdash; You want to see me spin
                   fire sticks.
@@ -2399,16 +2416,16 @@
                 </p>
                 <p class="cue">[A friend in the crowd shouts &ldquo;You can do it!&rdquo;]</p>
                 <p class="script">Cutee! You say I can do it so I think I can do it.</p>
-                <p class="script">DJ - crank up the tune</p>
-                <p class="cue">
-                  [Drop at 0:52 &mdash; that is when the staff starts
-                  spinning, about 40 s]
-                </p>
                 <p class="script">
                   Safety, you know what to do &mdash; take back the microphone
                   and bring me the fire staff!
                 </p>
                 <p class="cue">[Microphone taken]</p>
+                <p class="script">DJ - crank up the tune</p>
+                <p class="cue">
+                  [Drop at 0:52 &mdash; that is when the staff starts
+                  spinning, about 40 s]
+                </p>
                 <p class="cue">
                   [Fire safety brings a lit staff. Holds it with a hand through
                   a hole &mdash; spins fire.]

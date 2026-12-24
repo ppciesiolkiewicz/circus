@@ -110,6 +110,9 @@ h1 {
   font-size: 1.15rem; line-height: 1.45;
 }
 .add { color: var(--gold); }
+.cue.add { color: var(--gold); }
+.cue.music { color: #2a62a8; }
+.cue.safety { color: #23794a; }
 
 /* Each cue is a short dialog: what Box says just before, then what
    Safety does. The speaker name says whose turn it is. */
@@ -139,8 +142,56 @@ h1 {
 .wrap p{margin:.55rem 0}
 .script{font-family:var(--display);font-size:1.15rem;line-height:1.45}
 .cue{color:var(--ember);font-size:.93rem;font-weight:500}
-.tune-btn{font:inherit;font-size:.85rem;margin-left:.5rem;padding:.25rem .8rem;border:1px solid var(--ember);border-radius:999px;background:transparent;color:var(--ember);cursor:pointer}
-.tune-btn.on{background:var(--ember);color:var(--paper)}
+      .tune-btn {
+  font: inherit;
+  font-size: 0.85rem;
+  margin-left: 0.5rem;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid var(--ember);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ember);
+  cursor: pointer;
+}
+.tune-btn.on {
+  background: var(--ember);
+  color: #111;
+}
+.tune-btn.spin {
+  background: #fff;
+  border-color: #fff;
+  color: #c00;
+  font-weight: 700;
+}
+.tune-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+}
+.tune-ctl button {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--ember);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ember);
+  cursor: pointer;
+}
+.tune-ctl input[type="range"] {
+  width: 9rem;
+  accent-color: var(--ember);
+}
+.tune-ctl .tune-t {
+  font-family: "DM Mono", monospace;
+  font-size: 0.8rem;
+  min-width: 2.6rem;
+}
+.legend{display:flex;flex-wrap:wrap;gap:.35rem 1.1rem;margin:1rem 0 0;padding:.65rem .9rem;background:var(--card);border:1px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:.45rem}
+.legend i{width:.7rem;height:.7rem;border-radius:50%;display:inline-block;background:currentColor}
 </style>
 </head>
 <body>
@@ -149,6 +200,13 @@ h1 {
     <p class="eyebrow"><a href="/">&larr; Menu</a> &middot; Mr Box &middot; Christmas</p>
     <h1>Jingle Box</h1>
     <p class="standfirst">The box writes to Santa. Wants a forklift. Gets a gift with Dapo in it, which is better.</p>
+    <div class="legend" aria-label="Colour key">
+      <span style="color:var(--ink,#f4ede0)"><i></i>Box&rsquo;s words</span>
+      <span style="color:var(--ember)"><i></i>Stage cue</span>
+      <span style="color:#2a62a8"><i></i>Music / DJ</span>
+      <span style="color:#23794a"><i></i>Safety</span>
+      <span style="color:var(--gold)"><i></i>Proposed</span>
+    </div>
   </header>
 
     <p class="cue">[Comes out of the door, humming Jingle Bells]</p>
@@ -184,26 +242,28 @@ h1 {
     </p>
     <p class="script">Your box.</p>
     <p class="cue">[Reaches the top of the stairs]</p>
-    <p class="cue">[Safety helps him down, as always &mdash; carried]</p>
-    <p class="cue">[At the bottom. DJ plays the Santa theme]</p>
+    <p class="cue safety">[Safety helps him down, as always &mdash; carried]</p>
+    <p class="cue music">[At the bottom. DJ plays the Santa theme]</p>
     <p class="cue">
     [Santa comes and gives Boxy the gift]
     <button type="button" class="tune-btn" data-tune="/audio/santa-gift.mp3">&#9654; Tune</button>
     </p>
-    <p class="cue">[Takes out the gift. Shows it to the audience. Shakes the box]</p>
-    <p class="script">
-    Look what I got, I dont think there&rsquo;s forklift inside.
-    </p>
+    <p class="cue add">[Music runs about 1 minute. Santa and the elves step in around Boxy and circle him, no hands held. Slow whirl, all together, one way, then the other. Elves pass out into the crowd, wave people in, everybody turns. Music fades, circle opens, Santa steps back. Boxy is left holding the gift]</p>
+    <p class="cue">[Takes out the gift. Shows it to the audience]</p>
+    <p class="script">Look what I got</p>
+    <p class="cue">[Shakes the box]</p>
+    <p class="script">I dont think there&rsquo;s forklift inside.</p>
     <p class="cue">[Opens the box. Takes out duct tape, and some postage stamp. Each time: &ldquo;Yaay!&rdquo;]</p>
     <p class="cue">[Takes out the Dapo]</p>
     <p class="script">What&rsquo;s this?</p>
-    <p class="script">Oh Yay! This is Dapo! This is even better than forklift</p>
+    <p class="script">Oh Yay! A Dapo! This is even better than forklift</p>
     <p class="cue">[Spins Dapo. It ofc falls quick]</p>
     <p class="script">Well I guess I need to practice a little bit more.</p>
-    <p class="cue">
-    [Music starts. Safety starts lighting the staff straight away &mdash; about 50 s to light it]
-    <button type="button" class="tune-btn" data-tune="/audio/fire-tune.mp3">&#9654; Tune</button>
+    <p class="cue music">
+      [Music starts quiet and gets louder until the drop]
+      <button type="button" class="tune-btn" data-tune="/audio/fire-tune.mp3" data-drop="52" data-spin="40" data-from="0">&#9654; Tune</button>
     </p>
+    <p class="cue safety">[Safety starts lighting the staff straight away &mdash; about 50 s to light it]</p>
     <p class="script">
     By yall know why you came here &mdash; You want to see me spin
     fire sticks.
@@ -214,16 +274,16 @@ h1 {
     </p>
     <p class="cue">[A friend in the crowd shouts &ldquo;You can do it!&rdquo;]</p>
     <p class="script">Cutee! You say I can do it so I think I can do it.</p>
-    <p class="script">DJ - crank up the tune</p>
-    <p class="cue">
-    [Drop at 0:52 &mdash; that is when the staff starts
-    spinning, about 40 s]
-    </p>
     <p class="script">
     Safety, you know what to do &mdash; take back the microphone
     and bring me the fire staff!
     </p>
     <p class="cue">[Microphone taken]</p>
+    <p class="script">DJ - crank up the tune</p>
+    <p class="cue">
+    [Drop at 0:52 &mdash; that is when the staff starts
+    spinning, about 40 s]
+    </p>
     <p class="cue">
     [Fire safety brings a lit staff. Holds it with a hand through
     a hole &mdash; spins fire.]
@@ -232,25 +292,105 @@ h1 {
   <p class="foot">Draft &mdash; Pio to confirm</p>
 </div>
 <script>
-(function () {
-  var au = null, btn = null;
-  function stop() {
-    if (au) { au.pause(); au = null; }
-    if (btn) { btn.classList.remove("on"); btn.innerHTML = "&#9654; Tune"; btn = null; }
-  }
-  document.addEventListener("click", function (e) {
-    var b = e.target.closest && e.target.closest(".tune-btn");
-    if (!b) return;
-    if (btn === b) { stop(); return; }
-    stop();
-    btn = b;
-    au = new Audio(b.dataset.tune);
-    au.addEventListener("ended", stop);
-    au.play().catch(function () { b.textContent = "no sound file"; au = null; btn = null; });
-    b.classList.add("on");
-    b.innerHTML = "&#9632; Stop";
-  });
-})();
-</script>
+      (function () {
+        // Tune button: starts quiet, builds to full volume at the drop,
+        // counts down to it, says SPIN at the drop, fades out after the spin.
+        // While playing, a small bar next to it: back 10 s, pause, and a
+        // slider to scrub, in case something goes wrong on stage.
+        var au = null, timer = null, btn = null, ctl = null;
+        function mmss(t) {
+          t = Math.max(0, Math.floor(t || 0));
+          return Math.floor(t / 60) + ":" + ("0" + (t % 60)).slice(-2);
+        }
+        function makeCtl(b) {
+          var c = document.createElement("span");
+          c.className = "tune-ctl";
+          c.innerHTML = '<button type="button" data-k="back">&#8634; 10s</button>' +
+            '<button type="button" data-k="pause">&#10074;&#10074;</button>' +
+            '<input type="range" min="0" max="100" step="0.1" value="0">' +
+            '<span class="tune-t">0:00</span>';
+          b.after(c);
+          var range = c.querySelector("input");
+          range.addEventListener("input", function () {
+            if (au) au.currentTime = +range.value;
+          });
+          c.addEventListener("click", function (e) {
+            var k = e.target.closest("button");
+            if (!k || !au) return;
+            e.stopPropagation();
+            if (k.dataset.k === "back") au.currentTime = Math.max(0, au.currentTime - 10);
+            if (k.dataset.k === "pause") {
+              if (au.paused) au.play(); else au.pause();
+              k.innerHTML = au.paused ? "&#9654;" : "&#10074;&#10074;";
+            }
+          });
+          return c;
+        }
+        function syncCtl() {
+          if (!ctl || !au) return;
+          var r = ctl.querySelector("input");
+          if (au.duration) r.max = au.duration;
+          if (document.activeElement !== r) r.value = au.currentTime;
+          ctl.querySelector(".tune-t").textContent = mmss(au.currentTime);
+        }
+        // Load every tune as soon as the page opens, so Play starts at once.
+        var loaded = {};
+        function preload(src) {
+          if (!loaded[src]) {
+            var a = new Audio();
+            a.preload = "auto";
+            a.src = src;
+            a.load();
+            loaded[src] = a;
+          }
+          return loaded[src];
+        }
+        document.querySelectorAll(".tune-btn").forEach(function (x) { preload(x.dataset.tune); });
+        function stop() {
+          clearInterval(timer);
+          if (au) { au.pause(); au = null; }
+          if (btn) { btn.classList.remove("on", "spin"); btn.innerHTML = "&#9654; Tune"; btn = null; }
+          if (ctl) { ctl.remove(); ctl = null; }
+        }
+        document.addEventListener("click", function (e) {
+          var b = e.target.closest && e.target.closest(".tune-btn");
+          if (!b) return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (btn === b) { stop(); return; }
+          stop();
+          btn = b;
+          var plain = !b.dataset.drop;
+          var drop = +b.dataset.drop, spin = +b.dataset.spin, from = +b.dataset.from || 0;
+          au = preload(b.dataset.tune);
+          au.currentTime = from;
+          au.volume = plain ? 1 : 0.15;
+          au.play().catch(function () { b.textContent = "no sound file"; stop(); });
+          b.classList.add("on");
+          ctl = makeCtl(b);
+          timer = setInterval(function () {
+            if (!au) return;
+            syncCtl();
+            var t = au.currentTime;
+            if (plain) {
+              b.textContent = Math.max(0, Math.ceil(au.duration - t)) + "s \u25A0";
+              if (au.ended) stop();
+            } else if (t < drop) {
+              au.volume = Math.min(1, 0.15 + 0.85 * Math.max(0, (t - from) / (drop - from)));
+              b.classList.remove("spin");
+              b.textContent = "drop in " + Math.ceil(drop - t) + "s \u25A0";
+            } else if (t < drop + spin) {
+              au.volume = 1;
+              b.classList.add("spin");
+              b.textContent = "SPIN! " + Math.ceil(drop + spin - t) + "s \u25A0";
+            } else if (t < drop + spin + 4) {
+              au.volume = Math.max(0, (drop + spin + 4 - t) / 4);
+              b.classList.remove("spin");
+              b.textContent = "\u25A0";
+            } else stop();
+          }, 200);
+        }, true);
+      })();
+    </script>
 </body>
 </html>
