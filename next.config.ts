@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
       beforeFiles: [
         { source: "/", destination: "/index.html" },
         { source: "/book", destination: "/book.html" },
+        { source: "/links", destination: "/links.html" },
         ...STATIC_FOLDERS.map((f) => ({ source: `/${f}/`, destination: `/${f}/index.html` })),
       ],
       afterFiles: [],

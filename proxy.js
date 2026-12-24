@@ -9,7 +9,7 @@ import { SESSION_COOKIE, sessionFromCookie } from './lib/auth';
  * then a session cookie. Signed out → /login, which comes back to /book.
  * Signed in but not an admin (ADMIN_EMAILS) → 403.
  *
- * Locked paths are in LOCKED below: the book, the Fingerville ideas page and the Instagram notes.
+ * Locked paths are in LOCKED below: the book, the Fingerville ideas page, the Instagram notes and the LED staff notes.
  */
 
 export const config = {
@@ -58,6 +58,8 @@ const LOCKED = {
   '/book.html': '/book',
   '/fingerville/ideas.html': '/fingerville/ideas.html',
   '/social.html': '/social.html',
+  '/led-staff/': '/led-staff/',
+  '/led-staff/index.html': '/led-staff/',
 };
 
 export default async function proxy(request) {
